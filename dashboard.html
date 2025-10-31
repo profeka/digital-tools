@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Progreso por Criterios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo Neubrutalista */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f0f0;
+        }
+        .neubrutalist {
+            background-color: #ffffff;
+            border: 3px solid #000000;
+            box-shadow: 6px 6px 0 #000000;
+            border-radius: 8px;
+        }
+        .neubrutalist-button {
+            background-color: #ffffff;
+            border: 3px solid #000000;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 16px;
+            transition: all 0.2s ease;
+            box-shadow: 4px 4px 0 #000000;
+        }
+        .neubrutalist-button:hover {
+            box-shadow: 2px 2px 0 #000000;
+            transform: translate(2px, 2px);
+        }
+        .neubrutalist-button:active {
+            box-shadow: 0 0 0 #000000;
+            transform: translate(4px, 4px);
+        }
+        /* Progreso */
+        .progress-bar-container {
+            border: 2px solid #000;
+            border-radius: 6px;
+            background-color: #e5e7eb;
+            padding: 2px;
+        }
+        .progress-bar {
+            height: 20px;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            box-shadow: 2px 2px 0 #000 inset;
+        }
+        /* Modal */
+        .modal { 
+            display: none; /* Oculto por defecto */
+            position: fixed; 
+            z-index: 50; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.6); 
+            align-items: center; 
+            justify-content: center; 
+        }
+        /* Estilos para la cabecera fija */
+        .header-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<!-- CORRECCIÓN: Eliminado pt-24 del body -->
+<body class="p-4 md:p-8">
+
+    <!-- NUEVO: Cabecera Fija -->
+    <header class="fixed top-0 left-0 right-0 bg-white border-b-2 border-black p-3 z-50 header-shadow flex justify-between items-center">
+        <!-- Lado Izquierdo: Navegación -->
+        <div class="flex gap-2">
+            <a href="calif.html" id="repo-link-btn" class="neubrutalist-button bg-blue-300 hover:bg-blue-400 !py-2 !px-3 text-sm sm:text-base">
+                &larr; Volver a Herramienta
+            </a>
+        </div>
+
+        <!-- Título Principal (Centro) -->
+        <div id="header-main-title" class="flex-grow text-center">
+            <h1 class="text-lg sm:text-xl font-bold truncate">Dashboard de Progreso</h1>
+        </div>
+
+        <!-- Lado Derecho: Espaciador (para mantener centrado el título) -->
+        <div class="w-40"> <!-- Ajustar ancho para que coincida con el botón izquierdo -->
+        </div>
+    </header>
+
+    <!-- Área de entrada -->
+    <!-- CORRECCIÓN: Añadido mt-24 (margin-top: 6rem) para dejar espacio al menú -->
+    <section class="max-w-4xl mx-auto mb-6 neubrutalist p-5 mt-24">
+        <h2 class="text-2xl font-bold border-b-2 border-black pb-2 mb-4">1. Añadir Códigos de Progreso</h2>
+        
+        <!-- Lista de códigos añadidos -->
+        <div id="code-list-container" class="mb-4 space-y-2 max-h-48 overflow-y-auto p-2 border border-gray-300 rounded-lg bg-gray-50">
+            <p id="code-list-placeholder" class="text-sm text-gray-500 text-center">Aún no se han añadido códigos.</p>
+        </div>
+
+        <!-- Campo para añadir nuevo código -->
+        <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="paste-input-single" class="neubrutalist w-full p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg flex-grow" placeholder="Pega un código de progreso aquí...">
+            <button id="add-code-button" class="neubrutalist-button bg-blue-300 hover:bg-blue-400 !px-5 !py-3">Añadir</button>
+        </div>
+        
+        <!-- Botón de procesar -->
+        <button id="process-button" class="neubrutalist-button w-full bg-green-300 hover:bg-green-400 mt-4 text-lg">Procesar Evaluaciones</button>
+    </section>
+
+    <!-- Área de Resultados -->
+    <section id="results-area" class="max-w-4xl mx-auto mb-6" style="display: none;">
+        <h2 id="results-title" class="text-3xl font-bold mb-6 text-center">Informe de Progreso Agregado</h2>
+        <div id="dashboard-container" class="space-y-6">
+            <!-- El informe se generará aquí -->
+        </div>
+    </section>
+
+    <!-- Modal simple para Alertas -->
+    <div id="simple-modal" class="modal" style="display: none;">
+        <div id="simple-modal-overlay" class="fixed inset-0 bg-black opacity-60" style="z-index: -1;"></div>
+        <div class="neubrutalist p-6 w-full max-w-sm relative bg-white">
+            <p id="simple-modal-message" class="text-gray-700 text-center text-lg">Mensaje de alerta.</p>
+            <button id="simple-modal-close" class="neubrutalist-button w-full mt-6 bg-blue-300 hover:bg-blue-400">OK</button>
+        </div>
+    </div>
+    
+    <!-- Biblioteca de Rúbricas (para retrocompatibilidad) -->
+    <script>
+        const RUBRIC_LIBRARY = {
+            "rubr_1_5": {
+                "title": "Test de Academia de Ciberseguridad",
+                "evaluationData": [
+                    {"id": "c1.1", "section": "s1", "title": "1.1. Identifica Phishing (Amazon)", "text": "Identifica el correo como Phishing o amenaza.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c1.2", "section": "s1", "title": "1.2. Banderas Rojas (Amazon)", "text": "Menciona al menos una bandera roja (Ej: URL http://..., dominio .co, saludo genérico, urgencia).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c2.1", "section": "s2", "title": "2.1. Identifica Scam (WhatsApp)", "text": "Identifica el mensaje como Scam/Fraude/Phishing.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c2.2", "section": "s2", "title": "2.2. Banderas Rojas (WhatsApp)", "text": "Menciona al menos una bandera roja (Ej: URL .tk, pide datos personales, desconocido).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c3.1", "section": "s3", "title": "3.1. Identifica Scam (Instagram)", "text": "Identifica la cuenta como Scam/Fraude/Robo de datos.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c3.2", "section": "s3", "title": "3.2. Banderas Rojas (Instagram)", "text": "Menciona al menos una bandera roja (Ej: cuenta nueva, pocos seguidores, link externo).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c4.1", "section": "s4", "title": "4.1. Uso de Contenido (No)", "text": "Responde \"No\" a si se puede usar sin más.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c4.2", "section": "s4", "title": "4.2. Citar Fuente (Mínimo)", "text": "Identifica que lo MÍNIMO es citar al autor o la fuente.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c4.3", "section": "s4", "title": "4.3. Licencia (Correcto)", "text": "Explica que lo CORRECTO es buscar la licencia (Ej: Creative Commons) o pedir permiso.", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c5.1", "section": "s5", "title": "5.1. Identifica Netiqueta", "text": "Responde \"No\" a si es aceptable (o explica que viola la netiqueta).", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c5.2", "section": "s5", "title": "5.2. Propone Acciones", "text": "Propone dos acciones coherentes (Ej: 1. Hablar en privado, 2. Apoyar al compañero, 3. Reportar).", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c5.3", "section": "s5", "title": "5.3. Justifica Elección", "text": "Justifica brevemente su elección de la \"más correcta\".", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c6.1", "section": "s6", "title": "6.1. TRES Banderas Rojas (Banco)", "text": "Nombra TRES banderas rojas evidentes (Ej: Dominio .biz, saludo genérico, pide DNI + clave, urgencia).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c6.2", "section": "s6", "title": "6.2. Acción Correcta (Banco)", "text": "Indica que la única acción correcta es Borrarlo / Marcarlo como Spam (y no hacer clic).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]}
+                ],
+                "reportMap": {
+                    "s1": {"title": "Caso 1: Email Amazon", "color": "blue", "isSection": true},
+                    "s2": {"title": "Caso 2: WhatsApp Fiesta", "color": "green", "isSection": true},
+                    "s3": {"title": "Caso 3: Sorteo Instagram", "color": "yellow", "isSection": true},
+                    "s4": {"title": "Caso 4: Dilema Copyright", "color": "purple", "isSection": true},
+                    "s5": {"title": "Caso 5: Netiqueta/Ciberacoso", "color": "teal", "isSection": true},
+                    "s6": {"title": "Caso 6: Email del Banco", "color": "orange", "isSection": true},
+                    "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "red", "isSection": false},
+                    "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
+                    "CE 4.3": {"title": "CE 4.3: Analizar críticamente", "color": "cyan", "isSection": false}
+                }
+            },
+            "rubr_1_6": {
+                "title": "Test Marimoligram (Original)",
+                "evaluationData": [
+                    {"id": "p1.1", "section": "s1", "title": "1.1. Fuga de Info. Personal", "text": "Valora si el alumno identifica la gravedad de exponer datos sensibles (DNI/Pasaporte) y lo conecta con el riesgo de suplantación.", "points": 1.0, "criteria": ["CE 3.1"]},
+                    {"id": "p1.2", "section": "s1", "title": "1.2. Huella Digital y Seguridad Física", "text": "Valora si el alumno conecta la información aparentemente inofensiva (gustos, planes de viaje) con riesgos reales (ingeniería social, robo).", "points": 1.0, "criteria": ["CE 3.1"]},
+                    {"id": "p1.3", "section": "s1", "title": "1.3. Gestión de Contraseñas", "text": "Valora si el alumno explica por qué el método es inseguro (predecible, basado en info pública), no solo si adivina la clave.", "points": 0.5, "criteria": ["CE 3.2"]},
+                    {"id": "p2.1", "section": "s2", "title": "2.1. Mensajes Directos (Amenazas)", "text": "Valora si el alumno nombra y diferencia correctamente las amenazas (Phishing, Suplantación, Extorsión) y entiende su mecanismo.", "points": 1.5, "criteria": ["CE 3.3"]},
+                    {"id": "p2.2", "section": "s2", "title": "2.2. Noticias Falsas (Fake News)", "text": "Valora si el alumno aplica un método de verificación (ej. contrastar, @VerdadDigital) y no solo \"sabe\" que es falsa.", "points": 0.5, "criteria": ["CE 4.3"]},
+                    {"id": "p2.3", "section": "s2", "title": "2.3. Propiedad Intelectual", "text": "Valora si el alumno identifica el conflicto (uso comercial sin permiso) y entiende el concepto de \"derechos de autor\".", "points": 0.5, "criteria": ["CE 4.1"]},
+                    {"id": "p2.4", "section": "s2", "title": "2.4. Ciberacoso y Etiqueta", "text": "Valora si el alumno identifica los roles (acosador/víctima) y define el problema (ciberacoso) usando la \"etiqueta digital\".", "points": 0.5, "criteria": ["CE 4.1"]},
+                    {"id": "p3.1", "section": "s3", "title": "3.1. Actividad de Inicio de Sesión", "text": "Valora si el alumno identifica el problema técnico (sesión extraña) y propone la solución completa (Cerrar sesión Y cambiar clave).", "points": 1.0, "criteria": ["CE 1.3"]},
+                    {"id": "p3.2", "section": "s3", "title": "3.2. Contraseñas Guardadas", "text": "Valora si el alumno identifica el riesgo crítico de la REUTILIZACIÓN de contraseñas (acceso al banco, email, etc.).", "points": 0.5, "criteria": ["CE 3.2"]},
+                    {"id": "p3.3", "section": "s3", "title": "3.3. T&C y Patrones Oscuros", "text": "Valora si el alumno detecta la intencionalidad del diseño (Patrón Oscuro) o las cláusulas que vulneran su privacidad.", "points": 0.5, "criteria": ["CE 4.3"]},
+                    {"id": "p4.1", "section": "s4", "title": "4.1. Resumen de Riesgos", "text": "Valora la capacidad de síntesis del alumno para enumerar los riesgos y priorizarlos por gravedad (alto/medio/bajo).", "points": 0.5, "criteria": ["CE 3.1", "CE 3.3", "CE 4.3"]},
+                    {"id": "p4.2", "section": "s4", "title": "4.2. Medidas Correctoras", "text": "Valora si las 5+ medidas propuestas son concretas, eficaces y realistas (ej. 2FA, borrar fotos, bloquear, claves únicas).", "points": 1.0, "criteria": ["CE 3.1", "CE 3.2"]},
+                    {"id": "p4.3", "section": "s4", "title": "4.3. Reflexión Final", "text": "Valora si la reflexión es personal, coherente y conecta la actividad con la importancia de la ciudadanía digital crítica.", "points": 1.0, "criteria": ["CEsp 4"]}
+                ],
+                "reportMap": {
+                    "s1": {"title": "1. Análisis del Perfil", "color": "blue", "isSection": true},
+                    "s2": {"title": "2. Análisis de Interacciones", "color": "green", "isSection": true},
+                    "s3": {"title": "3. Auditoría de Configuración", "color": "yellow", "isSection": true},
+                    "s4": {"title": "4. Conclusiones y Plan de Acción", "color": "purple", "isSection": true},
+                    "CE 1.3": {"title": "CE 1.3: Resolver problemas técnicos", "color": "pink", "isSection": false},
+                    "CE 3.1": {"title": "CE 3.1: Proteger datos personales", "color": "red", "isSection": false},
+                    "CE 3.2": {"title": "CE 3.2: Gestión de seguridad", "color": "indigo", "isSection": false},
+                    "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "orange", "isSection": false},
+                    "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
+                    "CE 4.3": {"title": "CE 4.3: Analizar críticamente info", "color": "cyan", "isSection": false},
+                    "CEsp 4": {"title": "CEsp 4: Ciudadanía digital crítica", "color": "teal", "isSection": false}
+                }
+            }
+        };
+    </script>
+    <script>
+        // --- Elementos del DOM ---
+        const pasteInputSingle = document.getElementById('paste-input-single');
+        const addCodeButton = document.getElementById('add-code-button');
+        const codeListContainer = document.getElementById('code-list-container');
+        const codeListPlaceholder = document.getElementById('code-list-placeholder');
+        
+        const processButton = document.getElementById('process-button');
+        const resultsArea = document.getElementById('results-area');
+        const resultsTitle = document.getElementById('results-title');
+        const dashboardContainer = document.getElementById('dashboard-container');
+
+        // --- Almacén de códigos añadidos ---
+        let addedCodes = []; // Almacena los códigos base64
+        let addedStudentNames = new Set(); // Almacena los nombres para validación
+        let firstStudentName = null; // Almacena el primer nombre añadido
+
+        // --- Funciones de Modal Simple ---
+        const simpleModal = document.getElementById('simple-modal');
+        const simpleModalMessage = document.getElementById('simple-modal-message');
+        
+        function showSimpleMessage(message, isWarning = false) {
+            simpleModalMessage.innerText = message;
+            if (isWarning) {
+                // (Opcional) Podríamos cambiar el color del modal
+            }
+            simpleModal.style.display = 'flex';
+        }
+        
+        function hideSimpleMessage() {
+            simpleModal.style.display = 'none';
+        }
+        document.getElementById('simple-modal-close').addEventListener('click', hideSimpleMessage);
+        document.getElementById('simple-modal-overlay').addEventListener('click', hideSimpleMessage);
+
+        
+        // --- Lógica para añadir códigos uno a uno ---
+        addCodeButton.addEventListener('click', () => {
+            const code = pasteInputSingle.value.trim();
+            if (!code) {
+                showSimpleMessage("Pega un código antes de añadirlo.");
+                return;
+            }
+
+            if (addedCodes.includes(code)) {
+                showSimpleMessage("Este código ya ha sido añadido.");
+                pasteInputSingle.value = '';
+                return;
+            }
+            
+            // --- INICIO DE VALIDACIÓN Y EXTRACCIÓN ---
+            let selections;
+            let taskName;
+            let studentName;
+
+            try {
+                selections = JSON.parse(atob(code));
+                
+                // 1. Extraer Rúbrica y Nombre de Tarea
+                if (selections.rubricData && selections.rubricData.title) {
+                    taskName = selections.rubricData.title;
+                } else if (selections.rubricKey || selections.rubricFile) {
+                    const key = selections.rubricKey || selections.rubricFile;
+                    const rubric = RUBRIC_LIBRARY[key];
+                    if (!rubric) throw new Error(`Rúbrica antigua ('${key}') no encontrada.`);
+                    taskName = rubric.title || key;
+                } else {
+                    throw new Error("Código corrupto (falta rúbrica).");
+                }
+                
+                // 2. Extraer Nombre de Alumno
+                studentName = selections.teamName !== undefined ? selections.teamName : "Sin Nombre";
+                if (studentName === "") studentName = "Sin Nombre";
+
+            } catch (error) {
+                showSimpleMessage(`Error: El código no es válido o está corrupto. (${error.message})`);
+                return;
+            }
+            // --- FIN DE VALIDACIÓN Y EXTRACCIÓN ---
+
+            // --- INICIO LÓGICA DE ADVERTENCIA (flexibilidad) ---
+            if (addedCodes.length === 0) {
+                // Es el primer código, establece el nombre base
+                firstStudentName = studentName;
+            } else {
+                // Ya hay códigos. Compara con el *primero* que se añadió.
+                if (studentName !== firstStudentName) {
+                    // Solo muestra la advertencia si el nombre *nuevo* es diferente del *primero*
+                    showSimpleMessage(`Advertencia: Estás añadiendo un código de "${studentName}", pero los primeros códigos eran de "${firstStudentName}". El informe se combinará.`, true);
+                }
+            }
+            addedStudentNames.add(studentName); // Añadir al conjunto de nombres
+            // --- FIN LÓGICA DE ADVERTENCIA ---
+
+
+            addedCodes.push(code);
+            
+            if (addedCodes.length === 1) {
+                codeListPlaceholder.style.display = 'none';
+            }
+
+            // Añadir el código a la lista visual
+            const codeEl = document.createElement('div');
+            codeEl.className = 'flex justify-between items-center bg-white p-2 border-b';
+            codeEl.innerHTML = `
+                <div class="flex-grow">
+                    <span class="font-semibold text-sm text-gray-800">${taskName}</span>
+                    <span class="text-xs text-gray-500 block">(${studentName})</span>
+                </div>
+                <span class="text-xs text-gray-400 truncate ml-2">...${code.slice(-15)}</span>
+            `;
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'text-red-500 hover:text-red-700 font-bold px-2 ml-2';
+            removeBtn.innerText = '×';
+            removeBtn.onclick = () => {
+                removeCode(code); // Llamar a la función de borrado
+            };
+            
+            codeEl.appendChild(removeBtn);
+            codeListContainer.appendChild(codeEl);
+
+            pasteInputSingle.value = ''; // Limpiar el campo
+        });
+
+        // Modificada para redibujar la lista
+        function removeCode(codeToRemove) {
+            addedCodes = addedCodes.filter(c => c !== codeToRemove);
+            
+            // Redibujar toda la lista para recalcular los nombres
+            codeListContainer.innerHTML = ''; // Limpiar
+            addedStudentNames.clear();
+            firstStudentName = null;
+            const oldCodes = [...addedCodes]; // Copia temporal
+            addedCodes = []; // Resetear
+            
+            if (oldCodes.length === 0) {
+                 codeListPlaceholder.style.display = 'block';
+            } else {
+                // Volver a añadir todos los códigos restantes
+                oldCodes.forEach(code => {
+                    pasteInputSingle.value = code;
+                    addCodeButton.click();
+                });
+            }
+            pasteInputSingle.value = ''; // Limpiar input
+        }
+
+
+        // --- Lógica Principal ---
+        processButton.addEventListener('click', () => {
+            const codes = addedCodes;
+            if (codes.length === 0) {
+                showSimpleMessage("Por favor, añade al menos un código de progreso.");
+                return;
+            }
+
+            let masterReport = {};
+            let studentNames = new Set(); // Usar Set para nombres únicos
+
+            try {
+                codes.forEach((code, index) => {
+                    const selections = JSON.parse(atob(code));
+                    
+                    const currentName = (selections.teamName !== undefined && selections.teamName !== "") ? selections.teamName : "Sin Nombre";
+                    studentNames.add(currentName); // Añadir al Set
+
+                    let rubric;
+                    let taskName;
+                    
+                    if (selections.rubricData && selections.rubricData.title) {
+                        rubric = selections.rubricData;
+                        taskName = rubric.title;
+                    } else if (selections.rubricKey || selections.rubricFile) {
+                        const key = selections.rubricKey || selections.rubricFile;
+                        rubric = RUBRIC_LIBRARY[key];
+                        if (!rubric) throw new Error(`Rúbrica antigua ('${key}') no encontrada.`);
+                        taskName = rubric.title || key;
+                    } else {
+                        throw new Error(`Código corrupto.`);
+                    }
+
+                    let taskCEData = {};
+                    rubric.evaluationData.forEach(item => {
+                        const radioValue = parseFloat(selections.radios[item.id] || 0);
+                        // Comprobar extras (retrocompatibilidad)
+                        const extrasCount = selections.extras ? (selections.extras[item.id] || 0) : 0;
+                        const extraValue = extrasCount * 0.10;
+                        const totalValue = radioValue + extraValue;
+
+                        const scoredPoints = totalValue * item.points;
+                        const maxPoints = item.points;
+
+                        item.criteria.forEach(ce => {
+                            ce = ce.trim();
+                            if (!taskCEData[ce]) {
+                                taskCEData[ce] = { score: 0, max: 0 };
+                            }
+                            taskCEData[ce].score += scoredPoints;
+                            taskCEData[ce].max += maxPoints;
+                        });
+                    });
+
+                    Object.keys(taskCEData).forEach(ce => {
+                        const ceData = taskCEData[ce];
+                        if (ceData.max === 0) return;
+
+                        const ceInfo = rubric.reportMap[ce];
+
+                        if (!masterReport[ce]) {
+                            masterReport[ce] = {
+                                title: ceInfo?.title || ce,
+                                color: ceInfo?.color || 'gray',
+                                tasks: [],
+                                totalScore: 0,
+                                totalMax: 0,
+                                bestTaskName: '',
+                                bestTaskPerc: -1
+                            };
+                        }
+
+                        masterReport[ce].tasks.push({
+                            taskName: taskName,
+                            score: ceData.score,
+                            max: ceData.max
+                        });
+
+                        masterReport[ce].totalScore += ceData.score;
+                        masterReport[ce].totalMax += ceData.max;
+
+                        const taskPerc = (ceData.max > 0) ? (ceData.score / ceData.max) * 100 : 0;
+                        // Corrección: solo actualizar si es MEJOR
+                        if (taskPerc > masterReport[ce].bestTaskPerc) {
+                            masterReport[ce].bestTaskPerc = taskPerc;
+                            masterReport[ce].bestTaskName = taskName;
+                        }
+                    });
+                });
+
+                // 4. Mostrar el Dashboard
+                const finalStudentName = Array.from(studentNames).join(', ');
+                displayDashboard(masterReport, finalStudentName);
+
+            } catch (error) {
+                console.error("Error al procesar los códigos:", error);
+                showSimpleMessage("Error al procesar los códigos: " + error.message);
+                resultsArea.style.display = 'none';
+            }
+        });
+
+        function displayDashboard(masterReport, studentName) {
+            dashboardContainer.innerHTML = '';
+            resultsTitle.innerText = `Informe de Progreso Agregado: ${studentName}`;
+            
+            const sortedCEKeys = Object.keys(masterReport).sort();
+
+            if (sortedCEKeys.length === 0) {
+                showSimpleMessage("No se encontraron datos de criterios evaluables en los códigos proporcionados.");
+                resultsArea.style.display = 'none';
+                return;
+            }
+
+            sortedCEKeys.forEach(ce => {
+                const ceData = masterReport[ce];
+                const totalPerc = (ceData.totalMax > 0) ? (ceData.totalScore / ceData.totalMax) * 100 : 0;
+                const color = ceData.color || 'gray';
+
+                const ceCard = document.createElement('div');
+                ceCard.className = 'neubrutalist overflow-hidden';
+
+                let headerHTML = `
+                    <div class="p-4 border-b-2 border-black bg-${color}-100">
+                        <h3 class="text-2xl font-bold text-black">${ceData.title} (${ce})</h3>
+                        
+                        <div class="flex justify-between items-center my-2">
+                            <span class="font-semibold text-sm">Progreso Total (Agregado)</span>
+                            <span class="font-bold text-sm">
+                                ${ceData.totalScore.toFixed(2)} / ${ceData.totalMax.toFixed(2)}
+                            </span>
+                        </div>
+                        <div class="progress-bar-container w-full">
+                            <div class="progress-bar bg-${color}-500" style="width: ${totalPerc}%;"></div>
+                        </div>
+
+                        <div class="mt-3 text-sm">
+                            <span class="font-semibold">Mejor rendimiento:</span>
+                            <span class="font-bold text-green-700">${ceData.bestTaskName}</span>
+                            (${ceData.bestTaskPerc.toFixed(0)}%)
+                        </div>
+                    </div>
+                `;
+
+                let tasksHTML = '<ul class="divide-y divide-gray-200 bg-white">';
+                
+                ceData.tasks.forEach(task => {
+                    const perc = (task.max > 0) ? (task.score / task.max) * 100 : 0;
+                    
+                    let statusHTML = '';
+                    if (perc >= 80) {
+                        statusHTML = `<span class="font-bold text-green-600">Superado</span>`;
+                    } else if (perc >= 50) {
+                        statusHTML = `<span class="font-bold text-orange-600">En Progreso</span>`;
+                    } else {
+                        statusHTML = `<span class="font-bold text-red-600">No Superado</span>`;
+                    }
+                    
+                    let bestMark = '';
+                    // Corrección: Comprobar también el porcentaje por si hay empates
+                    if (task.taskName === ceData.bestTaskName && perc === ceData.bestTaskPerc) {
+                        bestMark = `<span class="text-xs font-bold text-white bg-green-500 px-2 py-0.5 rounded-full ml-2">MEJOR</span>`;
+                    }
+
+                    tasksHTML += `
+                        <li class="p-3 flex justify-between items-center">
+                            <div>
+                                <span class="font-semibold">${task.taskName}</span> ${bestMark}
+                                <div class="text-sm text-gray-600">
+                                    Puntuación: ${task.score.toFixed(2)} / ${task.max.toFixed(2)} (${perc.toFixed(0)}%)
+                                </div>
+                            </div>
+                            <div class="text-right text-sm">
+                                ${statusHTML}
+                            </div>
+                        </li>
+                    `;
+                });
+
+                tasksHTML += '</ul>';
+                
+                ceCard.innerHTML = headerHTML + tasksHTML;
+                dashboardContainer.appendChild(ceCard);
+            });
+
+            resultsArea.style.display = 'block';
+        }
+
+    </script>
+</body>
+</html>
+

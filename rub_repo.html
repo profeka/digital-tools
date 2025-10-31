@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repositorio de Rúbricas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo Neubrutalista */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f0f0;
+        }
+        .neubrutalist {
+            background-color: #ffffff;
+            border: 3px solid #000000;
+            box-shadow: 6px 6px 0 #000000;
+            border-radius: 8px;
+        }
+        .neubrutalist-button {
+            background-color: #ffffff;
+            border: 3px solid #000000;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 16px;
+            transition: all 0.2s ease;
+            box-shadow: 4px 4px 0 #000000;
+        }
+        .neubrutalist-button:hover {
+            box-shadow: 2px 2px 0 #000000;
+            transform: translate(2px, 2px);
+        }
+        .neubrutalist-button:active {
+            box-shadow: 0 0 0 #000000;
+            transform: translate(4px, 4px);
+        }
+        /* Modal */
+        .modal {
+            display: none; /* Oculto por defecto */
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+        /* Estilos para la cabecera fija */
+        .header-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        /* Estilos del Constructor */
+        .input-constr {
+            border: 2px solid #000;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            box-shadow: 3px 3px 0 #000;
+            transition: all 0.2s ease;
+        }
+        .input-constr:focus {
+            outline: none;
+            box-shadow: 1px 1px 0 #000;
+            transform: translate(2px, 2px);
+        }
+        .tag-constr {
+            display: inline-flex;
+            align-items: center;
+            background-color: #e0e0e0;
+            border: 2px solid #000;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-weight: 600;
+            box-shadow: 2px 2px 0 #000;
+        }
+        .tag-constr button {
+            margin-left: 8px;
+            font-weight: bold;
+            color: #ef4444; /* red-500 */
+        }
+        .tag-constr button:hover {
+            color: #000;
+        }
+    </style>
+</head>
+<!-- CORRECCIÓN: Revertido pt-24 del body -->
+<body class="p-4 md:p-8">
+
+    <!-- NUEVO: Cabecera Fija -->
+    <header class="fixed top-0 left-0 right-0 bg-white border-b-2 border-black p-3 z-50 header-shadow flex justify-between items-center">
+        <!-- Lado Izquierdo: Navegación -->
+        <div class="flex gap-2">
+            <a href="calif.html" id="repo-link-btn" class="neubrutalist-button bg-blue-300 hover:bg-blue-400 !py-2 !px-3 text-sm sm:text-base">
+                &larr; Volver a Herramienta
+            </a>
+        </div>
+
+        <!-- Título Principal (Centro) -->
+        <div id="header-main-title" class="flex-grow text-center">
+            <h1 class="text-lg sm:text-xl font-bold truncate">Repositorio de Rúbricas</h1>
+        </div>
+
+        <!-- Lado Derecho: Espaciador (para mantener centrado el título) -->
+        <div class="w-36"> <!-- Ajustar ancho para que coincida con el botón izquierdo -->
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <!-- CORRECCIÓN: Añadido mt-24 (margin-top: 6rem) para dejar espacio al menú -->
+    <div class="max-w-7xl mx-auto space-y-8 mt-24">
+        
+        <!-- Constructor de Rúbricas -->
+        <section class="neubrutalist p-5">
+            <h2 class="text-3xl font-bold border-b-2 border-black pb-2 mb-4">Constructor de Rúbricas</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Columna 1: Entradas del Formulario -->
+                <div class="space-y-6">
+                    <!-- Info General -->
+                    <div class="space-y-2">
+                        <label for="c-title" class="text-lg font-bold">1. Título de la Rúbrica</label>
+                        <input type="text" id="c-title" class="input-constr w-full" placeholder="Ej: Test de Ciberseguridad">
+                    </div>
+                    
+                    <!-- Criterios (CE) -->
+                    <div class="space-y-2">
+                        <label class="text-lg font-bold">2. Criterios (CE) y Colores</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="c-ce-id" class="input-constr w-1/3" placeholder="CE 3.3">
+                            <input type="text" id="c-ce-title" class="input-constr w-1/3" placeholder="Identificar amenazas">
+                            <input type="text" id="c-ce-color" class="input-constr w-1/3" placeholder="red">
+                            <button id="c-ce-add" class="neubrutalist-button !p-2 !shadow-sm !border-2" title="Añadir Criterio">+</button>
+                        </div>
+                        <div id="c-ce-list" class="flex flex-wrap gap-2 pt-2"></div>
+                    </div>
+                    
+                    <!-- Secciones (Casos) -->
+                    <div class="space-y-2">
+                        <label class="text-lg font-bold">3. Secciones (Casos) y Colores</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="c-s-id" class="input-constr w-1/3" placeholder="s1">
+                            <input type="text" id="c-s-title" class="input-constr w-1/3" placeholder="Caso 1: Phishing">
+                            <input type="text" id="c-s-color" class="input-constr w-1/3" placeholder="blue">
+                            <button id="c-s-add" class="neubrutalist-button !p-2 !shadow-sm !border-2" title="Añadir Sección">+</button>
+                        </div>
+                        <div id="c-s-list" class="flex flex-wrap gap-2 pt-2"></div>
+                    </div>
+
+                    <!-- Ítems de Evaluación -->
+                    <div class="space-y-4 neubrutalist p-4 !mt-8 border-2 border-black">
+                        <h3 class="text-xl font-bold">4. Añadir Ítems de Evaluación</h3>
+                        <div class="space-y-2">
+                            <label for="c-i-id" class="font-semibold">ID del Ítem</label>
+                            <input type="text" id="c-i-id" class="input-constr w-full" placeholder="Ej: c1.1 (debe ser único)">
+                        </div>
+                        <div class="space-y-2">
+                            <label for="c-i-title" class="font-semibold">Título del Ítem</label>
+                            <input type="text" id="c-i-title" class="input-constr w-full" placeholder="Ej: Identifica Phishing">
+                        </div>
+                        <div class="space-y-2">
+                            <label for="c-i-text" class="font-semibold">Descripción (Texto de ayuda)</label>
+                            <input type="text" id="c-i-text" class="input-constr w-full" placeholder="Ej: Valora si...">
+                        </div>
+                        <div class="space-y-2">
+                            <label for="c-i-points" class="font-semibold">Puntos</label>
+                            <input type="number" id="c-i-points" class="input-constr w-full" placeholder="Ej: 0.5" step="0.25">
+                        </div>
+                        <div class="space-y-2">
+                            <label for="c-i-section" class="font-semibold">Sección (ID de la Sección)</label>
+                            <input type="text" id="c-i-section" class="input-constr w-full" placeholder="Ej: s1">
+                        </div>
+                        <div class="space-y-2">
+                            <label for="c-i-criteria" class="font-semibold">Criterios (IDs separados por coma)</label>
+                            <input type="text" id="c-i-criteria" class="input-constr w-full" placeholder="Ej: CE 3.3, CE 4.3">
+                        </div>
+                        <button id="c-i-add" class="neubrutalist-button w-full bg-blue-300 hover:bg-blue-400">Añadir Ítem a la Rúbrica</button>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Resultado JSON -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold">5. Resultado JSON (Listo para copiar)</h3>
+                    <p class="text-sm text-gray-600">Pega este código en la variable `rubricasData` de este archivo (`rub_repo.html`) para guardarlo.</p>
+                    <textarea id="c-output-json" class="w-full h-96 p-3 border-2 border-black rounded-lg bg-gray-100 font-mono text-sm" readonly></textarea>
+                    <button id="c-copy-json" class="neubrutalist-button w-full bg-green-300 hover:bg-green-400">Copiar JSON</button>
+                    <button id="c-reset-form" class="neubrutalist-button w-full bg-red-300 hover:bg-red-400 !mt-2">Limpiar Formulario</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lista de Rúbricas Guardadas -->
+        <section>
+            <h2 class="text-3xl font-bold mb-6">Rúbricas Guardadas</h2>
+            <div id="rubricas-container" class="space-y-6">
+                <!-- Las rúbricas se generan aquí -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal para copiar JSON -->
+    <div id="json-modal" class="modal" style="display: none;">
+        <div id="json-modal-overlay" class="fixed inset-0 bg-black opacity-60" style="z-index: -1;"></div>
+        <div class="modal-content neubrutalist p-6 w-full max-w-2xl relative bg-white">
+            <h3 class="text-2xl font-bold border-b-2 border-black pb-2 mb-4">Código JSON de la Rúbrica</h3>
+            <button id="json-modal-close" class="absolute top-4 right-4 text-3xl font-bold hover:text-red-500">&times;</button>
+            <textarea id="json-modal-textarea" readonly class="w-full h-96 p-3 border-2 border-black rounded-lg bg-gray-100 font-mono text-sm"></textarea>
+            <button id="json-modal-copy" class="neubrutalist-button w-full mt-4 bg-blue-300 hover:bg-blue-400">Copiar al Portapapeles</button>
+        </div>
+    </div>
+
+    <!-- Modal simple para Alertas -->
+    <div id="simple-modal" class="modal" style="display: none;">
+        <div id="simple-modal-overlay-alert" class="fixed inset-0 bg-black opacity-60" style="z-index: -1;"></div>
+        <div class="neubrutalist p-6 w-full max-w-sm relative bg-white">
+            <p id="simple-modal-message" class="text-gray-700 text-center text-lg">Mensaje de alerta.</p>
+            <button id="simple-modal-close" class="neubrutalist-button w-full mt-6 bg-blue-300 hover:bg-blue-400">OK</button>
+        </div>
+    </div>
+
+
+    <!-- DATOS DE LAS RÚBRICAS GUARDADAS -->
+    <script>
+        // --- BASE DE DATOS DE RÚBRICAS ---
+        // (Aquí es donde añades tus rúbricas generadas)
+        const rubricasData = {
+            "rubr_1_0": {
+              "title": "1.0 Decálogo",
+              "reportMap": {
+                "s1": {
+                  "title": "1. Evaluación del Decálogo",
+                  "color": "blue",
+                  "isSection": true
+                },
+                "CE 4.1": {
+                  "title": "CE 4.1: Uso ético y etiqueta digital",
+                  "color": "purple",
+                  "isSection": false
+                }
+              },
+              "evaluationData": [
+                {
+                  "id": "d1.1",
+                  "section": "s1",
+                  "title": "1.1 Contenido y Relevancia 🎯",
+                  "text": "Valora la pertinencia de las normas (3️⃣: 10 normas claras y pertinentes. 2️⃣: 7-9 normas o poco relevantes. 1️⃣: <7 normas o la mayoría inútiles).",
+                  "points": 4.0,
+                  "criteria": [
+                    "CE 4.1"
+                  ]
+                },
+                {
+                  "id": "d1.2",
+                  "section": "s1",
+                  "title": "1.2 Claridad y Redacción ✍️",
+                  "text": "Valora la calidad de la redacción (3️⃣: Impecable, directa y concisa. 2️⃣: Confusa o con varios errores. 1️⃣: Numerosos errores, incomprensible).",
+                  "points": 3.0,
+                  "criteria": [
+                    "CE 4.1"
+                  ]
+                },
+                {
+                  "id": "d1.3",
+                  "section": "s1",
+                  "title": "1.3 Organización y Estructura 🧠",
+                  "text": "Valora la estructura y presentación (3️⃣: Perfecta, numerada y lógica. 2️⃣: Adecuada, orden lógico. 1️⃣: Caótica, sin orden).",
+                  "points": 3.0,
+                  "criteria": [
+                    "CE 4.1"
+                  ]
+                }
+              ]
+            },
+			"rubr_1_3": {
+              "title": "1.3 Infografía Digital",
+              "reportMap": {
+                "s1": {
+                  "title": "Evaluación de la Infografía",
+                  "color": "yellow",
+                  "isSection": true
+                },
+                "CE 2.1": {
+                  "title": "CE 2.1: Investigación y Selección",
+                  "color": "red",
+                  "isSection": false
+                },
+                "CE 2.2": {
+                  "title": "CE 2.2: Diseño y Creación",
+                  "color": "green",
+                  "isSection": false
+                },
+                "CE 4.1": {
+                  "title": "CE 4.1: Uso Ético y Fuentes",
+                  "color": "blue",
+                  "isSection": false
+                },
+                "CE 4.3": {
+                  "title": "CE 4.3: Síntesis y Claridad",
+                  "color": "purple",
+                  "isSection": false
+                }
+			},
+            "rubr_1_5": {
+                "title": "1.3 Test de la Academia de Ciberseguridad",
+                "evaluationData": [
+                    {"id": "c1.1", "section": "s1", "title": "1.1. Identifica Phishing (Amazon)", "text": "Identifica el correo como Phishing o amenaza.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c1.2", "section": "s1", "title": "1.2. Banderas Rojas (Amazon)", "text": "Menciona al menos una bandera roja (Ej: URL http://..., dominio .co, saludo genérico, urgencia).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c2.1", "section": "s2", "title": "2.1. Identifica Scam (WhatsApp)", "text": "Identifica el mensaje como Scam/Fraude/Phishing.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c2.2", "section": "s2", "title": "2.2. Banderas Rojas (WhatsApp)", "text": "Menciona al menos una bandera roja (Ej: URL .tk, pide datos personales, desconocido).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c3.1", "section": "s3", "title": "3.1. Identifica Scam (Instagram)", "text": "Identifica la cuenta como Scam/Fraude/Robo de datos.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c3.2", "section": "s3", "title": "3.2. Banderas Rojas (Instagram)", "text": "Menciona al menos una bandera roja (Ej: cuenta nueva, pocos seguidores, link externo).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c4.1", "section": "s4", "title": "4.1. Uso de Contenido (No)", "text": "Responde \"No\" a si se puede usar sin más.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c4.2", "section": "s4", "title": "4.2. Citar Fuente (Mínimo)", "text": "Identifica que lo MÍNIMO es citar al autor o la fuente.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c4.3", "section": "s4", "title": "4.3. Licencia (Correcto)", "text": "Explica que lo CORRECTO es buscar la licencia (Ej: Creative Commons) o pedir permiso.", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c5.1", "section": "s5", "title": "5.1. Identifica Netiqueta", "text": "Responde \"No\" a si es aceptable (o explica que viola la netiqueta).", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c5.2", "section": "s5", "title": "5.2. Propone Acciones", "text": "Propone dos acciones coherentes (Ej: 1. Hablar en privado, 2. Apoyar al compañero, 3. Reportar).", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c5.3", "section": "s5", "title": "5.3. Justifica Elección", "text": "Justifica brevemente su elección de la \"más correcta\".", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                    {"id": "c6.1", "section": "s6", "title": "6.1. TRES Banderas Rojas (Banco)", "text": "Nombra TRES banderas rojas evidentes (Ej: Dominio .biz, saludo genérico, pide DNI + clave, urgencia).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                    {"id": "c6.2", "section": "s6", "title": "6.2. Acción Correcta (Banco)", "text": "Indica que la única acción correcta es Borrarlo / Marcarlo como Spam (y no hacer clic).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]}
+                ],
+                "reportMap": {
+                    "s1": {"title": "Caso 1: Email Amazon", "color": "blue", "isSection": true},
+                    "s2": {"title": "Caso 2: WhatsApp Fiesta", "color": "green", "isSection": true},
+                    "s3": {"title": "Caso 3: Sorteo Instagram", "color": "yellow", "isSection": true},
+                    "s4": {"title": "Caso 4: Dilema Copyright", "color": "purple", "isSection": true},
+                    "s5": {"title": "Caso 5: Netiqueta/Ciberacoso", "color": "teal", "isSection": true},
+                    "s6": {"title": "Caso 6: Email del Banco", "color": "orange", "isSection": true},
+                    "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "red", "isSection": false},
+                    "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
+                    "CE 4.3": {"title": "CE 4.3: Analizar críticamente", "color": "cyan", "isSection": false}
+                }
+            },
+            "rubr_1_4": {
+                "title": "1.4 Informe de Ciberdetective (Marimoligram)",
+                "evaluationData": [
+                    {"id": "p1.1", "section": "s1", "title": "1.1. Fuga de Info. Personal", "text": "Valora si el alumno identifica la gravedad de exponer datos sensibles (DNI/Pasaporte) y lo conecta con el riesgo de suplantación.", "points": 1.0, "criteria": ["CE 3.1"]},
+                    {"id": "p1.2", "section": "s1", "title": "1.2. Huella Digital y Seguridad Física", "text": "Valora si el alumno conecta la información aparentemente inofensiva (gustos, planes de viaje) con riesgos reales (ingeniería social, robo).", "points": 1.0, "criteria": ["CE 3.1"]},
+                    {"id": "p1.3", "section": "s1", "title": "1.3. Gestión de Contraseñas", "text": "Valora si el alumno explica por qué el método es inseguro (predecible, basado en info pública), no solo si adivina la clave.", "points": 0.5, "criteria": ["CE 3.2"]},
+                    {"id": "p2.1", "section": "s2", "title": "2.1. Mensajes Directos (Amenazas)", "text": "Valora si el alumno nombra y diferencia correctamente las amenazas (Phishing, Suplantación, Extorsión) y entiende su mecanismo.", "points": 1.5, "criteria": ["CE 3.3"]},
+                    {"id": "p2.2", "section": "s2", "title": "2.2. Noticias Falsas (Fake News)", "text": "Valora si el alumno aplica un método de verificación (ej. contrastar, @VerdadDigital) y no solo \"sabe\" que es falsa.", "points": 0.5, "criteria": ["CE 4.3"]},
+                    {"id": "p2.3", "section": "s2", "title": "2.3. Propiedad Intelectual", "text": "Valora si el alumno identifica el conflicto (uso comercial sin permiso) y entiende el concepto de \"derechos de autor\".", "points": 0.5, "criteria": ["CE 4.1"]},
+                    {"id": "p2.4", "section": "s2", "title": "2.4. Ciberacoso y Etiqueta", "text": "Valora si el alumno identifica los roles (acosador/víctima) y define el problema (ciberacoso) usando la \"etiqueta digital\".", "points": 0.5, "criteria": ["CE 4.1"]},
+                    {"id": "p3.1", "section": "s3", "title": "3.1. Actividad de Inicio de Sesión", "text": "Valora si el alumno identifica el problema técnico (sesión extraña) y propone la solución completa (Cerrar sesión Y cambiar clave).", "points": 1.0, "criteria": ["CE 1.3"]},
+                    {"id": "p3.2", "section": "s3", "title": "3.2. Contraseñas Guardadas", "text": "Valora si el alumno identifica el riesgo crítico de la REUTILIZACIÓN de contraseñas (acceso al banco, email, etc.).", "points": 0.5, "criteria": ["CE 3.2"]},
+                    {"id": "p3.3", "section": "s3", "title": "3.3. T&C y Patrones Oscuros", "text": "Valora si el alumno detecta la intencionalidad del diseño (Patrón Oscuro) o las cláusulas que vulneran su privacidad.", "points": 0.5, "criteria": ["CE 4.3"]},
+                    {"id": "p4.1", "section": "s4", "title": "4.1. Resumen de Riesgos", "text": "Valora la capacidad de síntesis del alumno para enumerar los riesgos y priorizarlos por gravedad (alto/medio/bajo).", "points": 0.5, "criteria": ["CE 3.1", "CE 3.3", "CE 4.3"]},
+                    {"id": "p4.2", "section": "s4", "title": "4.2. Medidas Correctoras", "text": "Valora si las 5+ medidas propuestas son concretas, eficaces y realistas (ej. 2FA, borrar fotos, bloquear, claves únicas).", "points": 1.0, "criteria": ["CE 3.1", "CE 3.2"]},
+                    {"id": "p4.3", "section": "s4", "title": "4.3. Reflexión Final", "text": "Valora si la reflexión es personal, coherente y conecta la actividad con la importancia de la ciudadanía digital crítica.", "points": 1.0, "criteria": ["CEsp 4"]}
+                ],
+                "reportMap": {
+                    "s1": {"title": "1. Análisis del Perfil", "color": "blue", "isSection": true},
+                    "s2": {"title": "2. Análisis de Interacciones", "color": "green", "isSection": true},
+                    "s3": {"title": "3. Auditoría de Configuración", "color": "yellow", "isSection": true},
+                    "s4": {"title": "4. Conclusiones y Plan de Acción", "color": "purple", "isSection": true},
+                    "CE 1.3": {"title": "CE 1.3: Resolver problemas técnicos", "color": "pink", "isSection": false},
+                    "CE 3.1": {"title": "CE 3.1: Proteger datos personales", "color": "red", "isSection": false},
+                    "CE 3.2": {"title": "CE 3.2: Gestión de seguridad", "color": "indigo", "isSection": false},
+                    "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "orange", "isSection": false},
+                    "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
+                    "CE 4.3": {"title": "CE 4.3: Analizar críticamente info", "color": "cyan", "isSection": false},
+                    "CEsp 4": {"title": "CEsp 4: Ciudadanía digital crítica", "color": "teal", "isSection": false}
+                }
+            },
+            // --- PEGA AQUÍ TUS NUEVAS RÚBRICAS GENERADAS ---
+        };
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- ¡¡¡INICIO DE LA CORRECCIÓN!!! ---
+            // Declarar constructorData en el ámbito principal del script
+            let constructorData = {
+                title: "",
+                reportMap: {},
+                evaluationData: []
+            };
+            // --- FIN DE LA CORRECCIÓN ---
+
+            const rubricasContainer = document.getElementById('rubricas-container');
+            const jsonModal = document.getElementById('json-modal');
+            const jsonModalTextarea = document.getElementById('json-modal-textarea');
+            const simpleModal = document.getElementById('simple-modal');
+            const simpleModalMessage = document.getElementById('simple-modal-message');
+
+            // --- Funciones de Modales ---
+            function showJsonModal(jsonString) {
+                jsonModalTextarea.value = jsonString;
+                jsonModal.style.display = 'flex';
+            }
+            function hideJsonModal() {
+                jsonModal.style.display = 'none';
+            }
+            function showSimpleMessage(message) {
+                simpleModalMessage.innerText = message;
+                simpleModal.style.display = 'flex';
+            }
+            function hideSimpleMessage() {
+                simpleModal.style.display = 'none';
+            }
+
+            document.getElementById('json-modal-close').addEventListener('click', hideJsonModal);
+            document.getElementById('json-modal-overlay').addEventListener('click', hideJsonModal);
+            document.getElementById('json-modal-copy').addEventListener('click', () => {
+                jsonModalTextarea.select();
+                document.execCommand('copy');
+                showSimpleMessage("¡JSON copiado al portapapeles!");
+                setTimeout(hideSimpleMessage, 1500);
+            });
+            document.getElementById('simple-modal-close').addEventListener('click', hideSimpleMessage);
+            document.getElementById('simple-modal-overlay-alert').addEventListener('click', hideSimpleMessage);
+
+            // --- Lógica del Constructor ---
+            const c = { // Objeto para IDs del constructor
+                title: document.getElementById('c-title'),
+                ceId: document.getElementById('c-ce-id'),
+                ceTitle: document.getElementById('c-ce-title'),
+                ceColor: document.getElementById('c-ce-color'),
+                ceAdd: document.getElementById('c-ce-add'),
+                ceList: document.getElementById('c-ce-list'),
+                sId: document.getElementById('c-s-id'),
+                sTitle: document.getElementById('c-s-title'),
+                sColor: document.getElementById('c-s-color'),
+                sAdd: document.getElementById('c-s-add'),
+                sList: document.getElementById('c-s-list'),
+                iId: document.getElementById('c-i-id'),
+                iTitle: document.getElementById('c-i-title'),
+                iText: document.getElementById('c-i-text'),
+                iPoints: document.getElementById('c-i-points'),
+                iSection: document.getElementById('c-i-section'),
+                iCriteria: document.getElementById('c-i-criteria'),
+                iAdd: document.getElementById('c-i-add'),
+                output: document.getElementById('c-output-json'),
+                copy: document.getElementById('c-copy-json'),
+                reset: document.getElementById('c-reset-form')
+            };
+
+            // Función para actualizar el JSON de salida
+            function updateOutput() {
+                constructorData.title = c.title.value;
+                c.output.value = JSON.stringify(constructorData, null, 4);
+            }
+
+            // Función para crear un tag visual
+            function createTag(id, text, listEl, mapKey) {
+                const tag = document.createElement('div');
+                tag.className = 'tag-constr';
+                tag.innerHTML = `<span>${text}</span>`;
+                const delBtn = document.createElement('button');
+                delBtn.innerText = '×';
+                delBtn.onclick = () => {
+                    tag.remove();
+                    delete constructorData.reportMap[id];
+                    // Eliminar ítems que usaban una sección eliminada
+                    if (mapKey === 'isSection') {
+                        constructorData.evaluationData = constructorData.evaluationData.filter(item => item.section !== id);
+                    }
+                    updateOutput();
+                };
+                tag.appendChild(delBtn);
+                listEl.appendChild(tag);
+            }
+
+            // Añadir Criterio (CE)
+            c.ceAdd.addEventListener('click', () => {
+                const id = c.ceId.value.trim();
+                const title = c.ceTitle.value.trim();
+                const color = c.ceColor.value.trim();
+                if (!id || !title || !color) {
+                    showSimpleMessage("Rellena ID, Título y Color del Criterio.");
+                    return;
+                }
+                constructorData.reportMap[id] = { title: title, color: color, isSection: false };
+                createTag(id, `${id} (${title})`, c.ceList, false);
+                c.ceId.value = c.ceTitle.value = c.ceColor.value = '';
+                updateOutput();
+            });
+
+            // Añadir Sección (Caso)
+            c.sAdd.addEventListener('click', () => {
+                const id = c.sId.value.trim();
+                const title = c.sTitle.value.trim();
+                const color = c.sColor.value.trim();
+                if (!id || !title || !color) {
+                    showSimpleMessage("Rellena ID, Título y Color de la Sección.");
+                    return;
+                }
+                constructorData.reportMap[id] = { title: title, color: color, isSection: true };
+                createTag(id, `${id} (${title})`, c.sList, true);
+                c.sId.value = c.sTitle.value = c.sColor.value = '';
+                updateOutput();
+            });
+
+            // Añadir Ítem de Evaluación
+            c.iAdd.addEventListener('click', () => {
+                const item = {
+                    id: c.iId.value.trim(),
+                    title: c.iTitle.value.trim(),
+                    text: c.iText.value.trim(),
+                    points: parseFloat(c.iPoints.value),
+                    section: c.iSection.value.trim(),
+                    criteria: c.iCriteria.value.split(',').map(s => s.trim())
+                };
+
+                if (!item.id || !item.title || !item.points || !item.section || item.criteria.length === 0) {
+                    showSimpleMessage("Rellena todos los campos del Ítem de Evaluación.");
+                    return;
+                }
+                
+                // Validar que la sección exista
+                if (!constructorData.reportMap[item.section] || !constructorData.reportMap[item.section].isSection) {
+                    showSimpleMessage(`Error: La sección "${item.section}" no existe. Créala primero en el paso 3.`);
+                    return;
+                }
+
+                // Validar que los criterios existan
+                for (const ce of item.criteria) {
+                    if (!constructorData.reportMap[ce] || constructorData.reportMap[ce].isSection) {
+                        showSimpleMessage(`Error: El criterio "${ce}" no existe. Créalo primero en el paso 2.`);
+                        return;
+                    }
+                }
+                
+                // Validar ID único
+                if (constructorData.evaluationData.some(i => i.id === item.id)) {
+                    showSimpleMessage(`Error: El ID de ítem "${item.id}" ya existe.`);
+                    return;
+                }
+                
+                constructorData.evaluationData.push(item);
+                showSimpleMessage(`¡Ítem "${item.title}" añadido con éxito!`);
+                
+                // Limpiar formulario de ítem
+                c.iId.value = c.iTitle.value = c.iText.value = c.iPoints.value = c.iSection.value = c.iCriteria.value = '';
+                
+                updateOutput();
+            });
+            
+            // Eventos de Título y Botones
+            c.title.addEventListener('input', updateOutput);
+            c.copy.addEventListener('click', () => {
+                if (!c.output.value) return;
+                c.output.select();
+                document.execCommand('copy');
+                showSimpleMessage("¡JSON copiado al portapapeles!");
+            });
+            c.reset.addEventListener('click', () => {
+                constructorData = { title: "", reportMap: {}, evaluationData: [] };
+                c.title.value = '';
+                c.ceList.innerHTML = '';
+                c.sList.innerHTML = '';
+                c.output.value = '';
+            });
+
+
+            // --- Lógica para Mostrar Rúbricas Guardadas ---
+            function renderRubricas() {
+                rubricasContainer.innerHTML = '';
+                
+                if (Object.keys(rubricasData).length === 0) {
+                    rubricasContainer.innerHTML = '<p class="text-gray-600">No hay rúbricas guardadas. ¡Crea una con el constructor!</p>';
+                    return;
+                }
+
+                for (const key in rubricasData) {
+                    const rubrica = rubricasData[key];
+                    const rubricaEl = document.createElement('div');
+                    rubricaEl.className = 'neubrutalist p-5';
+                    
+                    // Extraer Criterios
+                    const criterios = Object.keys(rubrica.reportMap)
+                        .filter(k => !rubrica.reportMap[k].isSection)
+                        .map(k => `<span class="text-xs font-semibold px-2 py-0.5 rounded-full border-2 border-black bg-${rubrica.reportMap[k].color}-200 text-black">${k}</span>`)
+                        .join(' ');
+                    
+                    rubricaEl.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-2xl font-bold">${rubrica.title}</h3>
+                            <span class="font-mono text-sm text-gray-500 bg-gray-100 p-1 border border-gray-300 rounded">${key}</span>
+                        </div>
+                        <div class="mt-3">
+                            <h4 class="font-semibold mb-2">Criterios de Evaluación:</h4>
+                            <div class="flex flex-wrap gap-2">
+                                ${criterios || '<span class="text-sm text-gray-500">No definidos</span>'}
+                            </div>
+                        </div>
+                        <button data-key="${key}" class="copy-json-btn neubrutalist-button bg-blue-300 hover:bg-blue-400 mt-4">
+                            Copiar Código JSON
+                        </button>
+                    `;
+                    rubricasContainer.appendChild(rubricaEl);
+                }
+
+                // Asignar eventos a los botones de copiar
+                document.querySelectorAll('.copy-json-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const key = e.target.dataset.key;
+                        const jsonString = JSON.stringify(rubricasData[key], null, 4);
+                        showJsonModal(jsonString);
+                    });
+                });
+            }
+
+            // Inicializar
+            renderRubricas();
+            updateOutput();
+        });
+    </script>
+</body>
+</html>
+
+
