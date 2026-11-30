@@ -98,6 +98,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <select id="animal" aria-label="Animal"></select>
     <select id="adj" aria-label="Adjetivo"></select>
     <button class="btn" id="exportBtn">💾 Crear archivo de guardado</button>
+    <button class="btn" id="importBtn">📂 Cargar archivo de guardado</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
 </header>
 <nav class="levels" id="levels"></nav>
@@ -424,6 +426,30 @@ $("exportBtn").onclick=()=>{
 };
 $("copyBtn").onclick=async()=>{ try{await navigator.clipboard.writeText($("dlgJson").value);$("copyBtn").textContent="¡Copiado!";}catch(e){$("dlgJson").select();$("copyBtn").textContent="Pulsa Ctrl+C";} setTimeout(()=>$("copyBtn").textContent="Copiar",1800); };
 $("closeDlg").onclick=()=>$("dlg").close();
+function info(t){ $("dlgTxt").textContent=t; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); }
+$("importBtn").onclick=()=>{ if(running)return; $("importFile").value=""; $("importFile").click(); };
+$("importFile").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let d; try{ d=JSON.parse(rd.result); }catch(err){ info("Ese archivo no se puede leer. ¿Seguro que es un archivo de guardado de Diagrama del lápiz (.json)?"); return; }
+    if(!d||d.app!=="Diagrama del lápiz"||!Array.isArray(d.niveles)){ info("Ese archivo no es de Diagrama del lápiz."); return; }
+    const okT=new Set(Object.keys(BLOCKS));
+    const clean=seq=>Array.isArray(seq)?seq.filter(it=>it&&okT.has(it.t)).map(it=>{const B=BLOCKS[it.t],o={id:uid++,t:it.t};
+      if(B.n!==undefined)o.n=Math.max(B.min,Math.min(B.max,parseInt(it.n)||B.n)); if(it.t==="rep")o.body=clean(it.body); return o;}):[];
+    save={alias:{animal:ANIMALES.includes(d.animal)?d.animal:"",adj:ADJS.includes(d.adjetivo)?d.adjetivo:""},levels:{}};
+    d.niveles.forEach((n,i)=>{ if(i>=LEVELS.length||!n)return; const prog=clean(n.diagrama), D=L(i);
+      D.prog=prog; D.attempts=Math.max(0,parseInt(n.intentos)||0); D.solved=!!n.resuelto;
+      if(D.solved&&!LEVELS[i].free){ D.best={blocks:count(prog),stars:Math.max(1,Math.min(3,parseInt(n.estrellas)||1)),prog:JSON.parse(JSON.stringify(prog))}; } });
+    persist();
+    $("animal").value=save.alias.animal; $("adj").value=save.alias.adj;
+    let i=0; while(i<LEVELS.length-2&&L(i).solved&&unlocked(i+1))i++;
+    loadLevel(i);
+    const done=LEVELS.filter((lv,k)=>!lv.free&&L(k).solved).length;
+    info(`✅ Partida cargada${d.alias?" de "+d.alias:""}: ${done} de ${LEVELS.length-1} niveles superados.`);
+  };
+  rd.readAsText(f);
+};
 // ---------- Arranque ----------
 let start=0; while(start<LEVELS.length-2&&L(start).solved&&unlocked(start+1))start++;
 loadLevel(start);
