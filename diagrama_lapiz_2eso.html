@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrama del lápiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de aula, directo, con gracia; neobrutalista como Neo-base
+   IDEA: una mesa de taller: a la izquierda el papel cuadriculado, a la derecha el diagrama de flujo que lo dibuja
+   PICTURE: la cuadrícula con el robot y el diagrama vivo que se ilumina mientras se ejecuta
+   COLOUR and TYPE: papel crema, tinta negra, amarillo rotulador, cian, rosa; Space Grotesk + Inter
+   LAYOUT: dos columnas (tablero | diagrama), apiladas en pantallas estrechas */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff8e7,#17150f);--paper:light-dark(#ffffff,#24211a);--ink:light-dark(#111,#f5efe0);
+ --line:light-dark(#111,#f5efe0);--y:#ffd23f;--c:#3bceac;--p:#ff6b9d;--o:#ff9f1c;--b:#5aa9ff;--r:#ff4d4d;--g:#2bb673;
+ --muted:light-dark(#6b6457,#b5ad9a);--cell:light-dark(#fffdf6,#2c2920);--grid:light-dark(#e6dcc4,#3d382c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.k{font-family:"Space Grotesk",Inter,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px max(3vw,14px);border-bottom:3px solid var(--line);background:var(--y);color:#111}
+h1{margin:0;font-size:clamp(24px,3.2vw,34px);line-height:1.05}
+.alias{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+select,input,button{font:inherit;font-size:16px}
+select{border:3px solid #111;background:#fff;color:#111;padding:6px 8px;min-height:44px}
+.btn{border:3px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;min-height:44px;font-weight:800;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--line)}
+.btn:focus-visible,select:focus-visible,.slot:focus-visible{outline:4px solid var(--b);outline-offset:2px}
+header .btn{border-color:#111;box-shadow:4px 4px 0 #111;background:#fff;color:#111}
+.levels{display:flex;gap:10px;flex-wrap:wrap;padding:14px max(3vw,14px);border-bottom:3px solid var(--line)}
+.lv{min-width:64px;text-align:center;line-height:1.1}
+.lv small{display:block;font-size:13px;font-weight:600;letter-spacing:1px}
+.lv.on{background:var(--c);color:#111}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding:18px max(3vw,14px) 40px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:16px}
+.mission h2{margin:0 0 4px;font-size:24px;line-height:1.1}
+.mission p{margin:0 0 6px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}
+.tag{border:2px solid var(--line);padding:2px 8px;background:var(--bg)}
+#board{width:100%;height:auto;display:block;margin-top:12px;border:3px solid var(--line);background:var(--cell)}
+#robot{transition:transform .18s ease}
+@media(prefers-reduced-motion:reduce){#robot{transition:none}}
+.run{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.run .go{background:var(--g);color:#111}
+.speed{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+#msg{margin-top:14px;padding:12px 14px;border:3px solid var(--line);font-weight:700;background:var(--bg);min-height:52px}
+#msg.ok{background:#c9f7df;color:#111}#msg.bad{background:#ffd6d6;color:#111}
+.stars{font-size:26px;letter-spacing:4px;color:var(--o);-webkit-text-stroke:1px #111}
+.palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pb{font-size:14px;padding:6px 10px}
+.pb[data-t=av]{background:var(--y);color:#111}.pb[data-t=gd],.pb[data-t=gi]{background:var(--c);color:#111}
+.pb[data-t=sube],.pb[data-t=baja]{background:var(--p);color:#111}.pb[data-t=rep]{background:var(--o);color:#111}
+.hint{font-size:14px;color:var(--muted);margin:0 0 10px}
+.editor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;padding:6px 0 12px;border-bottom:2px dashed var(--grid);margin-bottom:10px}
+.editor .num{font-family:"Space Grotesk";font-size:24px;font-weight:700;min-width:36px;text-align:center}
+.flowwrap{overflow:auto;max-height:70vh;border:3px solid var(--line);background:
+ radial-gradient(circle,var(--grid) 1px,transparent 1.4px) 0 0/18px 18px,var(--cell)}
+#flow{display:block;margin:0 auto}
+#flow text{font-family:Inter,sans-serif;font-weight:800;font-size:13px;fill:#111;pointer-events:none}
+#flow .lbl{font-size:12px;fill:var(--ink)}
+#flow .cnt{font-size:12px;fill:var(--ink);font-family:"Space Grotesk"}
+#flow .ln{stroke:var(--line);stroke-width:2.5;fill:none}
+#flow .nd{cursor:pointer}
+#flow .nd>rect,#flow .nd>polygon{stroke:#111;stroke-width:3}
+#flow .nd.sel>rect,#flow .nd.sel>polygon{stroke:var(--b);stroke-width:5}
+#flow .nd.act>rect,#flow .nd.act>polygon{filter:url(#glow);stroke-width:5}
+#flow .nd.err>rect,#flow .nd.err>polygon{stroke:var(--r);stroke-width:6}
+#flow .term rect{fill:var(--paper);stroke:var(--line);stroke-width:3}
+#flow .term text{fill:var(--ink)}
+.slot{cursor:pointer}
+.slot circle{fill:var(--paper);stroke:var(--line);stroke-width:2;stroke-dasharray:3 2}
+.slot text{font-size:16px!important;text-anchor:middle;fill:var(--ink)!important}
+.slot.cur circle{fill:var(--b);stroke:#111;stroke-dasharray:none;stroke-width:3}
+.slot.cur text{fill:#111!important}
+.slot:hover circle{fill:var(--y)}
+.locked .slot,.locked .nd{pointer-events:none}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:800}
+pre{background:var(--bg);border:2px solid var(--line);padding:10px;overflow-x:auto;font-size:14px}
+textarea{width:100%;min-height:140px;font:13px/1.4 monospace;border:3px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+dialog{border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);background:var(--paper);color:var(--ink);max-width:min(620px,94vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.conf{position:fixed;top:-20px;width:12px;height:18px;border:2px solid #111;z-index:50;animation:fall 1.6s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✏️ Diagrama del lápiz</h1>
+  <div class="alias">
+    <span>Nombre en clave:</span>
+    <select id="animal" aria-label="Animal"></select>
+    <select id="adj" aria-label="Adjetivo"></select>
+    <button class="btn" id="exportBtn">💾 Crear archivo de guardado</button>
+  </div>
+</header>
+<nav class="levels" id="levels"></nav>
+<main>
+  <section class="card">
+    <div class="mission">
+      <h2 id="lvTitle"></h2>
+      <p id="lvDesc"></p>
+      <div class="meta" id="lvMeta"></div>
+    </div>
+    <svg id="board" role="img" aria-label="Cuadrícula de dibujo"></svg>
+    <div class="run">
+      <button class="btn go" id="runBtn">▶ Ejecutar</button>
+      <button class="btn" id="stepBtn">⏭ Paso a paso</button>
+      <button class="btn" id="resetBtn">↺ Reiniciar</button>
+      <label class="speed">Velocidad <input type="range" id="speed" min="1" max="5" value="3"></label>
+    </div>
+    <div id="msg">Construye el diagrama de la derecha y pulsa ▶ Ejecutar.</div>
+    <details>
+      <summary>Ver el algoritmo en texto (para pasarlo a papel)</summary>
+      <pre id="pseudo"></pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <p class="hint">1) Pulsa un <b>+</b> del diagrama para elegir dónde va el bloque. 2) Pulsa un bloque de abajo para añadirlo. Pulsa un bloque del diagrama para cambiar su número o borrarlo (también con la tecla Supr).</p>
+    <div class="palette" id="palette"></div>
+    <div class="editor" id="editor"><span class="hint" style="margin:0">Ningún bloque seleccionado.</span></div>
+    <div class="flowwrap"><svg id="flow" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">Archivo de guardado</h2>
+  <p id="dlgTxt">Si no se ha descargado el archivo, copia este texto y pégalo en la tarea.</p>
+  <textarea id="dlgJson" readonly></textarea>
+  <div class="run"><button class="btn" id="copyBtn">Copiar</button><button class="btn" id="closeDlg">Cerrar</button></div>
+</dialog>
+
+<script>
+{
+// ---------- Datos ----------
+const COLS=14, ROWS=12, CS=36;
+const DX=[1,0,-1,0], DY=[0,1,0,-1];
+const ANIMALES=["Lobo","Búho","Zorro","Tigre","Panda","Pulpo","Lince","Tortuga"];
+const ADJS=["Veloz","Valiente","Feliz","Azul","Audaz","Ágil","Fuerte","Rebelde"];
+const BLOCKS={
+  av:{label:n=>`AVANZA ${n}`,txt:n=>`AVANZA ${n}`,color:"#ffd23f",n:3,min:1,max:13},
+  gd:{label:()=>"GIRA ↻ DERECHA",txt:()=>"GIRA DERECHA",color:"#3bceac"},
+  gi:{label:()=>"GIRA ↺ IZQUIERDA",txt:()=>"GIRA IZQUIERDA",color:"#3bceac"},
+  sube:{label:()=>"SUBE LÁPIZ",txt:()=>"SUBE LÁPIZ",color:"#ff6b9d"},
+  baja:{label:()=>"BAJA LÁPIZ",txt:()=>"BAJA LÁPIZ",color:"#ff6b9d"},
+  rep:{txt:n=>`REPITE ${n} VECES:`,color:"#ff9f1c",n:4,min:2,max:12}
+};
+const PAL=[["av","AVANZA"],["gd","GIRA ↻"],["gi","GIRA ↺"],["sube","SUBE LÁPIZ"],["baja","BAJA LÁPIZ"],["rep","REPITE ◇"]];
+let uid=1;
+const A=(n)=>({id:uid++,t:"av",n}), GD=()=>({id:uid++,t:"gd"}), GI=()=>({id:uid++,t:"gi"}),
+      SU=()=>({id:uid++,t:"sube"}), BA=()=>({id:uid++,t:"baja"}), R=(n,body)=>({id:uid++,t:"rep",n,body});
+const BASIC=["av","gd","gi"], LOOP=["av","gd","gi","rep"], ALL=["av","gd","gi","sube","baja","rep"];
+const LEVELS=[
+ {name:"La raya",desc:"Tu primer diagrama: una línea recta. El robot empieza con el lápiz bajado y pinta la casilla en la que está.",start:{x:2,y:5,dir:0},allow:BASIC,sol:()=>[A(6)]},
+ {name:"La ele",desc:"Ahora hay que girar. Ojo: el robot gira desde SU punto de vista, no desde el tuyo.",start:{x:3,y:2,dir:1},allow:BASIC,sol:()=>[A(6),GI(),A(5)]},
+ {name:"El cuadrado",desc:"Se puede hacer con 8 bloques… o con 3. Prueba el bloque REPITE: es un rombo que pregunta si ya ha dado todas las vueltas.",start:{x:3,y:3,dir:0},allow:LOOP,sol:()=>[R(4,[A(5),GD()])]},
+ {name:"La escalera",desc:"Busca el trozo que se repite. Eso es lo que va dentro del REPITE.",start:{x:2,y:9,dir:0},allow:LOOP,sol:()=>[R(4,[A(2),GI(),A(2),GD()])]},
+ {name:"Línea discontinua",desc:"Nuevos bloques: SUBE LÁPIZ y BAJA LÁPIZ. Con el lápiz subido el robot se mueve sin pintar.",start:{x:1,y:6,dir:0},allow:ALL,sol:()=>[R(3,[BA(),A(1),SU(),A(2)])]},
+ {name:"Las almenas",desc:"Un castillo. Cuantos menos bloques, mejor.",start:{x:1,y:8,dir:0},allow:ALL,sol:()=>[R(3,[A(1),GI(),A(3),GD(),A(2),GD(),A(3),GI()])]},
+ {name:"Tres cuadrados",desc:"Jefe final: un REPITE dentro de otro REPITE (bucles anidados).",start:{x:1,y:4,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(2),GD()]),SU(),A(4)])]},
+ {name:"Libre",desc:"Diseña tu propio dibujo, o copia aquí el algoritmo en papel de un compañero y comprueba qué sale.",start:{x:6,y:6,dir:0},allow:ALL,free:true}
+];
+// ---------- Motor ----------
+function* run(seq,ctr){
+  for(const it of seq){
+    if(++ctr.n>4000){yield {id:it.id,error:"loop"};return;}
+    if(it.t==="rep"){
+      for(let k=0;k<=it.n;k++){ yield {id:it.id,check:true,k,n:it.n}; if(k===it.n)break; yield* run(it.body,ctr); if(ctr.n>4000)return; }
+    }else if(it.t==="av"){ for(let s=0;s<it.n;s++) yield {id:it.id,act:"step"}; }
+    else yield {id:it.id,act:it.t};
+  }
+}
+const key=(x,y)=>x+","+y;
+function newState(lv){const s={x:lv.start.x,y:lv.start.y,dir:lv.start.dir,ang:lv.start.dir*90,pen:true,painted:new Set()};s.painted.add(key(s.x,s.y));return s;}
+function apply(st,s){
+  if(s.error)return "loop"; if(s.check)return null;
+  switch(s.act){
+    case "step":{const nx=st.x+DX[st.dir],ny=st.y+DY[st.dir]; if(nx<0||ny<0||nx>=COLS||ny>=ROWS)return "out"; st.x=nx;st.y=ny; if(st.pen)st.painted.add(key(nx,ny)); break;}
+    case "gd":st.dir=(st.dir+1)%4;st.ang+=90;break;
+    case "gi":st.dir=(st.dir+3)%4;st.ang-=90;break;
+    case "sube":st.pen=false;break;
+    case "baja":st.pen=true;st.painted.add(key(st.x,st.y));break;
+  }
+  return null;
+}
+const count=seq=>seq.reduce((a,it)=>a+1+(it.t==="rep"?count(it.body):0),0);
+LEVELS.forEach(lv=>{ if(lv.free)return; const p=lv.sol(); lv.par=count(p); const st=newState(lv); for(const s of run(p,{n:0}))apply(st,s); lv.target=st.painted; });
+// ---------- Guardado ----------
+const SK="diagrama-lapiz-v1";
+let save={alias:{animal:"",adj:""},levels:{}};
+try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
+function persist(){try{localStorage.setItem(SK,JSON.stringify(save));}catch(e){}}
+function reid(seq){seq.forEach(it=>{it.id=uid++; if(it.t==="rep")reid(it.body);});return seq;}
+function L(i){return save.levels[i]||(save.levels[i]={prog:[],attempts:0,best:null,solved:false});}
+Object.values(save.levels).forEach(l=>reid(l.prog||(l.prog=[])));
+const unlocked=i=>i===0||(LEVELS[i].free?!!L(2).solved:!!L(i-1).solved);
+// ---------- Estado de la interfaz ----------
+let cur=0, prog=null, cursor={path:[],idx:0}, selId=null;
+let gen=null, st=null, timer=null, finished=false, running=false;
+const $=id=>document.getElementById(id);
+const board=$("board"), flow=$("flow");
+// ---------- Cabecera ----------
+$("animal").innerHTML='<option value="">Animal…</option>'+ANIMALES.map(a=>`<option>${a}</option>`).join("");
+$("adj").innerHTML='<option value="">Adjetivo…</option>'+ADJS.map(a=>`<option>${a}</option>`).join("");
+$("animal").value=save.alias.animal||""; $("adj").value=save.alias.adj||"";
+$("animal").onchange=e=>{save.alias.animal=e.target.value;persist();};
+$("adj").onchange=e=>{save.alias.adj=e.target.value;persist();};
+function starsOf(i){const b=L(i).best;return b?"★".repeat(b.stars)+"☆".repeat(3-b.stars):"";}
+function drawLevels(){
+  $("levels").innerHTML=LEVELS.map((lv,i)=>{const u=unlocked(i);
+    return `<button class="btn lv${i===cur?" on":""}" data-lv="${i}" ${u?"":"disabled"}>${lv.free?"Libre":"Nivel "+(i+1)}<small>${u?(starsOf(i)||(lv.free?"✎":"···")):"🔒"}</small></button>`}).join("");
+}
+$("levels").onclick=e=>{const b=e.target.closest("[data-lv]"); if(b&&!b.disabled)loadLevel(+b.dataset.lv);};
+// ---------- Tablero ----------
+function drawBoard(marks){
+  const lv=LEVELS[cur], W=COLS*CS, H=ROWS*CS;
+  board.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  let s="";
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const k=key(x,y), t=lv.target&&lv.target.has(k), p=st&&st.painted.has(k);
+    let fill="var(--cell)", stroke="var(--grid)", extra="";
+    if(t){fill="#fff1b8";}
+    if(p){fill=(marks&&lv.target&&!t)?"#ff4d4d":"#222";}
+    s+=`<rect x="${x*CS}" y="${y*CS}" width="${CS}" height="${CS}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+    if(t&&!p)extra=`<rect x="${x*CS+5}" y="${y*CS+5}" width="${CS-10}" height="${CS-10}" fill="none" stroke="${marks?"#ff4d4d":"#d4a400"}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+    s+=extra;
+  }
+  const sx=lv.start.x*CS+CS/2, sy=lv.start.y*CS+CS/2;
+  s+=`<circle cx="${sx}" cy="${sy}" r="5" fill="#5aa9ff" stroke="#111" stroke-width="2"/>`;
+  const r=st||newState(lv);
+  s+=`<g id="robot" style="transform:translate(${r.x*CS+CS/2}px,${r.y*CS+CS/2}px) rotate(${r.ang}deg)">
+      <polygon points="15,0 -10,-12 -5,0 -10,12" fill="${r.pen?"#ff9f1c":"#ffffff"}" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="2" cy="0" r="3" fill="#111"/></g>`;
+  board.innerHTML=s;
+}
+function moveRobot(){
+  const r=document.getElementById("robot"); if(!r){drawBoard();return;}
+  r.style.transform=`translate(${st.x*CS+CS/2}px,${st.y*CS+CS/2}px) rotate(${st.ang}deg)`;
+  r.querySelector("polygon").setAttribute("fill",st.pen?"#ff9f1c":"#ffffff");
+}
+function paintCell(){ // repinta solo celdas pintadas (rápido) y mueve el robot
+  const lv=LEVELS[cur]; const rects=board.querySelectorAll("rect");
+  // reconstrucción simple: es barato
+  const tr=board.querySelector("#robot"); const keepT=tr&&tr.style.transform;
+  drawBoard(); const r2=board.querySelector("#robot");
+  if(r2&&keepT){r2.style.transition="none";r2.style.transform=keepT;r2.getBoundingClientRect();r2.style.transition="";}
+  moveRobot();
+}
+// ---------- Diagrama de flujo ----------
+const W=176,H=42,G=36,DW=196,DH=72,M=30;
+function mItem(it){ if(it.t!=="rep")return {w:W,h:H}; const b=mSeq(it.body); const inner=Math.max(DW,b.w); return {w:inner+2*M,h:DH+b.h+30}; }
+function mSeq(items){ let w=W,h=G; items.forEach(it=>{const m=mItem(it); w=Math.max(w,m.w); h+=m.h+G;}); return {w,h}; }
+const same=(a,b)=>a.join(".")===b.join(".");
+function rSeq(items,path,cx,y,out,top){
+  const gap=(y1,i)=>{ out.push(`<line class="ln" x1="${cx}" y1="${y1}" x2="${cx}" y2="${y1+G}" marker-end="url(#ar)"/>`);
+    const c=same(cursor.path,path)&&cursor.idx===i;
+    top.push(`<g class="slot${c?" cur":""}" tabindex="0" role="button" aria-label="Insertar aquí" data-slot="${path.join(".")}|${i}"><circle cx="${cx}" cy="${y1+G/2}" r="11"/><text x="${cx}" y="${y1+G/2+5}">+</text></g>`); };
+  gap(y,0); y+=G;
+  items.forEach((it,i)=>{ y=rItem(it,path,i,cx,y,out,top); gap(y,i+1); y+=G; });
+  return y;
+}
+function rItem(it,path,idx,cx,y,out,top){
+  const B=BLOCKS[it.t], cls=`nd${it.id===selId?" sel":""}`;
+  if(it.t!=="rep"){
+    out.push(`<g class="${cls}" data-node="${it.id}"><rect x="${cx-W/2}" y="${y}" width="${W}" height="${H}" rx="3" fill="${B.color}"/><text x="${cx}" y="${y+H/2+5}" text-anchor="middle">${B.label(it.n)}</text></g>`);
+    return y+H;
+  }
+  const m=mItem(it), xL=cx-m.w/2+8, xR=cx+m.w/2-8, my=y+DH/2;
+  out.push(`<g class="${cls}" data-node="${it.id}"><polygon points="${cx},${y} ${cx+DW/2},${my} ${cx},${y+DH} ${cx-DW/2},${my}" fill="${B.color}"/>
+    <text x="${cx}" y="${my-3}" text-anchor="middle">¿Repetido</text><text x="${cx}" y="${my+13}" text-anchor="middle">${it.n} veces?</text></g>`);
+  out.push(`<text class="lbl" x="${cx+16}" y="${y+DH+12}">No</text><text class="lbl" x="${cx+DW/2+6}" y="${my-7}">Sí</text><text class="cnt" id="cnt-${it.id}" x="${cx+DW/2+6}" y="${my+20}"></text>`);
+  const end=rSeq(it.body,path.concat(idx),cx,y+DH,out,top);
+  out.push(`<path class="ln" d="M${cx},${end} V${end+12} H${xL} V${my} H${cx-DW/2}" marker-end="url(#ar)"/>`);
+  out.push(`<path class="ln" d="M${cx+DW/2},${my} H${xR} V${y+m.h} H${cx}"/>`);
+  return y+m.h;
+}
+function drawFlow(){
+  const ms=mSeq(prog), w=Math.max(ms.w,W)+40, cx=w/2, out=[], top=[];
+  out.push(`<g class="term"><rect x="${cx-62}" y="14" width="124" height="${H}" rx="21"/><text x="${cx}" y="${14+H/2+5}" text-anchor="middle">INICIO</text></g>`);
+  const end=rSeq(prog,[],cx,14+H,out,top);
+  out.push(`<g class="term"><rect x="${cx-62}" y="${end}" width="124" height="${H}" rx="21"/><text x="${cx}" y="${end+H/2+5}" text-anchor="middle">FIN</text></g>`);
+  const h=end+H+20;
+  flow.setAttribute("width",w); flow.setAttribute("height",h); flow.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  flow.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+   <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#5aa9ff" flood-opacity="1"/></filter></defs>`
+   +out.join("")+top.join("");
+  flow.style.color="var(--line)";
+  flow.parentElement.classList.toggle("locked",running);
+  $("pseudo").textContent=pseudo(prog);
+  drawEditor();
+}
+function pseudo(seq,ind=""){
+  if(!seq.length&&!ind)return "INICIO\nFIN";
+  const body=(s,i)=>s.map(it=>it.t==="rep"?`${i}${BLOCKS.rep.txt(it.n)}\n`+(it.body.length?body(it.body,i+"    "):`${i}    (vacío)\n`):`${i}${BLOCKS[it.t].txt(it.n)}\n`).join("");
+  return "INICIO\n"+body(seq,"  ")+"FIN";
+}
+// ---------- Edición ----------
+function getSeq(path){let s=prog; for(const p of path)s=s[p].body; return s;}
+function find(id,seq=prog,path=[]){ for(let i=0;i<seq.length;i++){const it=seq[i]; if(it.id===id)return {seq,i,path,it}; if(it.t==="rep"){const r=find(id,it.body,path.concat(i)); if(r)return r;}} return null; }
+function changed(){ L(cur).prog=prog; persist(); resetRun(); drawFlow(); }
+function insert(t){
+  if(running)return;
+  const B=BLOCKS[t], node={id:uid++,t}; if(B.n!==undefined)node.n=B.n; if(t==="rep")node.body=[];
+  const seq=getSeq(cursor.path); const i=Math.min(cursor.idx,seq.length); seq.splice(i,0,node);
+  cursor=t==="rep"?{path:cursor.path.concat(i),idx:0}:{path:cursor.path,idx:i+1};
+  selId=node.id; changed();
+}
+function del(){
+  const f=find(selId); if(!f||running)return;
+  f.seq.splice(f.i,1); cursor={path:f.path,idx:f.i}; selId=null; changed();
+}
+function setN(d){ const f=find(selId); if(!f||running)return; const B=BLOCKS[f.it.t]; f.it.n=Math.max(B.min,Math.min(B.max,f.it.n+d)); changed(); }
+function drawEditor(){
+  const f=selId&&find(selId), ed=$("editor");
+  if(!f){ed.innerHTML='<span class="hint" style="margin:0">Ningún bloque seleccionado.</span>';return;}
+  const it=f.it, B=BLOCKS[it.t];
+  const name=it.t==="rep"?"REPITE":B.label(it.n);
+  ed.innerHTML=`<b style="margin-right:6px">${it.t==="rep"?"Rombo REPITE":"Bloque "+(it.t==="av"?"AVANZA":name)}</b>`+
+    (it.n!==undefined?`<button class="btn" data-ed="-1" aria-label="Menos">−</button><span class="num">${it.n}</span><button class="btn" data-ed="1" aria-label="Más">+</button>`:"")+
+    `<button class="btn" data-ed="del" style="background:var(--r);color:#111">🗑 Borrar${it.t==="rep"?" (con lo de dentro)":""}</button>`;
+}
+$("editor").onclick=e=>{const b=e.target.closest("[data-ed]"); if(!b)return; b.dataset.ed==="del"?del():setN(+b.dataset.ed);};
+function drawPalette(){
+  const allow=LEVELS[cur].allow;
+  $("palette").innerHTML=PAL.map(([t,l])=>{const ok=allow.includes(t);return `<button class="btn pb" data-t="${t}" ${ok?"":"disabled"}>${ok?l:"🔒 "+l}</button>`}).join("")
+   +`<button class="btn pb" id="clearBtn">Borrar todo</button>`;
+}
+let clearArm=false;
+$("palette").onclick=e=>{
+  const b=e.target.closest("button"); if(!b||b.disabled||running)return;
+  if(b.id==="clearBtn"){ if(!clearArm){clearArm=true;b.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{clearArm=false;drawPalette();},2500);return;}
+    clearArm=false; prog.length=0; cursor={path:[],idx:0}; selId=null; drawPalette(); changed(); return; }
+  insert(b.dataset.t);
+};
+function flowClick(e){
+  if(running)return;
+  const s=e.target.closest("[data-slot]");
+  if(s){const [p,i]=s.dataset.slot.split("|"); cursor={path:p?p.split(".").map(Number):[],idx:+i}; drawFlow(); return;}
+  const n=e.target.closest("[data-node]");
+  if(n){selId=+n.dataset.node; const f=find(selId); if(f)cursor={path:f.path,idx:f.i+1}; drawFlow(); return;}
+  selId=null; drawFlow();
+}
+flow.addEventListener("click",flowClick);
+flow.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-slot]")){e.preventDefault();flowClick(e);}});
+document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace")&&selId&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();del();} });
+// ---------- Ejecución ----------
+function clearMarks(){ flow.querySelectorAll(".act,.err").forEach(n=>n.classList.remove("act","err")); flow.querySelectorAll(".cnt").forEach(t=>t.textContent=""); }
+function resetRun(){ clearTimeout(timer); running=false; st=newState(LEVELS[cur]); gen=run(prog,{n:0}); finished=false; clearMarks(); drawBoard(); setBtns(); msg("Construye el diagrama y pulsa ▶ Ejecutar.",""); }
+function setBtns(){ $("runBtn").textContent=running?"⏸ Pausa":"▶ Ejecutar"; flow.parentElement.classList.toggle("locked",running); }
+function highlight(id){ flow.querySelectorAll(".act").forEach(n=>n.classList.remove("act")); const g=flow.querySelector(`[data-node="${id}"]`); if(g)g.classList.add("act"); }
+function stepOnce(){
+  const r=gen.next();
+  if(r.done){ finish(); return false; }
+  const s=r.value; highlight(s.id);
+  if(s.check){ const c=document.getElementById("cnt-"+s.id); if(c)c.textContent=s.k<s.n?`vuelta ${s.k+1}/${s.n}`:"✓ hecho"; }
+  const err=apply(st,s);
+  paintCell();
+  if(err){ fail(err,s.id); return false; }
+  return true;
+}
+function delay(){ return [0,600,350,180,80,25][+$("speed").value]; }
+function loop(){ if(!running)return; if(stepOnce()) timer=setTimeout(loop,delay()); }
+$("runBtn").onclick=()=>{
+  if(running){running=false;clearTimeout(timer);setBtns();return;}
+  if(finished||!gen) resetRun();
+  if(!prog.length){msg("El diagrama está vacío: añade algún bloque entre INICIO y FIN.","bad");return;}
+  selId=null; drawFlow(); running=true; setBtns(); loop();
+};
+$("stepBtn").onclick=()=>{ if(running)return; if(finished||!gen)resetRun(); if(!prog.length){msg("El diagrama está vacío.","bad");return;} stepOnce(); };
+$("resetBtn").onclick=()=>{ resetRun(); };
+function msg(t,c){ if(prog)meta(); const m=$("msg"); m.innerHTML=t; m.className=c||""; }
+function fail(err,id){
+  running=false; finished=true; clearTimeout(timer); setBtns();
+  const g=flow.querySelector(`[data-node="${id}"]`); if(g){g.classList.remove("act");g.classList.add("err");}
+  L(cur).attempts++; persist();
+  msg(err==="out"?"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.":"🌀 Demasiados pasos: ¿hay un REPITE con demasiadas vueltas?","bad");
+}
+function finish(){
+  running=false; finished=true; setBtns(); highlight(-1);
+  const lv=LEVELS[cur], D=L(cur), blocks=count(prog);
+  if(lv.free){ D.attempts++; D.lastBlocks=blocks; persist(); msg(`✏️ Dibujo terminado con ${blocks} bloques. Si es un reto, copia el algoritmo en papel (abajo lo tienes en texto).`,"ok"); return; }
+  const missing=[...lv.target].filter(k=>!st.painted.has(k)).length, extra=[...st.painted].filter(k=>!lv.target.has(k)).length;
+  D.attempts++;
+  if(!missing&&!extra){
+    const stars=blocks<=lv.par?3:blocks<=lv.par+2?2:1;
+    const prev=D.best; if(!prev||blocks<prev.blocks)D.best={blocks,stars,prog:JSON.parse(JSON.stringify(prog))};
+    D.solved=true; persist(); drawLevels(); confetti();
+    const next=cur<LEVELS.length-1?` <button class="btn" id="nextBtn" style="margin-left:8px">Siguiente →</button>`:"";
+    msg(`<span class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span> ¡Dibujo correcto con ${blocks} bloque${blocks>1?"s":""}!${stars<3?` Se puede hacer con ${lv.par}. ¿Te atreves?`:" Algoritmo perfecto."}${next}`,"ok");
+    const nb=$("nextBtn"); if(nb)nb.onclick=()=>loadLevel(cur+1);
+  }else{
+    persist(); drawBoard(true);
+    msg(`❌ No coincide: ${missing?`faltan ${missing} casilla${missing>1?"s":""}`:""}${missing&&extra?" y ":""}${extra?`sobran ${extra} (en rojo)`:""}. Revisa el diagrama y prueba otra vez.`,"bad");
+  }
+}
+function confetti(){ const cs=["#ffd23f","#3bceac","#ff6b9d","#ff9f1c","#5aa9ff"]; for(let i=0;i<40;i++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400);} }
+// ---------- Niveles ----------
+function meta(){ const i=cur, lv=LEVELS[i];
+  $("lvMeta").innerHTML=lv.free?`<span class="tag">Sin objetivo</span>`:`<span class="tag">Objetivo: casillas punteadas</span><span class="tag">Récord a batir: ${lv.par} bloque${lv.par>1?"s":""}</span><span class="tag">Intentos: ${L(i).attempts}</span>`; }
+function loadLevel(i){
+  cur=i; const lv=LEVELS[i]; prog=L(i).prog; cursor={path:[],idx:prog.length}; selId=null;
+  $("lvTitle").textContent=(lv.free?"":`Nivel ${i+1}: `)+lv.name; $("lvDesc").textContent=lv.desc;
+  meta(); drawLevels(); drawPalette(); resetRun(); drawFlow();
+}
+// ---------- Entrega ----------
+$("exportBtn").onclick=()=>{
+  const a=save.alias;
+  if(!a.animal||!a.adj){ $("dlgTxt").textContent="Antes de crear el archivo de guardado, elige tu nombre en clave (animal + adjetivo) arriba."; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); return; }
+  const data={app:"Diagrama del lápiz",version:1,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),
+    niveles:LEVELS.map((lv,i)=>{const D=L(i);return {nivel:i+1,nombre:lv.name,libre:!!lv.free,resuelto:!!D.solved,estrellas:D.best?D.best.stars:0,
+      mejores_bloques:D.best?D.best.blocks:null,record:lv.par||null,intentos:D.attempts,algoritmo:pseudo(D.best?D.best.prog:D.prog),diagrama:D.best?D.best.prog:D.prog};})};
+  const txt=JSON.stringify(data,null,2);
+  try{ const b=new Blob([txt],{type:"application/json"}), u=URL.createObjectURL(b), el=document.createElement("a");
+    el.href=u; el.download=`diagrama-lapiz_${a.animal}_${a.adj}.json`.normalize("NFD").replace(/[̀-ͯ]/g,""); document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}
+  $("dlgTxt").textContent="Se ha intentado descargar el archivo. Si no aparece, copia este texto y pégalo en la tarea.";
+  $("dlgJson").style.display=""; $("copyBtn").style.display=""; $("dlgJson").value=txt; $("dlg").showModal();
+};
+$("copyBtn").onclick=async()=>{ try{await navigator.clipboard.writeText($("dlgJson").value);$("copyBtn").textContent="¡Copiado!";}catch(e){$("dlgJson").select();$("copyBtn").textContent="Pulsa Ctrl+C";} setTimeout(()=>$("copyBtn").textContent="Copiar",1800); };
+$("closeDlg").onclick=()=>$("dlg").close();
+// ---------- Arranque ----------
+let start=0; while(start<LEVELS.length-2&&L(start).solved&&unlocked(start+1))start++;
+loadLevel(start);
+}
+</script>
+</body>
+</html>
