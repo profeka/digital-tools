@@ -170,9 +170,16 @@ const LEVELS=[
  {name:"La ele",desc:"Ahora hay que girar. Ojo: el robot gira desde SU punto de vista, no desde el tuyo.",start:{x:3,y:2,dir:1},allow:BASIC,sol:()=>[A(6),GI(),A(5)]},
  {name:"El cuadrado",desc:"Se puede hacer con 8 bloques… o con 3. Prueba el bloque REPITE: es un rombo que pregunta si ya ha dado todas las vueltas.",start:{x:3,y:3,dir:0},allow:LOOP,sol:()=>[R(4,[A(5),GD()])]},
  {name:"La escalera",desc:"Busca el trozo que se repite. Eso es lo que va dentro del REPITE.",start:{x:2,y:9,dir:0},allow:LOOP,sol:()=>[R(4,[A(2),GI(),A(2),GD()])]},
- {name:"Línea discontinua",desc:"Nuevos bloques: SUBE LÁPIZ y BAJA LÁPIZ. Con el lápiz subido el robot se mueve sin pintar.",start:{x:1,y:6,dir:0},allow:ALL,sol:()=>[R(3,[BA(),A(1),SU(),A(2)])]},
+ {name:"Línea discontinua",desc:"Nuevos bloques: SUBE LÁPIZ y BAJA LÁPIZ. Con el lápiz subido el robot se mueve sin pintar. Pista: BAJA LÁPIZ pinta la casilla donde está el robot. ¿Qué pasa en la última vuelta si lo pones al final?",start:{x:1,y:6,dir:0},allow:ALL,sol:()=>[R(3,[BA(),A(1),SU(),A(2)])]},
  {name:"Las almenas",desc:"Un castillo. Cuantos menos bloques, mejor.",start:{x:1,y:8,dir:0},allow:ALL,sol:()=>[R(3,[A(1),GI(),A(3),GD(),A(2),GD(),A(3),GI()])]},
- {name:"Tres cuadrados",desc:"Jefe final: un REPITE dentro de otro REPITE (bucles anidados).",start:{x:1,y:4,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(2),GD()]),SU(),A(4)])]},
+ {name:"Tres cuadrados",desc:"Un REPITE dentro de otro REPITE (bucles anidados). Pista: igual que en la línea discontinua, piensa dónde va BAJA LÁPIZ para que no sobre ninguna casilla al final.",start:{x:1,y:4,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(2),GD()]),SU(),A(4)])]},
+ {name:"El rectángulo",desc:"Dentro de un REPITE puede haber lados distintos. ¿Cuántas veces se repite el trozo que de verdad se repite?",start:{x:2,y:3,dir:0},allow:ALL,sol:()=>[R(2,[A(9),GD(),A(5),GD()])]},
+ {name:"La serpiente",desc:"Una serpiente que va y vuelve. Busca el trozo que se repite… y lo que sobra al final.",start:{x:2,y:1,dir:0},allow:ALL,sol:()=>[R(2,[A(8),GD(),A(2),GD(),A(8),GI(),A(2),GI()]),A(8)]},
+ {name:"La cruz",desc:"El robot sale del centro y vuelve. Para dar media vuelta… ¿cuántos giros hacen falta?",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[A(3),GD(),GD(),A(3),GI()])]},
+ {name:"Cuadrado punteado",desc:"Un cuadrado hecho de puntos. Primero piensa cómo harías un lado de puntos; luego, el cuadrado entero.",start:{x:3,y:2,dir:0},allow:ALL,sol:()=>[R(4,[R(3,[BA(),SU(),A(2)]),GD()])]},
+ {name:"Escalera de cuadrados",desc:"Cuadrados que se tocan por la esquina. Después de cada cuadrado, ¿cómo llegas a la esquina del siguiente?",start:{x:1,y:1,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(2),GD()]),A(2),GD(),A(2),GI()])]},
+ {name:"La ventana",desc:"Parece difícil, pero son cuatro cuadrados alrededor del centro. Se puede hacer con muy pocos bloques.",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(3),GD()]),GD()])]},
+ {name:"Tres cruces",desc:"Jefe final: junta todo lo que sabes. Cruces, lápiz y bucles anidados.",start:{x:1,y:5,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(1),GD(),GD(),A(1),GI()]),SU(),A(4)])]},
  {name:"Libre",desc:"Diseña tu propio dibujo, o copia aquí el algoritmo en papel de un compañero y comprueba qué sale.",start:{x:6,y:6,dir:0},allow:ALL,free:true}
 ];
 // ---------- Motor ----------
@@ -202,11 +209,13 @@ const count=seq=>seq.reduce((a,it)=>a+1+(it.t==="rep"?count(it.body):0),0);
 LEVELS.forEach(lv=>{ if(lv.free)return; const p=lv.sol(); lv.par=count(p); const st=newState(lv); for(const s of run(p,{n:0}))apply(st,s); lv.target=st.painted; });
 // ---------- Guardado ----------
 const SK="diagrama-lapiz-v1";
-let save={alias:{animal:"",adj:""},levels:{}};
+let save={v:2,alias:{animal:"",adj:""},levels:{}};
 try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
 function persist(){try{localStorage.setItem(SK,JSON.stringify(save));}catch(e){}}
 function reid(seq){seq.forEach(it=>{it.id=uid++; if(it.t==="rep")reid(it.body);});return seq;}
 function L(i){return save.levels[i]||(save.levels[i]={prog:[],attempts:0,best:null,solved:false});}
+const FREE=LEVELS.findIndex(l=>l.free);
+if(!save.v){ if(save.levels[7]){save.levels[FREE]=save.levels[7]; delete save.levels[7];} save.v=2; }
 Object.values(save.levels).forEach(l=>reid(l.prog||(l.prog=[])));
 const unlocked=i=>i===0||(LEVELS[i].free?!!L(2).solved:!!L(i-1).solved);
 // ---------- Estado de la interfaz ----------
@@ -484,8 +493,8 @@ $("importFile").onchange=e=>{
     const okT=new Set(Object.keys(BLOCKS));
     const clean=seq=>Array.isArray(seq)?seq.filter(it=>it&&okT.has(it.t)).map(it=>{const B=BLOCKS[it.t],o={id:uid++,t:it.t};
       if(B.n!==undefined)o.n=Math.max(B.min,Math.min(B.max,parseInt(it.n)||B.n)); if(it.t==="rep")o.body=clean(it.body); return o;}):[];
-    save={alias:{animal:ANIMALES.includes(d.animal)?d.animal:"",adj:ADJS.includes(d.adjetivo)?d.adjetivo:""},levels:{}};
-    d.niveles.forEach((n,i)=>{ if(i>=LEVELS.length||!n)return; const prog=clean(n.diagrama), D=L(i);
+    save={v:2,alias:{animal:ANIMALES.includes(d.animal)?d.animal:"",adj:ADJS.includes(d.adjetivo)?d.adjetivo:""},levels:{}};
+    d.niveles.forEach((n,j)=>{ if(!n)return; const i=n.libre?FREE:j; if(i>=LEVELS.length||(LEVELS[i].free&&!n.libre))return; const prog=clean(n.diagrama), D=L(i);
       D.prog=prog; D.attempts=Math.max(0,parseInt(n.intentos)||0); D.solved=!!n.resuelto;
       if(D.solved&&!LEVELS[i].free){ D.best={blocks:count(prog),stars:Math.max(1,Math.min(3,parseInt(n.estrellas)||1)),prog:JSON.parse(JSON.stringify(prog))}; } });
     persist();
