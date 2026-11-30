@@ -78,6 +78,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;p
 .slot.cur circle{fill:var(--b);stroke:#111;stroke-dasharray:none;stroke-width:3}
 .slot.cur text{fill:#111!important}
 .slot:hover circle{fill:var(--y)}
+#flow .nd{touch-action:none}
+#flow .nd.dragging{opacity:.3}
+.slot.drop circle{fill:var(--g);stroke:#111;stroke-dasharray:none;stroke-width:3;r:14}
+.slot.nodrop{opacity:.15}
+.ghost{position:fixed;z-index:60;pointer-events:none;border:3px solid #111;box-shadow:4px 4px 0 #111;padding:8px 14px;font-weight:800;font-size:14px;color:#111;transform:translate(-50%,-50%) rotate(-3deg)}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .locked .slot,.locked .nd{pointer-events:none}
 details{margin-top:14px}
 summary{cursor:pointer;font-weight:800}
@@ -125,7 +131,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </section>
 
   <section class="card">
-    <p class="hint">1) Pulsa un <b>+</b> del diagrama para elegir dónde va el bloque. 2) Pulsa un bloque de abajo para añadirlo. Pulsa un bloque del diagrama para cambiar su número o borrarlo (también con la tecla Supr).</p>
+    <p class="hint">Arrastra un bloque hasta un <b>+</b> para cambiarlo de sitio. 1) Pulsa un <b>+</b> del diagrama para elegir dónde va el bloque. 2) Pulsa un bloque de abajo para añadirlo. Pulsa un bloque del diagrama para cambiar su número o borrarlo (también con la tecla Supr).</p>
     <div class="palette" id="palette"></div>
     <div class="editor" id="editor"><span class="hint" style="margin:0">Ningún bloque seleccionado.</span></div>
     <div class="flowwrap"><svg id="flow" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -349,7 +355,48 @@ function flowClick(e){
   if(n){selId=+n.dataset.node; const f=find(selId); if(f)cursor={path:f.path,idx:f.i+1}; drawFlow(); return;}
   selId=null; drawFlow();
 }
-flow.addEventListener("click",flowClick);
+let drag=null, skipClick=false;
+flow.addEventListener("click",e=>{ if(skipClick){skipClick=false;return;} flowClick(e); });
+const isInside=(a,b)=>a.length>=b.length&&b.every((v,i)=>a[i]===v); // ¿la ruta a está dentro de la ruta b?
+flow.addEventListener("pointerdown",e=>{
+  if(running||e.button!==0)return; const n=e.target.closest("[data-node]"); if(!n)return;
+  drag={id:+n.dataset.node,x:e.clientX,y:e.clientY,on:false,el:n,target:null};
+});
+window.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(!drag.on){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+    const f=find(drag.id); if(!f){drag=null;return;}
+    drag.on=true; drag.f=f; drag.self=f.path.concat(f.i);
+    drag.el.classList.add("dragging"); document.body.classList.add("dragging");
+    const g=document.createElement("div"); g.className="ghost"; g.style.background=BLOCKS[f.it.t].color;
+    g.textContent=f.it.t==="rep"?`REPITE ${f.it.n}`+(f.it.body.length?` (+${count(f.it.body)})`:""):BLOCKS[f.it.t].label(f.it.n);
+    document.body.appendChild(g); drag.ghost=g;
+    flow.querySelectorAll("[data-slot]").forEach(sl=>{const [p]=sl.dataset.slot.split("|"); const path=p?p.split(".").map(Number):[];
+      if(isInside(path,drag.self))sl.classList.add("nodrop");});
+  }
+  drag.ghost.style.left=e.clientX+"px"; drag.ghost.style.top=e.clientY+"px";
+  let best=null,bd=48;
+  flow.querySelectorAll("[data-slot]:not(.nodrop)").forEach(sl=>{const r=sl.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)); if(d<bd){bd=d;best=sl;}});
+  flow.querySelectorAll(".slot.drop").forEach(sl=>sl.classList.remove("drop"));
+  if(best)best.classList.add("drop"); drag.target=best;
+  const w=flow.parentElement, wr=w.getBoundingClientRect();
+  if(e.clientY<wr.top+40)w.scrollTop-=12; else if(e.clientY>wr.bottom-40)w.scrollTop+=12;
+});
+function endDrag(){ document.body.classList.remove("dragging"); if(drag&&drag.ghost)drag.ghost.remove(); drag=null; }
+window.addEventListener("pointerup",()=>{
+  if(!drag)return; if(!drag.on){drag=null;return;}
+  skipClick=true; setTimeout(()=>skipClick=false,0);
+  const t=drag.target, f=drag.f; endDrag();
+  if(!t){drawFlow();return;}
+  const [p,i]=t.dataset.slot.split("|"); let path=p?p.split(".").map(Number):[], idx=+i;
+  const L=f.path.length;
+  f.seq.splice(f.i,1);
+  if(same(path,f.path)){ if(idx>f.i)idx--; }
+  else if(isInside(path,f.path)&&path[L]>f.i){ path=path.slice(); path[L]--; }
+  const seq=getSeq(path); seq.splice(idx,0,f.it);
+  cursor={path,idx:idx+1}; selId=f.it.id; changed();
+});
+window.addEventListener("pointercancel",()=>{ if(drag){endDrag();drawFlow();} });
 flow.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-slot]")){e.preventDefault();flowClick(e);}});
 document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace")&&selId&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();del();} });
 // ---------- Ejecución ----------
