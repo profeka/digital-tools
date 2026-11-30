@@ -125,6 +125,17 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
  .editor .btn{min-height:36px;padding:3px 10px}
  .flowwrap{flex:1;min-height:0;max-height:none}
 }
+.wtabs,.lvrow{display:flex;gap:8px;flex-wrap:nowrap}
+.levels{align-items:center}
+.wt{flex:none;line-height:1.1;text-align:center}.wt small{display:block;font-size:12px}
+.wt.on{background:var(--y);color:#111}
+.lvrow{padding-left:10px;border-left:3px solid var(--line);margin-left:4px}
+.lv{min-width:44px}
+.maptabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mt{min-height:32px!important;padding:2px 10px!important;font-size:13px;box-shadow:3px 3px 0 var(--line)}
+.mt.on{background:var(--c);color:#111}
+#board.pick{cursor:crosshair}
+.editor select{border:3px solid var(--line);background:var(--paper);color:var(--ink);min-height:38px;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -146,6 +157,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <h2 id="lvTitle"></h2>
       <p id="lvDesc"></p>
       <div class="meta" id="lvMeta"></div>
+      <div class="maptabs" id="maptabs" hidden></div>
     </div>
     <div class="boardwrap"><svg id="board" role="img" aria-label="Cuadrícula de dibujo"></svg></div>
     <div class="run">
@@ -153,6 +165,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <button class="btn" id="stepBtn">⏭ Paso a paso</button>
       <button class="btn" id="resetBtn">↺ Reiniciar</button>
       <button class="btn" id="textBtn">📄 En texto</button>
+      <button class="btn" id="predBtn" hidden>🧽 Borrar predicción</button>
       <label class="speed">Velocidad <input type="range" id="speed" min="1" max="5" value="3"></label>
     </div>
     <div id="msg">Construye el diagrama de la derecha y pulsa ▶ Ejecutar.</div>
@@ -160,7 +173,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </section>
 
   <section class="card">
-    <p class="hint">Pulsa un <b>+</b> y luego un bloque para añadirlo. Arrastra los bloques para moverlos. Pulsa un bloque para cambiar su número o borrarlo.</p>
+    <p class="hint" id="hint">Pulsa un <b>+</b> y luego un bloque para añadirlo. Arrastra los bloques para moverlos. Pulsa un bloque para cambiar su número o borrarlo.</p>
     <div class="palette" id="palette"></div>
     <div class="editor" id="editor"><span class="hint" style="margin:0">Ningún bloque seleccionado.</span></div>
     <div class="flowwrap"><svg id="flow" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -175,58 +188,132 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </dialog>
 
 <script>
+const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["#########","#>......#","#######.#","#.....#.#","#.#.###.#","#.#....M#","#########"],["#########","#>..#...#","###.#.#.#","#...#.#.#","#.#####.#","#......M#","#########"],["#########","#>......#","#######.#","#.......#","#.#######","#......M#","#########"]],"d10":[["#############","#>....#.....#","#####.#.###.#","#...#.#...#.#","###.#.###.###","#...#...#...#","#.#####.###.#","#.#...#.....#","#.#.#.#####.#","#...#......M#","#############"],["#############","#>..#.......#","###.###.###.#","#...#...#...#","#.###.###.###","#...#.#...#.#","###.#.###.#.#","#.#.#...#...#","#.#.###.###.#","#.......#..M#","#############"],["#############","#>......#...#","#######.###.#","#.....#...#.#","#.#.#.###.#.#","#.#.#.#.#...#","###.#.#.###.#","#...#.....#.#","#.#########.#","#..........M#","#############"]]};
 {
-// ---------- Datos ----------
-const COLS=14, ROWS=12, CS=36;
-const DX=[1,0,-1,0], DY=[0,1,0,-1];
+// ================= Datos generales =================
+const DX=[1,0,-1,0], DY=[0,1,0,-1], CS=36, LIMIT=5000;
 const ANIMALES=["Lobo","Búho","Zorro","Tigre","Panda","Pulpo","Lince","Tortuga"];
 const ADJS=["Veloz","Valiente","Feliz","Azul","Audaz","Ágil","Fuerte","Rebelde"];
+const COND={
+  meta:{l:["¿En la","meta?"],si:"estoy en la meta",hasta:"esté en la meta"},
+  muroDel:{l:["¿Muro","delante?"],si:"hay muro delante",hasta:"haya muro delante"},
+  muroDer:{l:["¿Muro a la","derecha?"],si:"hay muro a la derecha",hasta:"haya muro a la derecha"},
+  muroIzq:{l:["¿Muro a la","izquierda?"],si:"hay muro a la izquierda",hasta:"haya muro a la izquierda"},
+  marcada:{l:["¿Casilla","marcada?"],si:"la casilla está marcada",hasta:"la casilla esté marcada"}
+};
 const BLOCKS={
   av:{label:n=>`AVANZA ${n}`,txt:n=>`AVANZA ${n}`,color:"#ffd23f",n:3,min:1,max:13},
   gd:{label:()=>"GIRA ↻ DERECHA",txt:()=>"GIRA DERECHA",color:"#3bceac"},
   gi:{label:()=>"GIRA ↺ IZQUIERDA",txt:()=>"GIRA IZQUIERDA",color:"#3bceac"},
   sube:{label:()=>"SUBE LÁPIZ",txt:()=>"SUBE LÁPIZ",color:"#ff6b9d"},
   baja:{label:()=>"BAJA LÁPIZ",txt:()=>"BAJA LÁPIZ",color:"#ff6b9d"},
-  rep:{txt:n=>`REPITE ${n} VECES:`,color:"#ff9f1c",n:4,min:2,max:12}
+  rep:{color:"#ff9f1c",n:4,min:2,max:12},
+  hasta:{color:"#b48cff"},
+  si:{color:"#5aa9ff"}
 };
-const PAL=[["av","AVANZA"],["gd","GIRA ↻"],["gi","GIRA ↺"],["sube","SUBE LÁPIZ"],["baja","BAJA LÁPIZ"],["rep","REPITE ◇"]];
+const PAL=[["av","AVANZA"],["gd","GIRA ↻"],["gi","GIRA ↺"],["sube","SUBE LÁPIZ"],["baja","BAJA LÁPIZ"],["rep","REPITE ◇"],["hasta","REPITE HASTA ◇"],["si","SI ◇"]];
 let uid=1;
-const A=(n)=>({id:uid++,t:"av",n}), GD=()=>({id:uid++,t:"gd"}), GI=()=>({id:uid++,t:"gi"}),
-      SU=()=>({id:uid++,t:"sube"}), BA=()=>({id:uid++,t:"baja"}), R=(n,body)=>({id:uid++,t:"rep",n,body});
+const A=n=>({id:uid++,t:"av",n}), GD=()=>({id:uid++,t:"gd"}), GI=()=>({id:uid++,t:"gi"}),
+      SU=()=>({id:uid++,t:"sube"}), BA=()=>({id:uid++,t:"baja"}), R=(n,body)=>({id:uid++,t:"rep",n,body}),
+      HA=(c,body)=>({id:uid++,t:"hasta",c,body}), SI=(c,body,no=[])=>({id:uid++,t:"si",c,body,no});
 const BASIC=["av","gd","gi"], LOOP=["av","gd","gi","rep"], ALL=["av","gd","gi","sube","baja","rep"];
+const DALL=["av","gd","gi","rep","hasta","si"], CW=["meta","muroDel","muroDer","muroIzq"];
+const WORLDS=[{id:"b",name:"Bucles",icon:"🔁"},{id:"d",name:"Decisiones",icon:"🤖"},{id:"l",name:"Lectura",icon:"👁"},{id:"x",name:"Experto",icon:"⭐"},{id:"f",name:"Libre",icon:"✏️"}];
+// ---------- Niveles ----------
 const LEVELS=[
- {name:"La raya",desc:"Tu primer diagrama: una línea recta. El robot empieza con el lápiz bajado y pinta la casilla en la que está.",start:{x:2,y:5,dir:0},allow:BASIC,sol:()=>[A(6)]},
- {name:"La ele",desc:"Ahora hay que girar. Ojo: el robot gira desde SU punto de vista, no desde el tuyo.",start:{x:3,y:2,dir:1},allow:BASIC,sol:()=>[A(6),GI(),A(5)]},
- {name:"El cuadrado",desc:"Se puede hacer con 8 bloques… o con 3. Prueba el bloque REPITE: es un rombo que pregunta si ya ha dado todas las vueltas.",start:{x:3,y:3,dir:0},allow:LOOP,sol:()=>[R(4,[A(5),GD()])]},
- {name:"La escalera",desc:"Busca el trozo que se repite. Eso es lo que va dentro del REPITE.",start:{x:2,y:9,dir:0},allow:LOOP,sol:()=>[R(4,[A(2),GI(),A(2),GD()])]},
- {name:"Línea discontinua",desc:"Nuevos bloques: SUBE LÁPIZ y BAJA LÁPIZ. Con el lápiz subido el robot se mueve sin pintar. Pista: BAJA LÁPIZ pinta la casilla donde está el robot. ¿Qué pasa en la última vuelta si lo pones al final?",start:{x:1,y:6,dir:0},allow:ALL,sol:()=>[R(3,[BA(),A(1),SU(),A(2)])]},
- {name:"Las almenas",desc:"Un castillo. Cuantos menos bloques, mejor.",start:{x:1,y:8,dir:0},allow:ALL,sol:()=>[R(3,[A(1),GI(),A(3),GD(),A(2),GD(),A(3),GI()])]},
- {name:"Tres cuadrados",desc:"Un REPITE dentro de otro REPITE (bucles anidados). Pista: igual que en la línea discontinua, piensa dónde va BAJA LÁPIZ para que no sobre ninguna casilla al final.",start:{x:1,y:4,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(2),GD()]),SU(),A(4)])]},
- {name:"El rectángulo",desc:"Dentro de un REPITE puede haber lados distintos. ¿Cuántas veces se repite el trozo que de verdad se repite?",start:{x:2,y:3,dir:0},allow:ALL,sol:()=>[R(2,[A(9),GD(),A(5),GD()])]},
- {name:"La serpiente",desc:"Una serpiente que va y vuelve. Busca el trozo que se repite… y lo que sobra al final.",start:{x:2,y:1,dir:0},allow:ALL,sol:()=>[R(2,[A(8),GD(),A(2),GD(),A(8),GI(),A(2),GI()]),A(8)]},
- {name:"La cruz",desc:"El robot sale del centro y vuelve. Para dar media vuelta… ¿cuántos giros hacen falta?",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[A(3),GD(),GD(),A(3),GI()])]},
- {name:"Cuadrado punteado",desc:"Un cuadrado hecho de puntos. Primero piensa cómo harías un lado de puntos; luego, el cuadrado entero.",start:{x:3,y:2,dir:0},allow:ALL,sol:()=>[R(4,[R(3,[BA(),SU(),A(2)]),GD()])]},
- {name:"Escalera de cuadrados",desc:"Cuadrados que se tocan por la esquina. Después de cada cuadrado, ¿cómo llegas a la esquina del siguiente?",start:{x:1,y:1,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(2),GD()]),A(2),GD(),A(2),GI()])]},
- {name:"La ventana",desc:"Parece difícil, pero son cuatro cuadrados alrededor del centro. Se puede hacer con muy pocos bloques.",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(3),GD()]),GD()])]},
- {name:"Tres cruces",desc:"Jefe final: junta todo lo que sabes. Cruces, lápiz y bucles anidados.",start:{x:1,y:5,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(1),GD(),GD(),A(1),GI()]),SU(),A(4)])]},
- {name:"Libre",desc:"Diseña tu propio dibujo, o copia aquí el algoritmo en papel de un compañero y comprueba qué sale.",start:{x:6,y:6,dir:0},allow:ALL,free:true}
+ // Bucles
+ {id:"b1",w:"b",name:"La raya",desc:"Tu primer diagrama: una línea recta. El robot empieza con el lápiz bajado y pinta la casilla en la que está.",start:{x:2,y:5,dir:0},allow:BASIC,sol:()=>[A(6)]},
+ {id:"b2",w:"b",name:"La ele",desc:"Ahora hay que girar. Ojo: el robot gira desde SU punto de vista, no desde el tuyo.",start:{x:3,y:2,dir:1},allow:BASIC,sol:()=>[A(6),GI(),A(5)]},
+ {id:"b3",w:"b",name:"El cuadrado",desc:"Se puede hacer con 8 bloques… o con 3. Prueba el bloque REPITE: es un rombo que pregunta si ya ha dado todas las vueltas.",start:{x:3,y:3,dir:0},allow:LOOP,sol:()=>[R(4,[A(5),GD()])]},
+ {id:"b4",w:"b",name:"La escalera",desc:"Busca el trozo que se repite. Eso es lo que va dentro del REPITE.",start:{x:2,y:9,dir:0},allow:LOOP,sol:()=>[R(4,[A(2),GI(),A(2),GD()])]},
+ {id:"b5",w:"b",name:"Línea discontinua",desc:"Nuevos bloques: SUBE LÁPIZ y BAJA LÁPIZ. Pista: BAJA LÁPIZ pinta la casilla donde está el robot. ¿Qué pasa en la última vuelta si lo pones al final?",start:{x:1,y:6,dir:0},allow:ALL,sol:()=>[R(3,[BA(),A(1),SU(),A(2)])]},
+ {id:"b6",w:"b",name:"Las almenas",desc:"Un castillo. Cuantos menos bloques, mejor.",start:{x:1,y:8,dir:0},allow:ALL,sol:()=>[R(3,[A(1),GI(),A(3),GD(),A(2),GD(),A(3),GI()])]},
+ {id:"b7",w:"b",name:"Tres cuadrados",desc:"Un REPITE dentro de otro REPITE (bucles anidados). Pista: piensa dónde va BAJA LÁPIZ para que no sobre ninguna casilla al final.",start:{x:1,y:4,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(2),GD()]),SU(),A(4)])]},
+ {id:"b8",w:"b",name:"El rectángulo",desc:"Dentro de un REPITE puede haber lados distintos. ¿Cuántas veces se repite el trozo que de verdad se repite?",start:{x:2,y:3,dir:0},allow:ALL,sol:()=>[R(2,[A(9),GD(),A(5),GD()])]},
+ {id:"b9",w:"b",name:"La serpiente",desc:"Una serpiente que va y vuelve. Busca el trozo que se repite… y lo que sobra al final.",start:{x:2,y:1,dir:0},allow:ALL,sol:()=>[R(2,[A(8),GD(),A(2),GD(),A(8),GI(),A(2),GI()]),A(8)]},
+ {id:"b10",w:"b",name:"La cruz",desc:"El robot sale del centro y vuelve. Para dar media vuelta… ¿cuántos giros hacen falta?",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[A(3),GD(),GD(),A(3),GI()])]},
+ // Decisiones
+ {id:"d1",w:"d",name:"El pasillo",desc:"Nuevo bloque: REPITE HASTA. El mismo diagrama tiene que llegar a la meta 🏁 en los 3 mapas, y cada pasillo mide distinto: AVANZA 3 no vale para todos.",maps:"d1",allow:["av","gd","gi","hasta"],conds:["meta"]},
+ {id:"d2",w:"d",name:"La esquina",desc:"Avanza hasta el muro sin chocar: usa «¿Muro delante?». Luego gira y busca la meta.",maps:"d2",allow:["av","gd","gi","hasta"],conds:["meta","muroDel"]},
+ {id:"d3",w:"d",name:"Dos esquinas",desc:"Igual que antes, pero con dos giros. Tiene que funcionar en los 3 mapas.",maps:"d3",allow:["av","gd","gi","hasta"],conds:["meta","muroDel"]},
+ {id:"d4",w:"d",name:"¿Derecha o izquierda?",desc:"Nuevo bloque: SI. A veces hay que girar a la derecha y a veces a la izquierda: el robot decide mirando sus sensores.",maps:"d4",allow:["av","gd","gi","hasta","si"],conds:CW},
+ {id:"d5",w:"d",name:"La impresora",desc:"Pinta solo las casillas marcadas con un círculo y llega a la meta. Aquí el robot empieza con el lápiz subido.",maps:"d5",paint:true,allow:["av","gd","gi","sube","baja","hasta","si"],conds:["meta","marcada","muroDel"]},
+ {id:"d6",w:"d",name:"El pasadizo",desc:"Un pasillo con muchas curvas. Idea: avanza hasta el muro, decide hacia dónde girar… y repite hasta la meta.",maps:"d6",allow:DALL,conds:CW},
+ {id:"d7",w:"d",name:"Siguelíneas",desc:"Eres un robot siguelíneas: solo puedes ir por la línea negra. Salirte de la línea cuenta como chocar con un muro.",maps:"d7",style:"linea",allow:DALL,conds:CW},
+ {id:"d8",w:"d",name:"Esquiva obstáculos",desc:"Avanza hacia la meta. Si hay un obstáculo delante, rodéalo por arriba y vuelve a tu carril.",maps:"d8",allow:DALL,conds:CW},
+ {id:"d9",w:"d",name:"Laberinto",desc:"Truco de exploradores: camina siempre con la mano derecha tocando la pared y acabarás saliendo.",maps:"d9",allow:DALL,conds:CW},
+ {id:"d10",w:"d",name:"Laberinto grande",desc:"Jefe final. Si tu diagrama del laberinto anterior es bueno, también funcionará aquí.",maps:"d10",allow:DALL,conds:CW},
+ // Lectura
+ ...[["Primera lectura","Lee el diagrama y pinta en la cuadrícula las casillas que pintará el robot (la de salida ya cuenta). Pulsa ✔ Comprobar. ★★★ si aciertas a la primera."],
+     ["Dos giros","Fíjate bien hacia dónde mira el robot antes de cada giro."],
+     ["Primer bucle","¿Cuántas vueltas da? ¿Qué hace en cada vuelta?"],
+     ["Bucle escalera","Sigue el bucle vuelta a vuelta. Puedes contar con el dedo."],
+     ["Con lápiz","Ojo con SUBE y BAJA LÁPIZ: ¿qué casillas se quedan sin pintar?"],
+     ["Dos lados distintos","Un bucle con lados de distinto tamaño."],
+     ["Bucle dentro de bucle","El bucle de dentro se hace entero en cada vuelta del de fuera."],
+     ["Lectura con sensores","Ahora hay muros. Aquí el robot pinta todo el camino que recorre."],
+     ["Lectura con decisión","Mira qué responde el sensor en el rombo SI."],
+     ["Lectura final","El robot del pasadizo. ¿Por dónde pasará?"]].map((t,i)=>({id:"l"+(i+1),w:"l",name:t[0],desc:t[1],read:i})),
+ // Experto
+ {id:"x1",w:"x",name:"Cuadrado punteado",desc:"Un cuadrado hecho de puntos. Primero piensa cómo harías un lado de puntos; luego, el cuadrado entero.",start:{x:3,y:2,dir:0},allow:ALL,sol:()=>[R(4,[R(3,[BA(),SU(),A(2)]),GD()])]},
+ {id:"x2",w:"x",name:"Escalera de cuadrados",desc:"Cuadrados que se tocan por la esquina. Después de cada cuadrado, ¿cómo llegas a la esquina del siguiente?",start:{x:1,y:1,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(2),GD()]),A(2),GD(),A(2),GI()])]},
+ {id:"x3",w:"x",name:"La ventana",desc:"Parece difícil, pero son cuatro cuadrados alrededor del centro. Se puede hacer con muy pocos bloques.",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(3),GD()]),GD()])]},
+ {id:"x4",w:"x",name:"Tres cruces",desc:"Junta todo lo que sabes: cruces, lápiz y bucles anidados.",start:{x:1,y:4+1,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(1),GD(),GD(),A(1),GI()]),SU(),A(4)])]},
+ {id:"libre",w:"f",name:"Libre",desc:"Diseña tu propio dibujo, o copia aquí el algoritmo en papel de un compañero y comprueba qué sale.",start:{x:6,y:6,dir:0},allow:ALL,free:true}
 ];
-// ---------- Motor ----------
-function* run(seq,ctr){
+const DSOL={
+ d1:()=>[HA("meta",[A(1)])],
+ d2:()=>[HA("muroDel",[A(1)]),GD(),HA("meta",[A(1)])],
+ d3:()=>[HA("muroDel",[A(1)]),GD(),HA("muroDel",[A(1)]),GI(),HA("meta",[A(1)])],
+ d4:()=>[HA("muroDel",[A(1)]),SI("muroDer",[GI()],[GD()]),HA("meta",[A(1)])],
+ d5:()=>[HA("meta",[SI("marcada",[BA(),SU()]),A(1)])],
+ d6:()=>[HA("meta",[HA("muroDel",[A(1)]),SI("muroDer",[GI()],[GD()])])],
+ d7:()=>[HA("meta",[SI("muroDel",[SI("muroDer",[GI()],[GD()])],[A(1)])])],
+ d8:()=>[HA("meta",[SI("muroDel",[GI(),A(1),GD(),A(2),GD(),A(1),GI()],[A(1)])])],
+ d9:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])],
+ d10:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])]
+};
+const byId={}; LEVELS.forEach((lv,i)=>{lv.i=i; byId[lv.id]=lv;});
+const inWorld=w=>LEVELS.filter(l=>l.w===w);
+// ================= Motor =================
+function parseMap(rows){
+  const g=rows.map(r=>r.split("")); let start=null;
+  g.forEach((r,y)=>r.forEach((c,x)=>{const d=">v<^".indexOf(c); if(d>=0){start={x,y,dir:d}; r[x]=".";}}));
+  return {g,cols:g[0].length,rows:g.length,start};
+}
+function cellAt(st,x,y){ if(x<0||y<0||x>=st.cols||y>=st.rows)return "#"; return st.map?st.map.g[y][x]:"."; }
+function sense(st,c){
+  const ah=dd=>{const d=(st.dir+dd)%4; return cellAt(st,st.x+DX[d],st.y+DY[d])==="#";};
+  switch(c){case "meta":return cellAt(st,st.x,st.y)==="M"; case "muroDel":return ah(0); case "muroDer":return ah(1); case "muroIzq":return ah(3); case "marcada":return cellAt(st,st.x,st.y)==="o";}
+  return false;
+}
+function* run(seq,ctr,st){
   for(const it of seq){
-    if(++ctr.n>4000){yield {id:it.id,error:"loop"};return;}
+    if(++ctr.n>LIMIT){yield {id:it.id,error:"loop"};return;}
     if(it.t==="rep"){
-      for(let k=0;k<=it.n;k++){ yield {id:it.id,check:true,k,n:it.n}; if(k===it.n)break; yield* run(it.body,ctr); if(ctr.n>4000)return; }
+      for(let k=0;k<=it.n;k++){ yield {id:it.id,check:true,k,n:it.n}; if(k===it.n)break; yield* run(it.body,ctr,st); if(ctr.n>LIMIT)return; }
+    }else if(it.t==="hasta"){
+      for(let k=0;;k++){ const v=sense(st,it.c); yield {id:it.id,check:true,cond:v,k}; if(v)break;
+        yield* run(it.body,ctr,st); if(ctr.n>LIMIT)return; if(++ctr.n>LIMIT){yield {id:it.id,error:"loop"};return;} }
+    }else if(it.t==="si"){
+      const v=sense(st,it.c); yield {id:it.id,check:true,cond:v}; yield* run(v?it.body:(it.no||[]),ctr,st); if(ctr.n>LIMIT)return;
     }else if(it.t==="av"){ for(let s=0;s<it.n;s++) yield {id:it.id,act:"step"}; }
     else yield {id:it.id,act:it.t};
   }
 }
 const key=(x,y)=>x+","+y;
-function newState(lv){const s={x:lv.start.x,y:lv.start.y,dir:lv.start.dir,ang:lv.start.dir*90,pen:true,painted:new Set()};s.painted.add(key(s.x,s.y));return s;}
+function newState(cfg){ // cfg: {start, map(parsed)|null, pen}
+  const m=cfg.map||null, s=m?m.start:cfg.start;
+  const st={x:s.x,y:s.y,dir:s.dir,ang:s.dir*90,pen:cfg.pen!==false,painted:new Set(),trail:new Set(),map:m,cols:m?m.cols:14,rows:m?m.rows:12,won:false};
+  st.trail.add(key(st.x,st.y)); if(st.pen)st.painted.add(key(st.x,st.y)); return st;
+}
 function apply(st,s){
   if(s.error)return "loop"; if(s.check)return null;
   switch(s.act){
-    case "step":{const nx=st.x+DX[st.dir],ny=st.y+DY[st.dir]; if(nx<0||ny<0||nx>=COLS||ny>=ROWS)return "out"; st.x=nx;st.y=ny; if(st.pen)st.painted.add(key(nx,ny)); break;}
+    case "step":{const nx=st.x+DX[st.dir],ny=st.y+DY[st.dir];
+      if(nx<0||ny<0||nx>=st.cols||ny>=st.rows)return st.map?"wall":"out";
+      if(cellAt(st,nx,ny)==="#")return "wall";
+      st.x=nx;st.y=ny; st.trail.add(key(nx,ny)); if(st.pen)st.painted.add(key(nx,ny)); if(cellAt(st,nx,ny)==="M")st.won=true; break;}
     case "gd":st.dir=(st.dir+1)%4;st.ang+=90;break;
     case "gi":st.dir=(st.dir+3)%4;st.ang-=90;break;
     case "sube":st.pen=false;break;
@@ -234,102 +321,183 @@ function apply(st,s){
   }
   return null;
 }
-const count=seq=>seq.reduce((a,it)=>a+1+(it.t==="rep"?count(it.body):0),0);
-LEVELS.forEach(lv=>{ if(lv.free)return; const p=lv.sol(); lv.par=count(p); const st=newState(lv); for(const s of run(p,{n:0}))apply(st,s); lv.target=st.painted; });
-// ---------- Guardado ----------
+function simulate(prog,cfg){ const st=newState(cfg); for(const s of run(prog,{n:0},st)){ const e=apply(st,s); if(e)return {st,err:e}; if(st.won)break; } return {st,err:null}; }
+const count=seq=>seq.reduce((a,it)=>a+1+(it.body?count(it.body):0)+(it.no?count(it.no):0),0);
+const PARSED={}; for(const k in MAPS) PARSED[k]=MAPS[k].map(parseMap);
+LEVELS.forEach(lv=>{
+  if(lv.sol){ const p=lv.sol(); lv.par=count(p); lv.target=simulate(p,{start:lv.start}).st.painted; }
+  if(lv.maps){ lv.par=count(DSOL[lv.id]()); lv.mapList=PARSED[lv.maps]; }
+});
+// ---------- Generador de lecturas ----------
+function makeRead(i){
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const T=[
+    ()=>[A(ri(3,6)),GD(),A(ri(2,5))],
+    ()=>[A(ri(2,5)),GI(),A(ri(2,4)),GI(),A(ri(2,5))],
+    ()=>[R(ri(3,4),[A(ri(2,5)),GD()])],
+    ()=>[R(ri(2,4),[A(ri(1,3)),GI(),A(ri(1,3)),GD()])],
+    ()=>[R(ri(3,4),[A(ri(1,2)),SU(),A(ri(1,2)),BA()])],
+    ()=>[R(2,[A(ri(4,8)),GD(),A(ri(2,4)),GD()])],
+    ()=>[R(ri(2,3),[R(4,[A(ri(1,2)),GD()]),SU(),A(ri(3,4)),BA()])]
+  ];
+  if(i<7){
+    for(let t=0;t<500;t++){ const prog=T[i](); const start={x:ri(0,13),y:ri(0,11),dir:i<2?0:ri(0,3)};
+      const r=simulate(prog,{start}); if(!r.err) return {prog,start}; }
+    return {prog:[A(2)],start:{x:2,y:2,dir:0}};
+  }
+  const pool=[["d2","d3"],["d4"],["d6"]][i-7], mk=pool[ri(0,pool.length-1)], mi=ri(0,MAPS[mk].length-1);
+  return {prog:DSOL[mk](),map:[mk,mi]};
+}
+// ================= Guardado =================
 const SK="diagrama-lapiz-v1";
-let save={v:2,alias:{animal:"",adj:""},levels:{}};
+let save={v:3,alias:{animal:"",adj:""},levels:{},cur:"b1"};
 try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
+function migrate(s){
+  if(!s.v){ if(s.levels[7]){s.levels[14]=s.levels[7]; delete s.levels[7];} s.v=2; }
+  if(s.v===2){ const nl={}; for(const k in s.levels){ const i=+k, id=i<10?"b"+(i+1):i<14?"x"+(i-9):i===14?"libre":null; if(id)nl[id]=s.levels[k]; } s.levels=nl; s.v=3; }
+  if(!s.alias)s.alias={animal:"",adj:""};
+  return s;
+}
+save=migrate(save);
 function persist(){try{localStorage.setItem(SK,JSON.stringify(save));}catch(e){}}
-function reid(seq){seq.forEach(it=>{it.id=uid++; if(it.t==="rep")reid(it.body);});return seq;}
-function L(i){return save.levels[i]||(save.levels[i]={prog:[],attempts:0,best:null,solved:false});}
-const FREE=LEVELS.findIndex(l=>l.free);
-if(!save.v){ if(save.levels[7]){save.levels[FREE]=save.levels[7]; delete save.levels[7];} save.v=2; }
-Object.values(save.levels).forEach(l=>reid(l.prog||(l.prog=[])));
-const unlocked=i=>i===0||(LEVELS[i].free?!!L(2).solved:!!L(i-1).solved);
-// ---------- Estado de la interfaz ----------
-let cur=0, prog=null, cursor={path:[],idx:0}, selId=null;
-let gen=null, st=null, timer=null, finished=false, running=false;
+function reid(seq){(seq||[]).forEach(it=>{it.id=uid++; if(it.body)reid(it.body); if(it.no)reid(it.no);});return seq;}
+function L(id){return save.levels[id]||(save.levels[id]={prog:[],attempts:0,best:null,solved:false});}
+Object.values(save.levels).forEach(l=>{reid(l.prog||(l.prog=[])); if(l.gen)reid(l.gen.prog);});
+function unlocked(id){
+  const lv=byId[id]; if(!lv)return false;
+  const prevSolved=()=>{const ws=inWorld(lv.w), k=ws.indexOf(lv); return k===0||!!L(ws[k-1].id).solved;};
+  if(lv.w==="b")return prevSolved();
+  if(lv.w==="d")return !!L("b5").solved&&prevSolved();
+  if(lv.w==="l")return !!L("b3").solved&&prevSolved();
+  if(lv.w==="x")return !!L("b10").solved&&prevSolved();
+  if(lv.w==="f")return !!L("b3").solved;
+  return false;
+}
+// ================= Interfaz =================
+let lv=null, prog=null, cursor={path:[],idx:0}, selId=null, mapIdx=0, mapsOk=[];
+let gen=null, st=null, timer=null, finished=false, running=false, pred=new Set(), viewWorld="b";
 const $=id=>document.getElementById(id);
 const board=$("board"), flow=$("flow");
+const isRead=()=>lv&&lv.read!==undefined;
+function cfgFor(){
+  if(lv.maps) return {map:lv.mapList[mapIdx],pen:false};
+  if(isRead()){ const g=L(lv.id).gen; if(g.map) return {map:PARSED[g.map[0]][g.map[1]],pen:true}; return {start:g.start}; }
+  return {start:lv.start};
+}
 // ---------- Cabecera ----------
 $("animal").innerHTML='<option value="">Animal…</option>'+ANIMALES.map(a=>`<option>${a}</option>`).join("");
 $("adj").innerHTML='<option value="">Adjetivo…</option>'+ADJS.map(a=>`<option>${a}</option>`).join("");
 $("animal").value=save.alias.animal||""; $("adj").value=save.alias.adj||"";
 $("animal").onchange=e=>{save.alias.animal=e.target.value;persist();};
 $("adj").onchange=e=>{save.alias.adj=e.target.value;persist();};
-function starsOf(i){const b=L(i).best;return b?"★".repeat(b.stars)+"☆".repeat(3-b.stars):"";}
+function starsOf(id){const b=L(id).best;return b?"★".repeat(b.stars)+"☆".repeat(3-b.stars):"";}
+function numIn(l){return inWorld(l.w).indexOf(l)+1;}
 function drawLevels(){
-  $("levels").innerHTML=LEVELS.map((lv,i)=>{const u=unlocked(i);
-    return `<button class="btn lv${i===cur?" on":""}" data-lv="${i}" ${u?"":"disabled"}>${lv.free?"Libre":"Nivel "+(i+1)}<small>${u?(starsOf(i)||(lv.free?"✎":"···")):"🔒"}</small></button>`}).join("");
+  const tabs=WORLDS.map(w=>{const first=inWorld(w.id)[0], u=unlocked(first.id), done=inWorld(w.id).filter(l=>L(l.id).solved).length, tot=inWorld(w.id).length;
+    return `<button class="btn wt${w.id===viewWorld?" on":""}" data-w="${w.id}" ${u?"":"disabled"}>${w.icon} ${w.name}<small>${u?(w.id==="f"?"✎":done+"/"+tot):"🔒"}</small></button>`;}).join("");
+  const lvls=inWorld(viewWorld).filter(l=>!l.free).map(l=>{const u=unlocked(l.id);
+    return `<button class="btn lv${lv&&l.id===lv.id?" on":""}" data-lv="${l.id}" ${u?"":"disabled"}>${numIn(l)}<small>${u?(starsOf(l.id)||"···"):"🔒"}</small></button>`;}).join("");
+  $("levels").innerHTML=`<div class="wtabs">${tabs}</div><div class="lvrow">${lvls}</div>`;
 }
-$("levels").onclick=e=>{const b=e.target.closest("[data-lv]"); if(b&&!b.disabled)loadLevel(+b.dataset.lv);};
+$("levels").onclick=e=>{
+  const w=e.target.closest("[data-w]"); if(w&&!w.disabled){ viewWorld=w.dataset.w;
+    if(viewWorld==="f"){loadLevel("libre");return;}
+    const ws=inWorld(viewWorld), next=ws.find(l=>unlocked(l.id)&&!L(l.id).solved)||[...ws].reverse().find(l=>unlocked(l.id)); if(next)loadLevel(next.id); else drawLevels(); return; }
+  const b=e.target.closest("[data-lv]"); if(b&&!b.disabled)loadLevel(b.dataset.lv);
+};
 // ---------- Tablero ----------
+function svgPoint(evt){ const p=board.createSVGPoint(); p.x=evt.clientX; p.y=evt.clientY; return p.matrixTransform(board.getScreenCTM().inverse()); }
 function drawBoard(marks){
-  const lv=LEVELS[cur], W=COLS*CS, H=ROWS*CS;
+  const s0=st, cols=s0.cols, rows=s0.rows, W=cols*CS, H=rows*CS, line=lv.style==="linea";
   board.setAttribute("viewBox",`0 0 ${W} ${H}`);
   let s="";
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    const k=key(x,y), t=lv.target&&lv.target.has(k), p=st&&st.painted.has(k);
-    let fill="var(--cell)", stroke="var(--grid)", extra="";
-    if(t){fill="#fff1b8";}
-    if(p){fill=(marks&&lv.target&&!t)?"#ff4d4d":"#222";}
-    s+=`<rect x="${x*CS}" y="${y*CS}" width="${CS}" height="${CS}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
-    if(t&&!p)extra=`<rect x="${x*CS+5}" y="${y*CS+5}" width="${CS-10}" height="${CS-10}" fill="none" stroke="${marks?"#ff4d4d":"#d4a400"}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
-    s+=extra;
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const k=key(x,y), c=cellAt(s0,x,y), t=lv.target&&lv.target.has(k), p=s0.painted.has(k), X=x*CS, Y=y*CS;
+    let fill="var(--cell)";
+    if(s0.map){ if(c==="#")fill=line?"var(--cell)":"#3d3a35"; else if(line)fill="#2a2a2a"; }
+    if(t)fill="#fff1b8";
+    if(isRead()&&pred.has(k))fill="#a9d2ff";
+    if(p)fill=(marks&&((lv.target&&!t)||(isRead()&&!pred.has(k))))?"#ff4d4d":(s0.map?"#ff9f1c":"#222");
+    s+=`<rect x="${X}" y="${Y}" width="${CS}" height="${CS}" fill="${fill}" stroke="var(--grid)" stroke-width="1"/>`;
+    if(s0.map&&c==="#"&&!line)s+=`<path d="M${X} ${Y+CS/2}H${X+CS}M${X+CS/2} ${Y}V${Y+CS/2}M${X+CS/4} ${Y+CS/2}V${Y+CS}" stroke="#57534c" stroke-width="2"/>`;
+    if(t&&!p)s+=`<rect x="${X+5}" y="${Y+5}" width="${CS-10}" height="${CS-10}" fill="none" stroke="${marks?"#ff4d4d":"#d4a400"}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+    if(marks&&isRead()&&pred.has(k)&&!p)s+=`<rect x="${X+4}" y="${Y+4}" width="${CS-8}" height="${CS-8}" fill="none" stroke="#ff4d4d" stroke-width="3" stroke-dasharray="5 3"/>`;
+    if(c==="o")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="${CS/2-6}" fill="none" stroke="#ff6b9d" stroke-width="3"/>`;
+    if(c==="M")s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">🏁</text>`;
+    if(s0.map&&!p&&s0.trail.has(k)&&c!=="M")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="4" fill="#ff9f1c"/>`;
   }
-  const sx=lv.start.x*CS+CS/2, sy=lv.start.y*CS+CS/2;
   s+=`<rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" fill="none" stroke="var(--line)" stroke-width="3"/>`;
-  s+=`<circle cx="${sx}" cy="${sy}" r="5" fill="#5aa9ff" stroke="#111" stroke-width="2"/>`;
-  const r=st||newState(lv);
-  s+=`<g id="robot" style="transform:translate(${r.x*CS+CS/2}px,${r.y*CS+CS/2}px) rotate(${r.ang}deg)">
-      <polygon points="15,0 -10,-12 -5,0 -10,12" fill="${r.pen?"#ff9f1c":"#ffffff"}" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+  const sp=s0.map?s0.map.start:cfgFor().start;
+  if(sp)s+=`<circle cx="${sp.x*CS+CS/2}" cy="${sp.y*CS+CS/2}" r="5" fill="#5aa9ff" stroke="#111" stroke-width="2"/>`;
+  s+=`<g id="robot" style="transform:translate(${s0.x*CS+CS/2}px,${s0.y*CS+CS/2}px) rotate(${s0.ang}deg)">
+      <polygon points="15,0 -10,-12 -5,0 -10,12" fill="${s0.pen?"#ff9f1c":"#ffffff"}" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
       <circle cx="2" cy="0" r="3" fill="#111"/></g>`;
   board.innerHTML=s;
+  board.classList.toggle("pick",isRead()&&!running);
 }
-function moveRobot(){
-  const r=document.getElementById("robot"); if(!r){drawBoard();return;}
-  r.style.transform=`translate(${st.x*CS+CS/2}px,${st.y*CS+CS/2}px) rotate(${st.ang}deg)`;
-  r.querySelector("polygon").setAttribute("fill",st.pen?"#ff9f1c":"#ffffff");
+function paintCell(){
+  const tr=board.querySelector("#robot"), keepT=tr&&tr.style.transform;
+  drawBoard(); const r=board.querySelector("#robot");
+  if(r&&keepT){r.style.transition="none";r.style.transform=keepT;r.getBoundingClientRect();r.style.transition="";}
+  if(r){ r.style.transform=`translate(${st.x*CS+CS/2}px,${st.y*CS+CS/2}px) rotate(${st.ang}deg)`; r.querySelector("polygon").setAttribute("fill",st.pen?"#ff9f1c":"#ffffff"); }
 }
-function paintCell(){ // repinta solo celdas pintadas (rápido) y mueve el robot
-  const lv=LEVELS[cur]; const rects=board.querySelectorAll("rect");
-  // reconstrucción simple: es barato
-  const tr=board.querySelector("#robot"); const keepT=tr&&tr.style.transform;
-  drawBoard(); const r2=board.querySelector("#robot");
-  if(r2&&keepT){r2.style.transition="none";r2.style.transform=keepT;r2.getBoundingClientRect();r2.style.transition="";}
-  moveRobot();
-}
+board.addEventListener("click",e=>{
+  if(!isRead()||running)return;
+  const p=svgPoint(e), x=Math.floor(p.x/CS), y=Math.floor(p.y/CS); if(x<0||y<0||x>=st.cols||y>=st.rows)return;
+  if(st.map&&cellAt(st,x,y)==="#")return;
+  const k=key(x,y), s0=cfgFor(), sp=s0.map?s0.map.start:s0.start; if(k===key(sp.x,sp.y))return;
+  pred.has(k)?pred.delete(k):pred.add(k); L(lv.id).pred=[...pred]; persist();
+  if(finished)resetRun(); else drawBoard();
+});
 // ---------- Diagrama de flujo ----------
 const W=176,H=42,G=36,DW=196,DH=72,M=30;
-function mItem(it){ if(it.t!=="rep")return {w:W,h:H}; const b=mSeq(it.body); const inner=Math.max(DW,b.w); return {w:inner+2*M,h:DH+b.h+30}; }
+function mItem(it){
+  if(it.t==="rep"||it.t==="hasta"){ const b=mSeq(it.body); return {w:Math.max(DW,b.w)+2*M,h:DH+b.h+30}; }
+  if(it.t==="si"){ const a=mSeq(it.body), b=mSeq(it.no); const offL=Math.max(a.w/2+14,DW/2+24), offR=Math.max(b.w/2+14,DW/2+24);
+    const half=Math.max(offL+a.w/2,offR+b.w/2); return {w:2*half+10,h:DH/2+Math.max(a.h,b.h)+24,offL,offR}; }
+  return {w:W,h:H};
+}
 function mSeq(items){ let w=W,h=G; items.forEach(it=>{const m=mItem(it); w=Math.max(w,m.w); h+=m.h+G;}); return {w,h}; }
 const same=(a,b)=>a.join(".")===b.join(".");
+const RO=()=>isRead()||running;
 function rSeq(items,path,cx,y,out,top){
   const gap=(y1,i)=>{ out.push(`<line class="ln" x1="${cx}" y1="${y1}" x2="${cx}" y2="${y1+G}" marker-end="url(#ar)"/>`);
-    const c=same(cursor.path,path)&&cursor.idx===i;
+    if(isRead())return; const c=same(cursor.path,path)&&cursor.idx===i;
     top.push(`<g class="slot${c?" cur":""}" tabindex="0" role="button" aria-label="Insertar aquí" data-slot="${path.join(".")}|${i}"><circle cx="${cx}" cy="${y1+G/2}" r="11"/><text x="${cx}" y="${y1+G/2+5}">+</text></g>`); };
   gap(y,0); y+=G;
   items.forEach((it,i)=>{ y=rItem(it,path,i,cx,y,out,top); gap(y,i+1); y+=G; });
   return y;
 }
+function diamond(it,cx,y,lines){
+  const B=BLOCKS[it.t], my=y+DH/2;
+  return `<g class="nd${it.id===selId?" sel":""}" data-node="${it.id}"><polygon points="${cx},${y} ${cx+DW/2},${my} ${cx},${y+DH} ${cx-DW/2},${my}" fill="${B.color}"/>
+    <text x="${cx}" y="${my-3}" text-anchor="middle">${lines[0]}</text><text x="${cx}" y="${my+13}" text-anchor="middle">${lines[1]}</text></g>`;
+}
 function rItem(it,path,idx,cx,y,out,top){
-  const B=BLOCKS[it.t], cls=`nd${it.id===selId?" sel":""}`;
-  if(it.t!=="rep"){
-    out.push(`<g class="${cls}" data-node="${it.id}"><rect x="${cx-W/2}" y="${y}" width="${W}" height="${H}" rx="3" fill="${B.color}"/><text x="${cx}" y="${y+H/2+5}" text-anchor="middle">${B.label(it.n)}</text></g>`);
-    return y+H;
+  const B=BLOCKS[it.t];
+  if(it.t==="rep"||it.t==="hasta"){
+    const m=mItem(it), xL=cx-m.w/2+8, xR=cx+m.w/2-8, my=y+DH/2;
+    out.push(diamond(it,cx,y,it.t==="rep"?["¿Repetido",`${it.n} veces?`]:COND[it.c].l));
+    out.push(`<text class="lbl" x="${cx+16}" y="${y+DH+12}">No</text><text class="lbl" x="${cx+DW/2+6}" y="${my-7}">Sí</text><text class="cnt" id="cnt-${it.id}" x="${cx+DW/2+6}" y="${my+20}"></text>`);
+    const end=rSeq(it.body,path.concat(idx),cx,y+DH,out,top);
+    out.push(`<path class="ln" d="M${cx},${end} V${end+12} H${xL} V${my} H${cx-DW/2}" marker-end="url(#ar)"/>`);
+    out.push(`<path class="ln" d="M${cx+DW/2},${my} H${xR} V${y+m.h} H${cx}"/>`);
+    return y+m.h;
   }
-  const m=mItem(it), xL=cx-m.w/2+8, xR=cx+m.w/2-8, my=y+DH/2;
-  out.push(`<g class="${cls}" data-node="${it.id}"><polygon points="${cx},${y} ${cx+DW/2},${my} ${cx},${y+DH} ${cx-DW/2},${my}" fill="${B.color}"/>
-    <text x="${cx}" y="${my-3}" text-anchor="middle">¿Repetido</text><text x="${cx}" y="${my+13}" text-anchor="middle">${it.n} veces?</text></g>`);
-  out.push(`<text class="lbl" x="${cx+16}" y="${y+DH+12}">No</text><text class="lbl" x="${cx+DW/2+6}" y="${my-7}">Sí</text><text class="cnt" id="cnt-${it.id}" x="${cx+DW/2+6}" y="${my+20}"></text>`);
-  const end=rSeq(it.body,path.concat(idx),cx,y+DH,out,top);
-  out.push(`<path class="ln" d="M${cx},${end} V${end+12} H${xL} V${my} H${cx-DW/2}" marker-end="url(#ar)"/>`);
-  out.push(`<path class="ln" d="M${cx+DW/2},${my} H${xR} V${y+m.h} H${cx}"/>`);
-  return y+m.h;
+  if(it.t==="si"){
+    const m=mItem(it), my=y+DH/2, cxL=cx-m.offL, cxR=cx+m.offR, mergeY=y+m.h-10;
+    out.push(diamond(it,cx,y,COND[it.c].l));
+    out.push(`<text class="lbl" x="${cx-DW/2-22}" y="${my-7}">Sí</text><text class="lbl" x="${cx+DW/2+6}" y="${my-7}">No</text><text class="cnt" id="cnt-${it.id}" x="${cx}" y="${y-6}" text-anchor="middle"></text>`);
+    out.push(`<path class="ln" d="M${cx-DW/2},${my} H${cxL}"/><path class="ln" d="M${cx+DW/2},${my} H${cxR}"/>`);
+    const eL=rSeq(it.body,path.concat(idx),cxL,my,out,top), eR=rSeq(it.no,path.concat(idx+"n"),cxR,my,out,top);
+    out.push(`<path class="ln" d="M${cxL},${eL} V${mergeY} H${cx}"/><path class="ln" d="M${cxR},${eR} V${mergeY} H${cx}"/><path class="ln" d="M${cx},${mergeY} V${y+m.h}"/>`);
+    return y+m.h;
+  }
+  out.push(`<g class="nd${it.id===selId?" sel":""}" data-node="${it.id}"><rect x="${cx-W/2}" y="${y}" width="${W}" height="${H}" rx="3" fill="${B.color}"/><text x="${cx}" y="${y+H/2+5}" text-anchor="middle">${B.label(it.n)}</text></g>`);
+  return y+H;
 }
 let flowSize={w:200,h:200};
-function fitFlow(){ const wr=flow.parentElement, k=Math.max(.65,Math.min(1,(wr.clientWidth-10)/flowSize.w,(wr.clientHeight-10)/flowSize.h));
+function fitFlow(){ const wr=flow.parentElement, k=Math.max(.6,Math.min(1,(wr.clientWidth-10)/flowSize.w,(wr.clientHeight-10)/flowSize.h));
   flow.setAttribute("width",Math.round(flowSize.w*k)); flow.setAttribute("height",Math.round(flowSize.h*k)); }
 const flowRO=new ResizeObserver(()=>fitFlow()); flowRO.observe(flow.parentElement);
 function drawFlow(){
@@ -340,82 +508,88 @@ function drawFlow(){
   const h=end+H+20;
   flowSize={w,h}; flow.setAttribute("viewBox",`0 0 ${w} ${h}`); fitFlow();
   flow.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
-   <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#5aa9ff" flood-opacity="1"/></filter></defs>`
-   +out.join("")+top.join("");
+   <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#5aa9ff" flood-opacity="1"/></filter></defs>`+out.join("")+top.join("");
   flow.style.color="var(--line)";
-  flow.parentElement.classList.toggle("locked",running);
+  flow.parentElement.classList.toggle("locked",RO());
   $("pseudo").textContent=pseudo(prog);
   drawEditor();
 }
-function pseudo(seq,ind=""){
-  if(!seq.length&&!ind)return "INICIO\nFIN";
-  const body=(s,i)=>s.map(it=>it.t==="rep"?`${i}${BLOCKS.rep.txt(it.n)}\n`+(it.body.length?body(it.body,i+"    "):`${i}    (vacío)\n`):`${i}${BLOCKS[it.t].txt(it.n)}\n`).join("");
+function pseudo(seq){
+  const body=(s,i)=>s.map(it=>{
+    if(it.t==="rep")return `${i}REPITE ${it.n} VECES:\n`+(it.body.length?body(it.body,i+"    "):`${i}    (vacío)\n`);
+    if(it.t==="hasta")return `${i}REPITE HASTA QUE ${COND[it.c].hasta}:\n`+(it.body.length?body(it.body,i+"    "):`${i}    (vacío)\n`);
+    if(it.t==="si")return `${i}SI ${COND[it.c].si}:\n`+(it.body.length?body(it.body,i+"    "):`${i}    (nada)\n`)+(it.no&&it.no.length?`${i}SI NO:\n`+body(it.no,i+"    "):"");
+    return `${i}${BLOCKS[it.t].txt(it.n)}\n`;}).join("");
   return "INICIO\n"+body(seq,"  ")+"FIN";
 }
 // ---------- Edición ----------
-function getSeq(path){let s=prog; for(const p of path)s=s[p].body; return s;}
-function find(id,seq=prog,path=[]){ for(let i=0;i<seq.length;i++){const it=seq[i]; if(it.id===id)return {seq,i,path,it}; if(it.t==="rep"){const r=find(id,it.body,path.concat(i)); if(r)return r;}} return null; }
-function changed(){ L(cur).prog=prog; persist(); resetRun(); drawFlow(); }
+const parsePath=s=>s?s.split(".").map(v=>/n$/.test(v)?v:Number(v)):[];
+function getSeq(path){let s=prog; for(const p of path){ s=typeof p==="string"?s[parseInt(p)].no:s[p].body; } return s;}
+function find(id,seq=prog,path=[]){ for(let i=0;i<seq.length;i++){const it=seq[i]; if(it.id===id)return {seq,i,path,it};
+  if(it.body){const r=find(id,it.body,path.concat(i)); if(r)return r;} if(it.no){const r=find(id,it.no,path.concat(i+"n")); if(r)return r;}} return null; }
+function changed(){ L(lv.id).prog=prog; persist(); resetRun(); drawFlow(); }
 function insert(t){
-  if(running)return;
-  const B=BLOCKS[t], node={id:uid++,t}; if(B.n!==undefined)node.n=B.n; if(t==="rep")node.body=[];
+  if(RO())return;
+  const B=BLOCKS[t], node={id:uid++,t}; if(B.n!==undefined)node.n=B.n;
+  if(t==="rep"||t==="hasta")node.body=[]; if(t==="si"){node.body=[];node.no=[];}
+  if(t==="hasta"||t==="si")node.c=(lv.conds||["muroDel"])[t==="hasta"?0:Math.min(1,(lv.conds||[]).length-1)]||"muroDel";
   const seq=getSeq(cursor.path); const i=Math.min(cursor.idx,seq.length); seq.splice(i,0,node);
-  cursor=t==="rep"?{path:cursor.path.concat(i),idx:0}:{path:cursor.path,idx:i+1};
+  cursor=node.body?{path:cursor.path.concat(i),idx:0}:{path:cursor.path,idx:i+1};
   selId=node.id; changed();
 }
-function del(){
-  const f=find(selId); if(!f||running)return;
-  f.seq.splice(f.i,1); cursor={path:f.path,idx:f.i}; selId=null; changed();
-}
-function setN(d){ const f=find(selId); if(!f||running)return; const B=BLOCKS[f.it.t]; f.it.n=Math.max(B.min,Math.min(B.max,f.it.n+d)); changed(); }
+function del(){ const f=find(selId); if(!f||RO())return; f.seq.splice(f.i,1); cursor={path:f.path,idx:f.i}; selId=null; changed(); }
+function setN(d){ const f=find(selId); if(!f||RO())return; const B=BLOCKS[f.it.t]; f.it.n=Math.max(B.min,Math.min(B.max,f.it.n+d)); changed(); }
 function drawEditor(){
   const f=selId&&find(selId), ed=$("editor");
-  if(!f){ed.innerHTML='<span class="hint" style="margin:0">Ningún bloque seleccionado.</span>';return;}
+  if(!f||isRead()){ed.innerHTML='<span class="hint" style="margin:0">Ningún bloque seleccionado.</span>';return;}
   const it=f.it, B=BLOCKS[it.t];
-  const name=it.t==="rep"?"REPITE":B.label(it.n);
-  ed.innerHTML=`<b style="margin-right:6px">${it.t==="rep"?"Rombo REPITE":"Bloque "+(it.t==="av"?"AVANZA":name)}</b>`+
-    (it.n!==undefined?`<button class="btn" data-ed="-1" aria-label="Menos">−</button><span class="num">${it.n}</span><button class="btn" data-ed="1" aria-label="Más">+</button>`:"")+
-    `<button class="btn" data-ed="del" style="background:var(--r);color:#111">🗑 Borrar${it.t==="rep"?" (con lo de dentro)":""}</button>`;
+  const name={rep:"Rombo REPITE",hasta:"Rombo REPITE HASTA",si:"Rombo SI"}[it.t]||"Bloque "+(it.t==="av"?"AVANZA":B.label(it.n));
+  let h=`<b style="margin-right:6px">${name}</b>`;
+  if(it.n!==undefined)h+=`<button class="btn" data-ed="-1" aria-label="Menos">−</button><span class="num">${it.n}</span><button class="btn" data-ed="1" aria-label="Más">+</button>`;
+  if(it.c)h+=`<select id="condSel" aria-label="Pregunta del sensor">${(lv.conds||Object.keys(COND)).map(c=>`<option value="${c}" ${c===it.c?"selected":""}>${COND[c].l.join(" ")}</option>`).join("")}</select>`;
+  h+=`<button class="btn" data-ed="del" style="background:var(--r);color:#111">🗑 Borrar${it.body?" (con lo de dentro)":""}</button>`;
+  ed.innerHTML=h;
+  const cs=$("condSel"); if(cs)cs.onchange=e=>{ const g=find(selId); if(g){g.it.c=e.target.value; changed();} };
 }
 $("editor").onclick=e=>{const b=e.target.closest("[data-ed]"); if(!b)return; b.dataset.ed==="del"?del():setN(+b.dataset.ed);};
 function drawPalette(){
-  const allow=LEVELS[cur].allow;
-  $("palette").innerHTML=PAL.map(([t,l])=>{const ok=allow.includes(t);return `<button class="btn pb" data-t="${t}" ${ok?"":"disabled"}>${ok?l:"🔒 "+l}</button>`}).join("")
-   +`<button class="btn pb" id="clearBtn">Borrar todo</button>`;
+  if(isRead()){ $("palette").innerHTML=""; return; }
+  const allow=lv.allow||ALL, show=lv.w==="d"?PAL:PAL.slice(0,6);
+  $("palette").innerHTML=show.map(([t,l])=>{const ok=allow.includes(t);return `<button class="btn pb" data-t="${t}" ${ok?"":"disabled"}>${ok?l:"🔒 "+l}</button>`}).join("")
+    +`<button class="btn pb" id="clearBtn">Borrar todo</button>`;
 }
 let clearArm=false;
 $("palette").onclick=e=>{
-  const b=e.target.closest("button"); if(!b||b.disabled||running)return;
+  const b=e.target.closest("button"); if(!b||b.disabled||RO())return;
   if(b.id==="clearBtn"){ if(!clearArm){clearArm=true;b.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{clearArm=false;drawPalette();},2500);return;}
     clearArm=false; prog.length=0; cursor={path:[],idx:0}; selId=null; drawPalette(); changed(); return; }
   insert(b.dataset.t);
 };
 function flowClick(e){
-  if(running)return;
+  if(RO())return;
   const s=e.target.closest("[data-slot]");
-  if(s){const [p,i]=s.dataset.slot.split("|"); cursor={path:p?p.split(".").map(Number):[],idx:+i}; drawFlow(); return;}
+  if(s){const [p,i]=s.dataset.slot.split("|"); cursor={path:parsePath(p),idx:+i}; drawFlow(); return;}
   const n=e.target.closest("[data-node]");
   if(n){selId=+n.dataset.node; const f=find(selId); if(f)cursor={path:f.path,idx:f.i+1}; drawFlow(); return;}
   selId=null; drawFlow();
 }
 let drag=null, skipClick=false;
 flow.addEventListener("click",e=>{ if(skipClick){skipClick=false;return;} flowClick(e); });
-const isInside=(a,b)=>a.length>=b.length&&b.every((v,i)=>a[i]===v); // ¿la ruta a está dentro de la ruta b?
-flow.addEventListener("pointerdown",e=>{
-  if(running||e.button!==0)return; const n=e.target.closest("[data-node]"); if(!n)return;
-  drag={id:+n.dataset.node,x:e.clientX,y:e.clientY,on:false,el:n,target:null};
-});
+flow.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-slot]")){e.preventDefault();flowClick(e);}});
+document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace")&&selId&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();del();} });
+const isInside=(a,b)=>a.length>=b.length&&b.every((v,i)=>a[i]===v);
+flow.addEventListener("pointerdown",e=>{ if(RO()||e.button!==0)return; const n=e.target.closest("[data-node]"); if(!n)return; drag={id:+n.dataset.node,x:e.clientX,y:e.clientY,on:false,el:n,target:null}; });
 window.addEventListener("pointermove",e=>{
   if(!drag)return;
   if(!drag.on){ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
     const f=find(drag.id); if(!f){drag=null;return;}
-    drag.on=true; drag.f=f; drag.self=f.path.concat(f.i);
+    drag.on=true; drag.f=f; const selfA=f.path.concat(f.i), selfB=f.path.concat(f.i+"n");
     drag.el.classList.add("dragging"); document.body.classList.add("dragging");
     const g=document.createElement("div"); g.className="ghost"; g.style.background=BLOCKS[f.it.t].color;
-    g.textContent=f.it.t==="rep"?`REPITE ${f.it.n}`+(f.it.body.length?` (+${count(f.it.body)})`:""):BLOCKS[f.it.t].label(f.it.n);
+    g.textContent=f.it.t==="rep"?`REPITE ${f.it.n}`:f.it.t==="hasta"?"REPITE HASTA":f.it.t==="si"?"SI":BLOCKS[f.it.t].label(f.it.n);
+    if(f.it.body&&count([f.it])>1)g.textContent+=` (+${count([f.it])-1})`;
     document.body.appendChild(g); drag.ghost=g;
-    flow.querySelectorAll("[data-slot]").forEach(sl=>{const [p]=sl.dataset.slot.split("|"); const path=p?p.split(".").map(Number):[];
-      if(isInside(path,drag.self))sl.classList.add("nodrop");});
+    flow.querySelectorAll("[data-slot]").forEach(sl=>{const path=parsePath(sl.dataset.slot.split("|")[0]); if(isInside(path,selfA)||isInside(path,selfB))sl.classList.add("nodrop");});
   }
   drag.ghost.style.left=e.clientX+"px"; drag.ghost.style.top=e.clientY+"px";
   let best=null,bd=48;
@@ -431,83 +605,139 @@ window.addEventListener("pointerup",()=>{
   skipClick=true; setTimeout(()=>skipClick=false,0);
   const t=drag.target, f=drag.f; endDrag();
   if(!t){drawFlow();return;}
-  const [p,i]=t.dataset.slot.split("|"); let path=p?p.split(".").map(Number):[], idx=+i;
-  const L=f.path.length;
+  const [p,i]=t.dataset.slot.split("|"); let path=parsePath(p), idx=+i; const Ln=f.path.length;
   f.seq.splice(f.i,1);
   if(same(path,f.path)){ if(idx>f.i)idx--; }
-  else if(isInside(path,f.path)&&path[L]>f.i){ path=path.slice(); path[L]--; }
-  const seq=getSeq(path); seq.splice(idx,0,f.it);
+  else if(isInside(path,f.path)&&path.length>Ln){ const pv=path[Ln], pi=parseInt(pv); if(pi>f.i){ path=path.slice(); path[Ln]=typeof pv==="string"?(pi-1)+"n":pi-1; } }
+  getSeq(path).splice(idx,0,f.it);
   cursor={path,idx:idx+1}; selId=f.it.id; changed();
 });
 window.addEventListener("pointercancel",()=>{ if(drag){endDrag();drawFlow();} });
-flow.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest("[data-slot]")){e.preventDefault();flowClick(e);}});
-document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace")&&selId&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();del();} });
 // ---------- Ejecución ----------
 function clearMarks(){ flow.querySelectorAll(".act,.err").forEach(n=>n.classList.remove("act","err")); flow.querySelectorAll(".cnt").forEach(t=>t.textContent=""); }
-function resetRun(){ clearTimeout(timer); running=false; st=newState(LEVELS[cur]); gen=run(prog,{n:0}); finished=false; clearMarks(); drawBoard(); setBtns(); msg("Construye el diagrama y pulsa ▶ Ejecutar.",""); }
-function setBtns(){ $("runBtn").textContent=running?"⏸ Pausa":"▶ Ejecutar"; flow.parentElement.classList.toggle("locked",running); }
+function freshRun(){ st=newState(cfgFor()); gen=run(prog,{n:0},st); }
+function resetRun(){ clearTimeout(timer); running=false; if(lv.maps&&mapIdx>=lv.mapList.length)mapIdx=0; freshRun(); finished=false; clearMarks(); drawBoard(); setBtns(); drawMapTabs(); msg(isRead()?"Pinta tu predicción en la cuadrícula y pulsa ✔ Comprobar.":"Construye el diagrama y pulsa ▶ Ejecutar.",""); }
+function setBtns(){
+  $("runBtn").textContent=running?"⏸ Pausa":isRead()?"✔ Comprobar":"▶ Ejecutar";
+  $("stepBtn").hidden=isRead(); $("predBtn").hidden=!isRead(); $("textBtn").hidden=isRead();
+  flow.parentElement.classList.toggle("locked",RO()); board.classList.toggle("pick",isRead()&&!running);
+}
 function highlight(id){ flow.querySelectorAll(".act").forEach(n=>n.classList.remove("act")); const g=flow.querySelector(`[data-node="${id}"]`); if(g)g.classList.add("act"); }
 function stepOnce(){
   const r=gen.next();
-  if(r.done){ finish(); return false; }
+  if(r.done){ endOfProgram(); return false; }
   const s=r.value; highlight(s.id);
-  if(s.check){ const c=document.getElementById("cnt-"+s.id); if(c)c.textContent=s.k<s.n?`vuelta ${s.k+1}/${s.n}`:"✓ hecho"; }
+  if(s.check){ const c=document.getElementById("cnt-"+s.id); if(c){ if(s.n!==undefined)c.textContent=s.k<s.n?`vuelta ${s.k+1}/${s.n}`:"✓ hecho"; else c.textContent=s.cond?"→ Sí":"→ No"; } }
   const err=apply(st,s);
   paintCell();
   if(err){ fail(err,s.id); return false; }
+  if(st.won){ endOfProgram(); return false; }
   return true;
 }
 function delay(){ return [0,600,350,180,80,25][+$("speed").value]; }
 function loop(){ if(!running)return; if(stepOnce()) timer=setTimeout(loop,delay()); }
 $("runBtn").onclick=()=>{
   if(running){running=false;clearTimeout(timer);setBtns();return;}
-  if(finished||!gen) resetRun();
+  if(isRead()&&pred.size===0){ msg("Primero pinta en la cuadrícula las casillas que crees que pintará el robot.","bad"); return; }
+  if(lv.maps){ mapIdx=0; mapsOk=[]; }
+  resetRun();
   if(!prog.length){msg("El diagrama está vacío: añade algún bloque entre INICIO y FIN.","bad");return;}
   selId=null; drawFlow(); running=true; setBtns(); loop();
 };
-$("stepBtn").onclick=()=>{ if(running)return; if(finished||!gen)resetRun(); if(!prog.length){msg("El diagrama está vacío.","bad");return;} stepOnce(); };
-$("resetBtn").onclick=()=>{ resetRun(); };
-function msg(t,c){ if(prog)meta(); const m=$("msg"); m.innerHTML=t; m.className=c||""; }
+$("stepBtn").onclick=()=>{ if(running)return; if(finished||!gen){ if(lv.maps&&finished){mapIdx=0;mapsOk=[];} resetRun(); } if(!prog.length){msg("El diagrama está vacío.","bad");return;} stepOnce(); };
+$("resetBtn").onclick=()=>{ if(lv.maps){mapIdx=0;mapsOk=[];} resetRun(); };
+$("predBtn").onclick=()=>{ if(running)return; pred.clear(); L(lv.id).pred=[]; persist(); resetRun(); };
+function msg(t,c){ if(lv)meta(); const m=$("msg"); m.innerHTML=t; m.className=c||""; }
+const ERRS={out:"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.",wall:"💥 ¡Choque! El robot ha intentado avanzar contra un muro. Mira el bloque marcado en rojo.",loop:"🌀 Demasiados pasos: ¿hay un bucle que nunca termina?"};
 function fail(err,id){
   running=false; finished=true; clearTimeout(timer); setBtns();
   const g=flow.querySelector(`[data-node="${id}"]`); if(g){g.classList.remove("act");g.classList.add("err");}
-  L(cur).attempts++; persist();
-  msg(err==="out"?"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.":"🌀 Demasiados pasos: ¿hay un REPITE con demasiadas vueltas?","bad");
+  L(lv.id).attempts++; persist();
+  msg((lv.maps?`Mapa ${mapIdx+1}: `:"")+ERRS[err],"bad");
 }
-function finish(){
-  running=false; finished=true; setBtns(); highlight(-1);
-  const lv=LEVELS[cur], D=L(cur), blocks=count(prog);
-  if(lv.free){ D.attempts++; D.lastBlocks=blocks; persist(); msg(`✏️ Dibujo terminado con ${blocks} bloques. Si es un reto, copia el algoritmo en papel (abajo lo tienes en texto).`,"ok"); return; }
+function drawMapTabs(){
+  const el=$("maptabs"); if(!lv.maps){el.innerHTML="";el.hidden=true;return;} el.hidden=false;
+  el.innerHTML=lv.mapList.map((m,i)=>`<button class="btn mt${i===mapIdx?" on":""}" data-map="${i}">Mapa ${i+1}${mapsOk[i]?" ✓":""}</button>`).join("");
+}
+$("maptabs").onclick=e=>{ const b=e.target.closest("[data-map]"); if(!b||running)return; mapIdx=+b.dataset.map; mapsOk=[]; resetRun(); };
+function endOfProgram(){
+  highlight(-1);
+  if(lv.maps){
+    if(!st.won){ running=false; finished=true; setBtns(); L(lv.id).attempts++; persist(); msg(`Mapa ${mapIdx+1}: el diagrama ha terminado pero el robot no ha llegado a la meta 🏁.`,"bad"); return; }
+    if(lv.paint){ const marks=new Set(); st.map.g.forEach((r,y)=>r.forEach((c,x)=>{if(c==="o")marks.add(key(x,y));}));
+      const bad=[...st.painted].some(k=>!marks.has(k))||[...marks].some(k=>!st.painted.has(k));
+      if(bad){ running=false; finished=true; setBtns(); L(lv.id).attempts++; persist(); drawBoard(); msg(`Mapa ${mapIdx+1}: ha llegado a la meta, pero no ha pintado exactamente las casillas marcadas.`,"bad"); return; } }
+    mapsOk[mapIdx]=true; drawMapTabs();
+    if(mapIdx<lv.mapList.length-1){ const wasRunning=running; msg(`✅ Mapa ${mapIdx+1} superado. Probando el mapa ${mapIdx+2}…`,"ok");
+      const go=()=>{ mapIdx++; freshRun(); clearMarks(); drawBoard(); drawMapTabs(); };
+      if(wasRunning) timer=setTimeout(()=>{ go(); if(running)loop(); },700); else go();
+      return; }
+    running=false; finished=true; setBtns(); return win();
+  }
+  running=false; finished=true; setBtns();
+  const D=L(lv.id);
+  if(lv.free){ D.attempts++; persist(); msg(`✏️ Dibujo terminado con ${count(prog)} bloques. Si es un reto, pulsa 📄 En texto para copiarlo en papel.`,"ok"); return; }
+  if(isRead()){
+    D.attempts++; const ok=pred.size===st.painted.size&&[...pred].every(k=>st.painted.has(k));
+    if(ok){ const stars=D.attempts===1?3:D.attempts===2?2:1; if(!D.best||stars>D.best.stars)D.best={stars,blocks:count(prog),prog:JSON.parse(JSON.stringify(prog))}; D.solved=true; persist(); drawLevels(); confetti();
+      msg(`<span class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span> ¡Lectura correcta${D.attempts===1?" a la primera":""}!`+nextBtn(),"ok"); bindNext(); }
+    else{ persist(); drawBoard(true); const miss=[...st.painted].filter(k=>!pred.has(k)).length, extra=[...pred].filter(k=>!st.painted.has(k)).length;
+      msg(`❌ No coincide: el robot ha pintado ${miss} casilla${miss!==1?"s":""} que no marcaste (en rojo) y marcaste ${extra} de más (borde rojo). Corrige tu predicción y vuelve a comprobar.`,"bad"); }
+    return;
+  }
   const missing=[...lv.target].filter(k=>!st.painted.has(k)).length, extra=[...st.painted].filter(k=>!lv.target.has(k)).length;
   D.attempts++;
-  if(!missing&&!extra){
-    const stars=blocks<=lv.par?3:blocks<=lv.par+2?2:1;
-    const prev=D.best; if(!prev||blocks<prev.blocks)D.best={blocks,stars,prog:JSON.parse(JSON.stringify(prog))};
-    D.solved=true; persist(); drawLevels(); confetti();
-    const next=cur<LEVELS.length-1?` <button class="btn" id="nextBtn" style="margin-left:8px">Siguiente →</button>`:"";
-    msg(`<span class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span> ¡Dibujo correcto con ${blocks} bloque${blocks>1?"s":""}!${stars<3?` Se puede hacer con ${lv.par}. ¿Te atreves?`:" Algoritmo perfecto."}${next}`,"ok");
-    const nb=$("nextBtn"); if(nb)nb.onclick=()=>loadLevel(cur+1);
-  }else{
-    persist(); drawBoard(true);
-    msg(`❌ No coincide: ${missing?`faltan ${missing} casilla${missing>1?"s":""}`:""}${missing&&extra?" y ":""}${extra?`sobran ${extra} (en rojo)`:""}. Revisa el diagrama y prueba otra vez.`,"bad");
-  }
+  if(!missing&&!extra) return win();
+  persist(); drawBoard(true);
+  msg(`❌ No coincide: ${missing?`faltan ${missing} casilla${missing>1?"s":""}`:""}${missing&&extra?" y ":""}${extra?`sobran ${extra} (en rojo)`:""}. Revisa el diagrama y prueba otra vez.`,"bad");
+}
+function nextLevel(){ const ws=inWorld(lv.w), k=ws.indexOf(lv); return ws[k+1]&&!ws[k+1].free?ws[k+1]:null; }
+function nextBtn(){ return nextLevel()?` <button class="btn" id="nextBtn" style="margin-left:8px">Siguiente →</button>`:""; }
+function bindNext(){ const nb=$("nextBtn"); if(nb)nb.onclick=()=>loadLevel(nextLevel().id); }
+function win(){
+  const D=L(lv.id), blocks=count(prog);
+  if(lv.maps)D.attempts++;
+  const stars=blocks<=lv.par?3:blocks<=lv.par+2?2:1;
+  if(!D.best||stars>D.best.stars||(stars===D.best.stars&&blocks<D.best.blocks))D.best={blocks,stars,prog:JSON.parse(JSON.stringify(prog))};
+  D.solved=true; persist(); drawLevels(); confetti();
+  msg(`<span class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span> ¡${lv.maps?"Meta en todos los mapas":"Dibujo correcto"} con ${blocks} bloque${blocks>1?"s":""}!${stars<3?` Se puede hacer con ${lv.par}. ¿Te atreves?`:" Algoritmo perfecto."}${nextBtn()}`,"ok");
+  bindNext();
 }
 function confetti(){ const cs=["#ffd23f","#3bceac","#ff6b9d","#ff9f1c","#5aa9ff"]; for(let i=0;i<40;i++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400);} }
 // ---------- Niveles ----------
-function meta(){ const i=cur, lv=LEVELS[i];
-  $("lvMeta").innerHTML=lv.free?`<span class="tag">Sin objetivo</span>`:`<span class="tag">Objetivo: casillas punteadas</span><span class="tag">Récord a batir: ${lv.par} bloque${lv.par>1?"s":""}</span><span class="tag">Intentos: ${L(i).attempts}</span>`; }
-function loadLevel(i){
-  cur=i; const lv=LEVELS[i]; prog=L(i).prog; cursor={path:[],idx:prog.length}; selId=null;
-  $("lvTitle").textContent=(lv.free?"":`Nivel ${i+1}: `)+lv.name; $("lvDesc").textContent=lv.desc;
+function meta(){
+  const D=L(lv.id);
+  $("lvMeta").innerHTML=lv.free?`<span class="tag">Sin objetivo</span>`:isRead()?`<span class="tag">Objetivo: predecir el dibujo</span><span class="tag">Intentos: ${D.attempts}</span>`
+   :`<span class="tag">${lv.maps?`Llega a la meta en los ${lv.mapList.length} mapas`:"Objetivo: casillas punteadas"}</span><span class="tag">Récord a batir: ${lv.par} bloque${lv.par>1?"s":""}</span><span class="tag">Intentos: ${D.attempts}</span>`;
+}
+function loadLevel(id){
+  lv=byId[id]; viewWorld=lv.w; save.cur=id; const D=L(id);
+  if(isRead()){ if(!D.gen){D.gen=makeRead(lv.read);} prog=D.gen.prog; pred=new Set(D.pred||[]); }
+  else prog=D.prog;
+  persist();
+  cursor={path:[],idx:prog.length}; selId=null; mapIdx=0; mapsOk=[];
+  const W0=WORLDS.find(w=>w.id===lv.w);
+  $("lvTitle").textContent=lv.free?"✏️ Libre":`${W0.icon} ${W0.name} ${numIn(lv)} · ${lv.name}`; $("lvDesc").textContent=lv.desc;
+  $("hint").innerHTML=isRead()?"Este diagrama no se puede cambiar: léelo con calma y <b>pinta en la cuadrícula</b> lo que dibujará el robot."
+    :"Pulsa un <b>+</b> y luego un bloque para añadirlo. Arrastra los bloques para moverlos. Pulsa un bloque para cambiar su número, su pregunta o borrarlo.";
+  $("editor").hidden=isRead();
   meta(); drawLevels(); drawPalette(); resetRun(); drawFlow();
 }
-// ---------- Entrega ----------
+// ---------- Archivo de guardado ----------
+function levelPoints(id){ const b=L(id).best; if(!L(id).solved||!b)return 0; return b.stars===3?1:b.stars===2?.9:.6; }
+function resumen(){
+  const r={}; for(const w of ["b","d","l"]){ const ls=inWorld(w); r[w]={completados:ls.filter(l=>L(l.id).solved).length,con2:ls.filter(l=>L(l.id).best&&L(l.id).best.stars>=2).length,con3:ls.filter(l=>L(l.id).best&&L(l.id).best.stars===3).length,de:ls.length,nota:+Math.min(10,ls.reduce((a,l)=>a+levelPoints(l.id),0)).toFixed(2)}; }
+  const xs=inWorld("x").filter(l=>L(l.id).solved).length; r.x={completados:xs,de:inWorld("x").length,extra:+(xs*.5).toFixed(2)};
+  r.b.nota_con_experto=+Math.min(10,r.b.nota+r.x.extra).toFixed(2);
+  return {bucles:r.b,decisiones:r.d,lectura:r.l,experto:r.x};
+}
 $("exportBtn").onclick=()=>{ $("dlgTitle").textContent="Archivo de guardado";
   const a=save.alias;
-  if(!a.animal||!a.adj){ $("dlgTxt").textContent="Antes de crear el archivo de guardado, elige tu nombre en clave (animal + adjetivo) arriba."; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); return; }
-  const data={app:"Diagrama del lápiz",version:1,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),
-    niveles:LEVELS.map((lv,i)=>{const D=L(i);return {nivel:i+1,nombre:lv.name,libre:!!lv.free,resuelto:!!D.solved,estrellas:D.best?D.best.stars:0,
-      mejores_bloques:D.best?D.best.blocks:null,record:lv.par||null,intentos:D.attempts,algoritmo:pseudo(D.best?D.best.prog:D.prog),diagrama:D.best?D.best.prog:D.prog};})};
+  if(!a.animal||!a.adj){ info("Antes de crear el archivo de guardado, elige tu nombre en clave (animal + adjetivo) arriba."); return; }
+  const data={app:"Diagrama del lápiz",version:3,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),
+    niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrellas:D.best?D.best.stars:0,
+      mejores_bloques:D.best&&l.read===undefined?D.best.blocks:null,record:l.par||null,intentos:D.attempts,
+      algoritmo:pseudo(D.best?D.best.prog:(l.read!==undefined&&D.gen?D.gen.prog:D.prog)),diagrama:D.best?D.best.prog:D.prog,gen:D.gen||undefined,prediccion:D.pred||undefined};})};
   const txt=JSON.stringify(data,null,2);
   try{ const b=new Blob([txt],{type:"application/json"}), u=URL.createObjectURL(b), el=document.createElement("a");
     el.href=u; el.download=`diagrama-lapiz_${a.animal}_${a.adj}.json`.normalize("NFD").replace(/[̀-ͯ]/g,""); document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}
@@ -519,32 +749,40 @@ $("closeDlg").onclick=()=>$("dlg").close();
 $("textBtn").onclick=()=>{ $("dlgTitle").textContent="Algoritmo en texto"; $("dlgTxt").textContent="El algoritmo en texto, para copiarlo en papel:"; $("dlgJson").style.display=""; $("copyBtn").style.display=""; $("dlgJson").value=pseudo(prog); $("dlg").showModal(); };
 function info(t){ $("dlgTitle").textContent="Archivo de guardado"; $("dlgTxt").textContent=t; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); }
 $("importBtn").onclick=()=>{ if(running)return; $("importFile").value=""; $("importFile").click(); };
+const okT=new Set(Object.keys(BLOCKS));
+function clean(seq){ return Array.isArray(seq)?seq.filter(it=>it&&okT.has(it.t)).map(it=>{const B=BLOCKS[it.t],o={id:uid++,t:it.t};
+  if(B.n!==undefined)o.n=Math.max(B.min,Math.min(B.max,parseInt(it.n)||B.n));
+  if(it.t==="hasta"||it.t==="si")o.c=COND[it.c]?it.c:"muroDel";
+  if(it.t==="rep"||it.t==="hasta"||it.t==="si")o.body=clean(it.body); if(it.t==="si")o.no=clean(it.no); return o;}):[]; }
 $("importFile").onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
   const rd=new FileReader();
   rd.onload=()=>{
     let d; try{ d=JSON.parse(rd.result); }catch(err){ info("Ese archivo no se puede leer. ¿Seguro que es un archivo de guardado de Diagrama del lápiz (.json)?"); return; }
     if(!d||d.app!=="Diagrama del lápiz"||!Array.isArray(d.niveles)){ info("Ese archivo no es de Diagrama del lápiz."); return; }
-    const okT=new Set(Object.keys(BLOCKS));
-    const clean=seq=>Array.isArray(seq)?seq.filter(it=>it&&okT.has(it.t)).map(it=>{const B=BLOCKS[it.t],o={id:uid++,t:it.t};
-      if(B.n!==undefined)o.n=Math.max(B.min,Math.min(B.max,parseInt(it.n)||B.n)); if(it.t==="rep")o.body=clean(it.body); return o;}):[];
-    save={v:2,alias:{animal:ANIMALES.includes(d.animal)?d.animal:"",adj:ADJS.includes(d.adjetivo)?d.adjetivo:""},levels:{}};
-    d.niveles.forEach((n,j)=>{ if(!n)return; const i=n.libre?FREE:j; if(i>=LEVELS.length||(LEVELS[i].free&&!n.libre))return; const prog=clean(n.diagrama), D=L(i);
-      D.prog=prog; D.attempts=Math.max(0,parseInt(n.intentos)||0); D.solved=!!n.resuelto;
-      if(D.solved&&!LEVELS[i].free){ D.best={blocks:count(prog),stars:Math.max(1,Math.min(3,parseInt(n.estrellas)||1)),prog:JSON.parse(JSON.stringify(prog))}; } });
+    save={v:3,alias:{animal:ANIMALES.includes(d.animal)?d.animal:"",adj:ADJS.includes(d.adjetivo)?d.adjetivo:""},levels:{},cur:"b1"};
+    d.niveles.forEach((n,j)=>{ if(!n)return;
+      const id=n.id&&byId[n.id]?n.id:n.libre?"libre":j<10?"b"+(j+1):j<14?"x"+(j-9):null; if(!id||!byId[id])return;
+      const l=byId[id], p=clean(n.diagrama), D=L(id);
+      D.attempts=Math.max(0,parseInt(n.intentos)||0); D.solved=!!n.resuelto;
+      if(l.read!==undefined){ if(n.gen&&Array.isArray(n.gen.prog)){ D.gen={prog:clean(n.gen.prog)}; if(n.gen.map&&MAPS[n.gen.map[0]])D.gen.map=n.gen.map; else D.gen.start=n.gen.start||{x:2,y:2,dir:0}; }
+        if(Array.isArray(n.prediccion))D.pred=n.prediccion.filter(k=>typeof k==="string"); }
+      else D.prog=p;
+      if(D.solved&&!l.free)D.best={blocks:count(p),stars:Math.max(1,Math.min(3,parseInt(n.estrellas)||1)),prog:JSON.parse(JSON.stringify(p))}; });
     persist();
     $("animal").value=save.alias.animal; $("adj").value=save.alias.adj;
-    let i=0; while(i<LEVELS.length-2&&L(i).solved&&unlocked(i+1))i++;
-    loadLevel(i);
-    const done=LEVELS.filter((lv,k)=>!lv.free&&L(k).solved).length;
-    info(`✅ Partida cargada${d.alias?" de "+d.alias:""}: ${done} de ${LEVELS.length-1} niveles superados.`);
+    startLevel();
+    const done=LEVELS.filter(l=>!l.free&&L(l.id).solved).length;
+    info(`✅ Partida cargada${d.alias?" de "+d.alias:""}: ${done} niveles superados.`);
   };
   rd.readAsText(f);
 };
 // ---------- Arranque ----------
-let start=0; while(start<LEVELS.length-2&&L(start).solved&&unlocked(start+1))start++;
-loadLevel(start);
+function startLevel(){ const c=save.cur&&byId[save.cur]&&unlocked(save.cur)?save.cur:(inWorld("b").find(l=>!L(l.id).solved)||byId.b1).id; loadLevel(unlocked(c)?c:"b1"); }
+window.__DL={LEVELS,MAPS,DSOL,simulate,count,PARSED};
+startLevel();
 }
+
 </script>
 </body>
 </html>
