@@ -94,6 +94,37 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .conf{position:fixed;top:-20px;width:12px;height:18px;border:2px solid #111;z-index:50;animation:fall 1.6s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.conf{display:none}}
+/* ---- Pantalla fija: todo visible sin desplazar la página ---- */
+.boardwrap{margin-top:12px}
+#board{border:none;background:none}
+@media (min-width:901px) and (min-height:540px){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+ header{padding:6px 14px;border-bottom-width:3px;gap:8px 16px}
+ h1{font-size:22px}
+ header select{min-height:36px;padding:3px 6px}
+ header .btn{min-height:36px;padding:4px 10px;font-size:14px;box-shadow:3px 3px 0 #111}
+ .levels{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:8px 14px}
+ .lv{min-width:54px;min-height:40px;padding:3px 8px;font-size:14px;flex:none}
+ .lv small{font-size:12px}
+ main{flex:1;min-height:0;padding:12px 14px;gap:16px;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .card{display:flex;flex-direction:column;min-height:0;padding:12px;box-shadow:5px 5px 0 var(--line)}
+ .mission h2{font-size:19px}
+ .mission p{font-size:14px;line-height:1.35;margin-bottom:4px}
+ .meta{font-size:12px;gap:6px}
+ .boardwrap{flex:1;min-height:0;margin-top:8px}
+ #board{width:100%;height:100%}
+ .run{margin-top:8px;gap:8px}
+ .run .btn{min-height:38px;padding:4px 10px;font-size:14px}
+ #msg{margin-top:8px;padding:8px 10px;min-height:0;font-size:14px}
+ .stars{font-size:20px}
+ .hint{font-size:13px;margin-bottom:6px}
+ .palette{margin-bottom:6px;gap:6px}
+ .pb{min-height:36px;padding:3px 8px;font-size:13px}
+ .editor{min-height:44px;padding:2px 0 6px;margin-bottom:6px}
+ .editor .btn{min-height:36px;padding:3px 10px}
+ .flowwrap{flex:1;min-height:0;max-height:none}
+}
 </style>
 </head>
 <body>
@@ -116,22 +147,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <p id="lvDesc"></p>
       <div class="meta" id="lvMeta"></div>
     </div>
-    <svg id="board" role="img" aria-label="Cuadrícula de dibujo"></svg>
+    <div class="boardwrap"><svg id="board" role="img" aria-label="Cuadrícula de dibujo"></svg></div>
     <div class="run">
       <button class="btn go" id="runBtn">▶ Ejecutar</button>
       <button class="btn" id="stepBtn">⏭ Paso a paso</button>
       <button class="btn" id="resetBtn">↺ Reiniciar</button>
+      <button class="btn" id="textBtn">📄 En texto</button>
       <label class="speed">Velocidad <input type="range" id="speed" min="1" max="5" value="3"></label>
     </div>
     <div id="msg">Construye el diagrama de la derecha y pulsa ▶ Ejecutar.</div>
-    <details>
-      <summary>Ver el algoritmo en texto (para pasarlo a papel)</summary>
-      <pre id="pseudo"></pre>
-    </details>
+    <pre id="pseudo" hidden></pre>
   </section>
 
   <section class="card">
-    <p class="hint">Arrastra un bloque hasta un <b>+</b> para cambiarlo de sitio. 1) Pulsa un <b>+</b> del diagrama para elegir dónde va el bloque. 2) Pulsa un bloque de abajo para añadirlo. Pulsa un bloque del diagrama para cambiar su número o borrarlo (también con la tecla Supr).</p>
+    <p class="hint">Pulsa un <b>+</b> y luego un bloque para añadirlo. Arrastra los bloques para moverlos. Pulsa un bloque para cambiar su número o borrarlo.</p>
     <div class="palette" id="palette"></div>
     <div class="editor" id="editor"><span class="hint" style="margin:0">Ningún bloque seleccionado.</span></div>
     <div class="flowwrap"><svg id="flow" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -139,7 +168,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </main>
 
 <dialog id="dlg">
-  <h2 style="margin-top:0">Archivo de guardado</h2>
+  <h2 style="margin-top:0" id="dlgTitle">Archivo de guardado</h2>
   <p id="dlgTxt">Si no se ha descargado el archivo, copia este texto y pégalo en la tarea.</p>
   <textarea id="dlgJson" readonly></textarea>
   <div class="run"><button class="btn" id="copyBtn">Copiar</button><button class="btn" id="closeDlg">Cerrar</button></div>
@@ -250,6 +279,7 @@ function drawBoard(marks){
     s+=extra;
   }
   const sx=lv.start.x*CS+CS/2, sy=lv.start.y*CS+CS/2;
+  s+=`<rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" fill="none" stroke="var(--line)" stroke-width="3"/>`;
   s+=`<circle cx="${sx}" cy="${sy}" r="5" fill="#5aa9ff" stroke="#111" stroke-width="2"/>`;
   const r=st||newState(lv);
   s+=`<g id="robot" style="transform:translate(${r.x*CS+CS/2}px,${r.y*CS+CS/2}px) rotate(${r.ang}deg)">
@@ -298,13 +328,17 @@ function rItem(it,path,idx,cx,y,out,top){
   out.push(`<path class="ln" d="M${cx+DW/2},${my} H${xR} V${y+m.h} H${cx}"/>`);
   return y+m.h;
 }
+let flowSize={w:200,h:200};
+function fitFlow(){ const wr=flow.parentElement, k=Math.max(.65,Math.min(1,(wr.clientWidth-10)/flowSize.w,(wr.clientHeight-10)/flowSize.h));
+  flow.setAttribute("width",Math.round(flowSize.w*k)); flow.setAttribute("height",Math.round(flowSize.h*k)); }
+const flowRO=new ResizeObserver(()=>fitFlow()); flowRO.observe(flow.parentElement);
 function drawFlow(){
   const ms=mSeq(prog), w=Math.max(ms.w,W)+40, cx=w/2, out=[], top=[];
   out.push(`<g class="term"><rect x="${cx-62}" y="14" width="124" height="${H}" rx="21"/><text x="${cx}" y="${14+H/2+5}" text-anchor="middle">INICIO</text></g>`);
   const end=rSeq(prog,[],cx,14+H,out,top);
   out.push(`<g class="term"><rect x="${cx-62}" y="${end}" width="124" height="${H}" rx="21"/><text x="${cx}" y="${end+H/2+5}" text-anchor="middle">FIN</text></g>`);
   const h=end+H+20;
-  flow.setAttribute("width",w); flow.setAttribute("height",h); flow.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  flowSize={w,h}; flow.setAttribute("viewBox",`0 0 ${w} ${h}`); fitFlow();
   flow.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#5aa9ff" flood-opacity="1"/></filter></defs>`
    +out.join("")+top.join("");
@@ -468,7 +502,7 @@ function loadLevel(i){
   meta(); drawLevels(); drawPalette(); resetRun(); drawFlow();
 }
 // ---------- Entrega ----------
-$("exportBtn").onclick=()=>{
+$("exportBtn").onclick=()=>{ $("dlgTitle").textContent="Archivo de guardado";
   const a=save.alias;
   if(!a.animal||!a.adj){ $("dlgTxt").textContent="Antes de crear el archivo de guardado, elige tu nombre en clave (animal + adjetivo) arriba."; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); return; }
   const data={app:"Diagrama del lápiz",version:1,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),
@@ -482,7 +516,8 @@ $("exportBtn").onclick=()=>{
 };
 $("copyBtn").onclick=async()=>{ try{await navigator.clipboard.writeText($("dlgJson").value);$("copyBtn").textContent="¡Copiado!";}catch(e){$("dlgJson").select();$("copyBtn").textContent="Pulsa Ctrl+C";} setTimeout(()=>$("copyBtn").textContent="Copiar",1800); };
 $("closeDlg").onclick=()=>$("dlg").close();
-function info(t){ $("dlgTxt").textContent=t; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); }
+$("textBtn").onclick=()=>{ $("dlgTitle").textContent="Algoritmo en texto"; $("dlgTxt").textContent="El algoritmo en texto, para copiarlo en papel:"; $("dlgJson").style.display=""; $("copyBtn").style.display=""; $("dlgJson").value=pseudo(prog); $("dlg").showModal(); };
+function info(t){ $("dlgTitle").textContent="Archivo de guardado"; $("dlgTxt").textContent=t; $("dlgJson").style.display="none"; $("copyBtn").style.display="none"; $("dlg").showModal(); }
 $("importBtn").onclick=()=>{ if(running)return; $("importFile").value=""; $("importFile").click(); };
 $("importFile").onchange=e=>{
   const f=e.target.files[0]; if(!f)return;
