@@ -380,22 +380,42 @@ function mapsCheck(l,p){ const tt=turnTracker(); for(const m of l.mapList){ cons
 // ---------- Generador de lecturas ----------
 function makeRead(i){
   const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const TR=()=>ri(0,1)?GD():GI();
   const T=[
-    ()=>[A(ri(3,6)),GD(),A(ri(2,5))],
-    ()=>[A(ri(2,5)),GI(),A(ri(2,4)),GI(),A(ri(2,5))],
-    ()=>[R(ri(3,4),[A(ri(2,5)),GD()])],
-    ()=>[R(ri(2,4),[A(ri(1,3)),GI(),A(ri(1,3)),GD()])],
-    ()=>[R(ri(3,4),[A(ri(1,2)),SU(),A(ri(1,2)),BA()])],
-    ()=>[R(2,[A(ri(4,8)),GD(),A(ri(2,4)),GD()])],
-    ()=>[R(ri(2,3),[R(4,[A(ri(1,2)),GD()]),SU(),A(ri(3,4)),BA()])]
+    ()=>[A(ri(2,6)),TR(),A(ri(2,5))],
+    ()=>[A(ri(2,5)),TR(),A(ri(2,4)),TR(),A(ri(2,5))],
+    ()=>[R(ri(2,4),[A(ri(2,5)),TR()])],
+    ()=>{const t=ri(0,1); return [R(ri(2,4),[A(ri(1,3)),t?GI():GD(),A(ri(1,3)),t?GD():GI()])];},
+    ()=>[R(ri(2,4),[A(ri(1,2)),SU(),A(ri(1,2)),BA()])],
+    ()=>{const t=ri(0,1); return [R(ri(2,3),[A(ri(3,7)),t?GD():GI(),A(ri(2,4)),t?GD():GI()])];},
+    ()=>{const t=ri(0,1); return [R(ri(2,3),[R(ri(3,4),[A(ri(1,2)),t?GD():GI()]),SU(),A(ri(3,4)),BA()])];}
   ];
   if(i<7){
-    for(let t=0;t<500;t++){ const prog=T[i](); const start={x:ri(0,13),y:ri(0,11),dir:i<2?0:ri(0,3)};
+    for(let t=0;t<500;t++){ const prog=T[i](); const start={x:ri(0,13),y:ri(0,11),dir:ri(0,3)};
       const r=simulate(prog,{start}); if(!r.err) return {prog,start}; }
     return {prog:[A(2)],start:{x:2,y:2,dir:0}};
   }
-  const pool=[["d2","d3"],["d4"],["d6"]][i-7], mk=pool[ri(0,pool.length-1)], mi=ri(0,MAPS[mk].length-1);
-  return {prog:DSOL[mk](),map:[mk,mi]};
+  const perp=d=>"EW".includes(d)?(ri(0,1)?"N":"S"):(ri(0,1)?"E":"W");
+  for(let t=0;t<800;t++){
+    let segs, mk;
+    if(i===7){ if(ri(0,1)){segs=[["E",ri(2,7)],["S",ri(1,6)],["E",ri(2,7)]];mk="d3";} else {segs=[["E",ri(2,9)],["S",ri(1,7)]];mk="d2";} }
+    else if(i===8){ segs=[["E",ri(2,8)],[ri(0,1)?"N":"S",ri(2,7)]]; mk="d4"; }
+    else { segs=[["E",ri(2,5)]]; const k=ri(3,5); for(let j=0;j<k;j++)segs.push([perp(segs[segs.length-1][0]),ri(2,5)]); mk="d6"; }
+    const rows=corridor(segs); if(!rows)continue;
+    const prog=DSOL[mk](), r=simulate(prog,{map:parseMap(rows),pen:true}); if(r.err||!r.st.won)continue;
+    return {prog,map:{rows}};
+  }
+  const mk=["d3","d4","d6"][i-7]; return {prog:DSOL[mk](),map:[mk,0]};
+}
+function corridor(segs){
+  const V={E:[1,0],S:[0,1],W:[-1,0],N:[0,-1]}; let x=0,y=0; const cells=[[0,0]];
+  for(const [d,n] of segs)for(let i=0;i<n;i++){x+=V[d][0];y+=V[d][1];cells.push([x,y]);}
+  const idx=new Map(cells.map((c,i)=>[c+"",i])); if(idx.size!==cells.length)return null;
+  for(let i=0;i<cells.length;i++)for(const v of Object.values(V)){const j=idx.get([cells[i][0]+v[0],cells[i][1]+v[1]]+""); if(j!==undefined&&Math.abs(j-i)!==1)return null;}
+  const xs=cells.map(c=>c[0]), ys=cells.map(c=>c[1]), mx=Math.min(...xs)-1, my=Math.min(...ys)-1, W=Math.max(...xs)-mx+2, H=Math.max(...ys)-my+2;
+  if(W>14||H>12)return null;
+  const g=Array.from({length:H},()=>Array(W).fill("#")); cells.forEach(([cx,cy])=>g[cy-my][cx-mx]=".");
+  g[-my][-mx]=">"; const e=cells[cells.length-1]; g[e[1]-my][e[0]-mx]="M"; return g.map(r=>r.join(""));
 }
 // ================= Guardado =================
 const SK="diagrama-lapiz-v1";
@@ -436,14 +456,17 @@ function unlocked(id){
 // ================= Interfaz =================
 let lv=null, prog=null, cursor={path:[],idx:0}, selId=null, mapIdx=0, mapsOk=[];
 const TT=turnTracker();
+let readFailed=false;
 let gen=null, st=null, timer=null, finished=false, running=false, pred=new Set(), viewWorld="b";
 const $=id=>document.getElementById(id);
 const board=$("board"), flow=$("flow");
 const isRead=()=>lv&&lv.read!==undefined;
+const _rm=new Map();
+function readMap(m){ if(Array.isArray(m))return PARSED[m[0]][m[1]]; const k=m.rows.join("/"); if(!_rm.has(k))_rm.set(k,parseMap(m.rows)); return _rm.get(k); }
 function predEff(){ const c=cfgFor(), sp=c.map?c.map.start:c.start; const e=new Set(pred); e.add(key(sp.x,sp.y)); return e; }
 function cfgFor(){
   if(lv.maps) return {map:lv.mapList[mapIdx],pen:false};
-  if(isRead()){ const g=L(lv.id).gen; if(g.map) return {map:PARSED[g.map[0]][g.map[1]],pen:true}; return {start:g.start}; }
+  if(isRead()){ const g=L(lv.id).gen; if(g.map) return {map:readMap(g.map),pen:true}; return {start:g.start}; }
   return {start:lv.start};
 }
 // ---------- Cabecera ----------
@@ -535,6 +558,7 @@ function paintCell(){
 }
 board.addEventListener("click",e=>{
   if(!isRead()||running)return;
+  if(readFailed){ msg("Primero pulsa <b>🔄 Otro diagrama</b>.","bad"); return; }
   const p=svgPoint(e), x=Math.floor(p.x/CS), y=Math.floor(p.y/CS); if(x<0||y<0||x>=st.cols||y>=st.rows)return;
   if(st.map&&cellAt(st,x,y)==="#")return;
   const k=key(x,y), s0=cfgFor(), sp=s0.map?s0.map.start:s0.start; if(k===key(sp.x,sp.y))return;
@@ -721,7 +745,7 @@ function clearMarks(){ flow.querySelectorAll(".act,.err").forEach(n=>n.classList
 function freshRun(){ TT.flush(); st=newState(cfgFor()); gen=run(prog,{n:0},st); }
 function resetRun(){ clearTimeout(timer); running=false; if(lv.maps&&mapIdx>=lv.mapList.length)mapIdx=0; TT.reset(); freshRun(); finished=false; clearMarks(); drawBoard(); setBtns(); drawMapTabs(); msg(isRead()?"Pinta tu predicción en la cuadrícula y pulsa ✔ Comprobar.":"Construye el diagrama y pulsa ▶ Ejecutar.",""); }
 function setBtns(){
-  $("runBtn").textContent=running?"⏸ Pausa":isRead()?"✔ Comprobar":"▶ Ejecutar";
+  $("runBtn").textContent=running?"⏸ Pausa":isRead()?(readFailed?"🔄 Otro diagrama":"✔ Comprobar"):"▶ Ejecutar";
   $("stepBtn").hidden=isRead(); $("predBtn").hidden=!isRead(); $("textBtn").hidden=isRead();
   flow.parentElement.classList.toggle("locked",RO()); board.classList.toggle("pick",isRead()&&!running);
 }
@@ -739,8 +763,10 @@ function stepOnce(){
 }
 function delay(){ return [0,600,350,180,80,25][+$("speed").value]; }
 function loop(){ if(!running)return; if(stepOnce()) timer=setTimeout(loop,delay()); }
+function newVariant(){ const D=L(lv.id); readFailed=false; prog=D.gen.prog; pred=new Set(D.pred||[]); resetRun(); drawFlow(); msg("🔄 Diagrama nuevo. Léelo con calma y pinta tu predicción.",""); }
 $("runBtn").onclick=()=>{
   if(running){running=false;clearTimeout(timer);setBtns();return;}
+  if(isRead()&&readFailed){ newVariant(); return; }
   if(isRead()&&pred.size===0){ msg("Primero pinta en la cuadrícula las casillas que crees que pintará el robot.","bad"); return; }
   if(lv.maps){ mapIdx=0; mapsOk=[]; }
   resetRun();
@@ -749,7 +775,7 @@ $("runBtn").onclick=()=>{
 };
 $("stepBtn").onclick=()=>{ if(running)return; if(finished||!gen){ if(lv.maps&&finished){mapIdx=0;mapsOk=[];} resetRun(); } if(!prog.length){msg("El diagrama está vacío.","bad");return;} stepOnce(); };
 $("resetBtn").onclick=()=>{ if(lv.maps){mapIdx=0;mapsOk=[];} resetRun(); };
-$("predBtn").onclick=()=>{ if(running)return; pred.clear(); L(lv.id).pred=[]; persist(); resetRun(); };
+$("predBtn").onclick=()=>{ if(running||readFailed)return; pred.clear(); L(lv.id).pred=[]; persist(); resetRun(); };
 function msg(t,c){ if(lv)meta(); const m=$("msg"); m.innerHTML=t; m.className=c||""; }
 const ERRS={out:"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.",wall:"💥 ¡Choque! El robot ha intentado avanzar contra un muro. Mira el bloque marcado en rojo.",loop:"🌀 Demasiados pasos: ¿hay un bucle que nunca termina?"};
 function fail(err,id){
@@ -788,8 +814,10 @@ function endOfProgram(){
       else t="✅ ¡Correcta otra vez! Aquí tienes otra para practicar.";
       D.gen=makeRead(lv.read); D.pred=[]; pred=new Set(); prog=D.gen.prog; persist(); drawLevels(); confetti();
       resetRun(); drawFlow(); msg(t+nextBtn(),"ok"); bindNext(); }
-    else{ persist(); drawBoard(true); const miss=[...st.painted].filter(k=>!PE.has(k)).length, extra=[...PE].filter(k=>!st.painted.has(k)).length;
-      msg(`❌ No coincide: el robot ha pintado ${miss} casilla${miss!==1?"s":""} que no marcaste (en rojo) y marcaste ${extra} de más (borde rojo). Corrige tu predicción y vuelve a comprobar.`,"bad"); }
+    else{ D.fails=(D.fails||0)+1; if(!D.solved)D.failsBefore=(D.failsBefore||0)+1;
+      D.gen=makeRead(lv.read); D.pred=[]; readFailed=true; persist(); drawBoard(true); setBtns();
+      const miss=[...st.painted].filter(k=>!PE.has(k)).length, extra=[...PE].filter(k=>!st.painted.has(k)).length;
+      msg(`❌ No coincide: el robot ha pintado ${miss} casilla${miss!==1?"s":""} que no marcaste (en rojo) y marcaste ${extra} de más (borde rojo). Compara con calma el dibujo con el diagrama y luego pulsa <b>🔄 Otro diagrama</b>: te saldrá uno parecido, pero distinto.`,"bad"); }
     return;
   }
   const missing=[...lv.target].filter(k=>!st.painted.has(k)).length, extra=[...st.painted].filter(k=>!lv.target.has(k)).length;
@@ -824,7 +852,7 @@ function meta(){
    :`<span class="tag">${lv.maps?`Llega a la meta en los ${lv.mapList.length} mapas`:"Objetivo: casillas punteadas"}</span>${lv.max?`<span class="tag">Para superar: máx. ${lv.max} bloques</span>`:""}${done}<span class="tag${D.star?" ok":""}">⭐ ${lv.par} bloque${lv.par>1?"s":""} o menos${lv.maps?" y sin giros de más":""}${D.star?" ✓":""}</span><span class="tag">Intentos: ${D.attempts}</span>`;
 }
 function loadLevel(id){
-  lv=byId[id]; viewWorld=lv.w; save.cur=id; const D=L(id);
+  lv=byId[id]; viewWorld=lv.w; save.cur=id; const D=L(id); readFailed=false;
   if(isRead()){ if(!D.gen){D.gen=makeRead(lv.read);} prog=D.gen.prog; pred=new Set(D.pred||[]); }
   else prog=D.prog;
   persist();
@@ -837,20 +865,37 @@ function loadLevel(id){
   meta(); drawLevels(); drawPalette(); resetRun(); drawFlow();
 }
 // ---------- Archivo de guardado ----------
-function worldGrade(n,sN){ const base=n<=7?n*5/7:5+1.5*(n-7); return +Math.min(10,base+.05*sN).toFixed(2); }
+const THR={b:7,d:4,l:5}, WEIGHT={b:.4,d:.3,l:.3};
+const IND={
+  b:{criterio:"5.1",indicador:"5.1.a Diseña algoritmos con secuencias y bucles (REPITE) y los representa en diagramas de flujo"},
+  x:{criterio:"5.1",indicador:"5.1.a Diseña algoritmos con secuencias y bucles (nivel avanzado: bucles anidados)"},
+  d:{criterio:"5.1",indicador:"5.1.b Diseña algoritmos con decisiones (SI) y bucles condicionales (REPITE HASTA) para resolver problemas"},
+  l:{criterio:"5.1",indicador:"5.1.c Interpreta algoritmos y diagramas de flujo hechos por otros (predice su resultado)"},
+  f:{criterio:"5.1",indicador:"5.1.d Diseña algoritmos de forma creativa (libre)"}
+};
+function worldGrade(w,n,sN){ const t=THR[w]; const base=n<=t?n*5/t:5+(n-t)*4.5/(10-t); return +Math.min(10,base+.05*sN).toFixed(2); }
+function alertOf(l){ const D=L(l.id);
+  if(l.read!==undefined){ const fb=D.failsBefore||0; if(fb>=4)return `${fb} fallos antes de acertar: posible ensayo-error`; if((D.fails||0)>=8)return `${D.fails} fallos en total`; return null; }
+  if(!l.free&&(D.attempts||0)>=25)return `${D.attempts} ejecuciones: revisar si ha ido probando a ciegas`;
+  return null; }
 function resumen(){
-  const r={}; for(const w of ["b","d","l"]){ const ls=inWorld(w), n=ls.filter(l=>L(l.id).solved).length, sN=ls.filter(l=>L(l.id).solved&&L(l.id).star).length; r[w]={completados:n,estrellas:sN,de:ls.length,nota:worldGrade(n,sN)}; }
+  const r={}; for(const w of ["b","d","l"]){ const ls=inWorld(w), n=ls.filter(l=>L(l.id).solved).length, sN=ls.filter(l=>L(l.id).solved&&L(l.id).star).length; r[w]={completados:n,estrellas:sN,de:ls.length,aprobado_con:THR[w],nota:worldGrade(w,n,sN)}; }
   const xs=inWorld("x").filter(l=>L(l.id).solved).length; r.x={completados:xs,de:inWorld("x").length,extra_bucles:+(xs*.25).toFixed(2)};
   r.b.nota_con_experto=+Math.min(10,r.b.nota+r.x.extra_bucles).toFixed(2);
-  const media=+((r.b.nota_con_experto+r.d.nota+r.l.nota)/3).toFixed(2);
-  return {bucles:r.b,decisiones:r.d,lectura:r.l,experto:r.x,nota_media:media,
-    regla:"Por mundo: 7 niveles = 5; cada nivel más hasta 10 suma 1,5 (10 niveles = 9,5); cada estrella +0,05. Cada nivel Experto +0,25 a Bucles. Máximo 10."};
+  const media=+(r.b.nota_con_experto*WEIGHT.b+r.d.nota*WEIGHT.d+r.l.nota*WEIGHT.l).toFixed(2);
+  return {bucles:r.b,decisiones:r.d,lectura:r.l,experto:r.x,nota_app:media,
+    regla:"Por mundo: con los niveles de 'aprobado_con' (Bucles 7, Decisiones 4, Lectura 5) se llega al 5; los 10 niveles dan 9,5; cada estrella +0,05 (máx. 10). Cada nivel Experto +0,25 a Bucles. Nota de la app = 40 % Bucles + 30 % Decisiones + 30 % Lectura."};
 }
+function criterios(){ const sub={};
+  for(const w of ["b","d","l"]){ const k=IND[w].indicador.slice(0,5); sub[k]={descripcion:IND[w].indicador,nota:resumen()[{b:"bucles",d:"decisiones",l:"lectura"}[w]].nota}; }
+  const all=LEVELS.filter(l=>!l.free&&l.w!=="x"), st=all.filter(l=>L(l.id).star).length;
+  return {"5.1":{texto:"Describir, interpretar y diseñar soluciones a problemas informáticos a través de algoritmos y diagramas de flujo sencillos, aplicando los elementos y técnicas de programación de manera creativa.",indicadores:sub,
+    depuracion:{descripcion:"Saber básico C: el error, la reevaluación y la depuración como parte del aprendizaje (evidencia: intentos, fallos y estrellas conseguidas mejorando su solución)",estrellas:st,de:all.length}}}; }
 $("exportBtn").onclick=()=>{ $("dlgTitle").textContent="Archivo de guardado";
   const a=save.alias;
   if(!a.animal||!a.adj){ openWelcome("claim"); return; }
-  const data={app:"Diagrama del lápiz",version:4,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),
-    niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrella:!!D.star,estrellas:D.star?1:0,
+  const data={app:"Diagrama del lápiz",version:5,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),criterios:criterios(),alertas:LEVELS.map(l=>{const a=alertOf(l);return a?`${WORLDS.find(w=>w.id===l.w).name} ${numIn(l)} (${l.name}): ${a}`:null;}).filter(Boolean),
+    niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrella:!!D.star,estrellas:D.star?1:0,criterio:IND[l.w].criterio,indicador:IND[l.w].indicador,fallos:l.read!==undefined?(D.fails||0):undefined,fallos_antes_de_acertar:l.read!==undefined?(D.failsBefore||0):undefined,alerta:alertOf(l)||undefined,
       mejores_bloques:D.best&&l.read===undefined?D.best.blocks:null,record:l.par||null,intentos:D.attempts,
       algoritmo:pseudo(D.best?D.best.prog:(l.read!==undefined&&D.gen?D.gen.prog:D.prog)),diagrama:D.best?D.best.prog:D.prog,gen:D.gen||undefined,prediccion:D.pred||undefined};})};
   const txt=JSON.stringify(data,null,2);
@@ -880,8 +925,9 @@ $("importFile").onchange=e=>{
       const id=n.id&&byId[n.id]?n.id:n.libre?"libre":j<10?"b"+(j+1):j<14?"x"+(j-9):null; if(!id||!byId[id])return;
       const l=byId[id], p=clean(n.diagrama), D=L(id);
       D.attempts=Math.max(0,parseInt(n.intentos)||0); D.solved=!!n.resuelto;
-      if(l.read!==undefined){ if(n.gen&&Array.isArray(n.gen.prog)){ D.gen={prog:clean(n.gen.prog)}; if(n.gen.map&&MAPS[n.gen.map[0]])D.gen.map=n.gen.map; else D.gen.start=n.gen.start||{x:2,y:2,dir:0}; }
-        if(Array.isArray(n.prediccion))D.pred=n.prediccion.filter(k=>typeof k==="string"); }
+      if(l.read!==undefined){ if(n.gen&&Array.isArray(n.gen.prog)){ D.gen={prog:clean(n.gen.prog)}; if(Array.isArray(n.gen.map)&&MAPS[n.gen.map[0]]&&MAPS[n.gen.map[0]][n.gen.map[1]])D.gen.map=n.gen.map; else if(n.gen.map&&Array.isArray(n.gen.map.rows)&&n.gen.map.rows.length&&n.gen.map.rows.every(r=>typeof r==="string"&&/^[#.>vM<^o]+$/.test(r))&&n.gen.map.rows.join("").replace(/[^>v<^]/g,"").length===1)D.gen.map={rows:n.gen.map.rows}; else D.gen.start=n.gen.start||{x:2,y:2,dir:0}; }
+        if(Array.isArray(n.prediccion))D.pred=n.prediccion.filter(k=>typeof k==="string");
+        D.fails=Math.max(0,parseInt(n.fallos)||0); D.failsBefore=Math.max(0,parseInt(n.fallos_antes_de_acertar)||0); }
       else D.prog=p;
       if(typeof n.estrella==="boolean")D.star=n.estrella&&D.solved;
       if(D.solved&&!l.free&&l.read===undefined)D.best={blocks:count(p),star:D.star,prog:JSON.parse(JSON.stringify(p))}; });
@@ -895,7 +941,7 @@ $("importFile").onchange=e=>{
 };
 // ---------- Arranque ----------
 function startLevel(){ const c=save.cur&&byId[save.cur]&&unlocked(save.cur)?save.cur:(inWorld("b").find(l=>!L(l.id).solved)||byId.b1).id; loadLevel(unlocked(c)?c:"b1"); }
-window.__DL={LEVELS,MAPS,DSOL,simulate,count,PARSED};
+window.__DL={LEVELS,MAPS,DSOL,simulate,count,PARSED,makeRead,readMap};
 updateWho(); startLevel(); openWelcome("start");
 }
 
