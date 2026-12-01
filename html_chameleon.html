@@ -47,6 +47,7 @@
     .marca { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; text-transform: uppercase; letter-spacing: -.02em; }
     .marca .logo { background: #fff; border: 3px solid #000; padding: 2px 6px; transform: rotate(-3deg); box-shadow: 2px 2px 0 #000; }
     .barra-derecha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .version { font-family: var(--mono); font-size: 11px; font-weight: 700; background: #fff; border: 2px solid #000; padding: 1px 6px; text-transform: none; letter-spacing: 0; }
     .chip-usuario { background: #000; color: var(--lima); font-family: var(--mono); font-weight: 800; font-size: 13px; padding: 6px 10px; }
 
     main { max-width: 1440px; margin: 0 auto; padding: 22px 18px 40px; }
@@ -182,6 +183,12 @@
     .criterios li { border: 2px solid #000; padding: 5px 8px; font-size: 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; background: var(--crema); }
     .criterios li.ok { background: #ecfccb; }
     .criterios li small { grid-column: 1 / -1; font-size: 12px; }
+    .diferencias { background: #fffbeb; border: 2px solid #000; padding: 8px 10px; margin-bottom: 10px; }
+    .diferencias table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .diferencias th { text-align: left; font-size: 11px; text-transform: uppercase; border-bottom: 2px solid #000; padding: 2px 4px; }
+    .diferencias td { border-bottom: 1px solid #e5e7eb; padding: 3px 4px; }
+    .diferencias td:nth-child(2) { color: #b91c1c; font-weight: 700; }
+    .diferencias td:nth-child(3) { color: #15803d; font-weight: 700; }
     .jefe { background: var(--lila); border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 12px 14px; font-size: 13px; }
     .jefe label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
     .jefe select, .jefe input { border: 2px solid #000; padding: 4px 6px; font: inherit; background: #fff; }
@@ -259,7 +266,7 @@
 <body>
 
 <header class="barra">
-    <div class="marca"><span class="logo">🦎</span> HTML Chameleon</div>
+    <div class="marca"><span class="logo">🦎</span> HTML Chameleon <span class="version" title="Si no coincide con la del profe, recarga con Ctrl + Mayús + R">v1-dic 14:15</span></div>
     <div class="barra-derecha oculto" id="barraUsuario">
         <button class="btn btn-mini oculto" id="btnVolverRuta" onclick="mostrarRuta()">← Ruta</button>
         <span class="chip-usuario" id="chipUsuario"></span>
@@ -2759,10 +2766,22 @@ function renderResultado() {
         ${r.errorHTML ? `<div class="aviso error" style="margin-bottom: 8px;">⚠️ ${esc(r.errorHTML)}</div>` : ''}
         ${r.avisoCSS ? `<div class="aviso error" style="margin-bottom: 8px;">⚠️ ${esc(r.avisoCSS)} El navegador ignora lo que no entiende.</div>` : ''}
         ${r.delatores && r.delatores.length ? `<div class="aviso info" style="margin-bottom: 8px;">👀 Esto se nota a simple vista: ${esc(r.delatores.join(', '))}. Mientras se note, tu nota no pasa de 75.</div>` : ''}
+        ${htmlDiferencias(r)}
         <ul class="criterios">${r.desglose.map(d => `<li class="${d.puntos === d.max ? 'ok' : ''}">
             <span>${d.puntos === d.max ? '✅' : '🔸'} ${esc(d.criterio)}</span><strong class="mono">${d.puntos}/${d.max}</strong>
             ${d.puntos < d.max ? `<small>${esc(d.feedback.replace(/^\S+\s/, ''))}</small>` : ''}</li>`).join('')}</ul>
     </div>`;
+}
+function htmlDiferencias(r) {
+    if (!r.diferencias || !r.diferencias.length) return '';
+    const detalle = detalleInspector() || 'etiquetas';
+    const conValores = detalle === 'completo';
+    const filas = r.diferencias.map(d => conValores
+        ? `<tr><td class="mono">${esc(d.prop)}</td><td class="mono">${esc(d.tuyo)}</td><td class="mono">${esc(d.suyo)}</td></tr>`
+        : `<tr><td class="mono" colspan="3">${esc(d.prop)}</td></tr>`).join('');
+    return `<div class="diferencias"><div class="titulo-zona">🔧 Lo que cambiaría primero</div>
+        <table>${conValores ? '<tr><th>Propiedad</th><th>Tú</th><th>El de al lado</th></tr>' : ''}${filas}</table>
+        ${conValores ? '' : '<div style="font-size: 12px; margin-top: 4px;">En este nivel te digo qué revisar, pero el valor lo encuentras tú.</div>'}</div>`;
 }
 function renderExtra() {
     let html = '';
@@ -3206,6 +3225,59 @@ function revisarContenidoPropio(intruso) {
 /* =============================================================================
    COMPROBAR Y PUNTUAR
    ============================================================================= */
+function aHex(rgb) {
+    const c = parsearRGB(rgb);
+    if (!c) return rgb;
+    if (c.transparent) return 'sin color';
+    return '#' + [c.r, c.g, c.b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function compararConVecino(intruso, vecino) {
+    // Lista corta de diferencias claras: qué propiedad, cuánto tienes tú y cuánto tiene el bloque de al lado
+    const ci = getComputedStyle(intruso), cv = getComputedStyle(vecino);
+    const dif = [];
+    const px = (v) => Math.round(parseFloat(v) || 0);
+    const color = (prop, nombre) => {
+        const a = parsearRGB(ci[prop]), b = parsearRGB(cv[prop]);
+        if (distanciaColorPerceptual(a, b) > 40) dif.push({ prop: nombre, tuyo: aHex(ci[prop]), suyo: aHex(cv[prop]) });
+    };
+    const medida = (prop, nombre, tolerancia = 2) => {
+        if (Math.abs(px(ci[prop]) - px(cv[prop])) > tolerancia) dif.push({ prop: nombre, tuyo: px(ci[prop]) + 'px', suyo: px(cv[prop]) + 'px' });
+    };
+    color('backgroundColor', 'background');
+    // Bordes: lado a lado
+    ['Top', 'Right', 'Bottom', 'Left'].forEach(lado => {
+        const nombre = { Top: 'border-top', Right: 'border-right', Bottom: 'border-bottom', Left: 'border-left' }[lado];
+        const grosor = (cs) => cs[`border${lado}Style`] === 'none' ? 0 : px(cs[`border${lado}Width`]);
+        const gi = grosor(ci), gv = grosor(cv);
+        if (gi !== gv) dif.push({ prop: nombre, tuyo: gi ? gi + 'px' : 'sin borde', suyo: gv ? gv + 'px' : 'sin borde' });
+        else if (gi && distanciaColorPerceptual(parsearRGB(ci[`border${lado}Color`]), parsearRGB(cv[`border${lado}Color`])) > 40) {
+            dif.push({ prop: nombre + ' (color)', tuyo: aHex(ci[`border${lado}Color`]), suyo: aHex(cv[`border${lado}Color`]) });
+        }
+    });
+    // Si los cuatro lados fallan igual, una sola fila «border»
+    const lados = dif.filter(d => /^border-(top|right|bottom|left)$/.test(d.prop));
+    if (lados.length === 4 && lados.every(d => d.tuyo === lados[0].tuyo && d.suyo === lados[0].suyo)) {
+        lados.forEach(d => dif.splice(dif.indexOf(d), 1));
+        dif.push({ prop: 'border', tuyo: lados[0].tuyo, suyo: lados[0].suyo });
+    }
+    medida('borderTopLeftRadius', 'border-radius');
+    medida('paddingTop', 'padding (arriba)', 3);
+    medida('paddingLeft', 'padding (lado)', 3);
+    medida('marginBottom', 'margin-bottom', 3);
+    const titI = obtenerElementoTitulo(intruso), titV = obtenerElementoTitulo(vecino);
+    const cti = getComputedStyle(titI), ctv = getComputedStyle(titV);
+    if (Math.abs(px(cti.fontSize) - px(ctv.fontSize)) > 1) dif.push({ prop: `font-size del título <${titI.tagName.toLowerCase()}>`, tuyo: px(cti.fontSize) + 'px', suyo: px(ctv.fontSize) + 'px' });
+    if (distanciaColorPerceptual(parsearRGB(cti.color), parsearRGB(ctv.color)) > 40) dif.push({ prop: 'color del título', tuyo: aHex(cti.color), suyo: aHex(ctv.color) });
+    const pi = intruso.querySelector('p, li'), pv = vecino.querySelector('p, li');
+    if (pi && pv) {
+        const cpi = getComputedStyle(pi), cpv = getComputedStyle(pv);
+        if (Math.abs(px(cpi.fontSize) - px(cpv.fontSize)) > 1) dif.push({ prop: 'font-size del texto', tuyo: px(cpi.fontSize) + 'px', suyo: px(cpv.fontSize) + 'px' });
+        if (distanciaColorPerceptual(parsearRGB(cpi.color), parsearRGB(cpv.color)) > 40) dif.push({ prop: 'color del texto', tuyo: aHex(cpi.color), suyo: aHex(cpv.color) });
+    }
+    const ri = intruso.getBoundingClientRect(), rv = vecino.getBoundingClientRect();
+    if (rv.width && Math.abs(ri.width - rv.width) / rv.width > 0.12) dif.push({ prop: 'ancho del bloque', tuyo: Math.round(ri.width) + 'px', suyo: Math.round(rv.width) + 'px' });
+    return dif.slice(0, 6);
+}
 function contarRaices(codigo) {
     const plantilla = document.createElement('template');
     plantilla.innerHTML = sanearCodigoHTML(codigo, false).htmlLimpio;
@@ -3229,11 +3301,12 @@ function evaluarBloque() {
     }
     if (!candidatos.length) candidatos = Array.from(vp.querySelectorAll('[data-replaceable]')).filter(esCandidato);
     if (!candidatos.length && vp.firstElementChild) candidatos = [vp.firstElementChild];
-    let mejor = null;
+    let mejor = null, vecino = null;
     candidatos.forEach(c => {
         const r = evaluarCamuflajeContraReferencia(intruso, c, errorSintaxis);
-        if (!mejor || r.puntuacion > mejor.puntuacion) mejor = r;
+        if (!mejor || r.puntuacion > mejor.puntuacion) { mejor = r; vecino = c; }
     });
+    if (mejor && vecino) mejor.diferencias = compararConVecino(intruso, vecino);
     return { resultado: mejor, intruso };
 }
 
