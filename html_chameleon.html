@@ -1705,32 +1705,42 @@ const CONFIG = {
    FOTOS DENTRO DE LA WEB
    ============================================================================= */
         /* --- Fotos «dentro de la web»: el alumno escribe src="gato.svg" y la app pone la imagen --- */
-        function svgImagen(emoji, fondo) {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="120" viewBox="0 0 300 120"><rect width="300" height="120" fill="${fondo}"/><text x="150" y="64" font-size="60" text-anchor="middle" dominant-baseline="middle">${emoji}</text></svg>`;
+        function svgImagen(rotulo, fondo, tinta) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="120" viewBox="0 0 300 120">`
+                + `<rect width="300" height="120" fill="${fondo}"/>`
+                + `<circle cx="42" cy="96" r="46" fill="${tinta}" opacity="0.12"/>`
+                + `<circle cx="262" cy="22" r="30" fill="${tinta}" opacity="0.12"/>`
+                + `<rect x="60" y="34" width="180" height="52" rx="26" fill="#ffffff" opacity="0.75"/>`
+                + `<text x="150" y="68" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="${tinta}" text-anchor="middle">${rotulo}</text>`
+                + `</svg>`;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         }
+        const AZUL_DENTAL = ['#e0f2fe', '#0369a1'];
+        const VERDE_VET = ['#dcfce7', '#166534'];
         const IMAGENES_WEB = {
             // Clínica dental (las 4 primeras ya están en la web; las 3 últimas son para el alumno)
-            'ortodoncia.svg': svgImagen('😁', '#e0f2fe'),
-            'implante.svg':   svgImagen('🔩', '#e0f2fe'),
-            'nino.svg':       svgImagen('🧒', '#e0f2fe'),
-            'higiene.svg':    svgImagen('🪥', '#e0f2fe'),
-            'blanqueo.svg':   svgImagen('✨', '#e0f2fe'),
-            'revision.svg':   svgImagen('🔍', '#e0f2fe'),
-            'urgencias.svg':  svgImagen('🚑', '#e0f2fe'),
+            'ortodoncia.svg': svgImagen('SONRISA', ...AZUL_DENTAL),
+            'implante.svg':   svgImagen('IMPLANTE', ...AZUL_DENTAL),
+            'nino.svg':       svgImagen('NIÑOS', ...AZUL_DENTAL),
+            'higiene.svg':    svgImagen('HIGIENE', ...AZUL_DENTAL),
+            'blanqueo.svg':   svgImagen('BLANQUEO', ...AZUL_DENTAL),
+            'revision.svg':   svgImagen('REVISIÓN', ...AZUL_DENTAL),
+            'urgencias.svg':  svgImagen('URGENCIAS', ...AZUL_DENTAL),
             // Veterinaria
-            'perro.svg':      svgImagen('🐶', '#dcfce7'),
-            'ecografia.svg':  svgImagen('🩺', '#dcfce7'),
-            'peluqueria.svg': svgImagen('✂️', '#dcfce7'),
-            'loro.svg':       svgImagen('🦜', '#dcfce7'),
-            'gato.svg':       svgImagen('🐱', '#dcfce7'),
-            'conejo.svg':     svgImagen('🐰', '#dcfce7'),
-            'tortuga.svg':    svgImagen('🐢', '#dcfce7')
+            'perro.svg':      svgImagen('PERRO', ...VERDE_VET),
+            'ecografia.svg':  svgImagen('ECOGRAFÍA', ...VERDE_VET),
+            'peluqueria.svg': svgImagen('PELUQUERÍA', ...VERDE_VET),
+            'loro.svg':       svgImagen('LORO', ...VERDE_VET),
+            'gato.svg':       svgImagen('GATO', ...VERDE_VET),
+            'conejo.svg':     svgImagen('CONEJO', ...VERDE_VET),
+            'tortuga.svg':    svgImagen('TORTUGA', ...VERDE_VET)
         };
         function resolverImagenes(html) {
             if (!html) return html;
-            return html.replace(/src\s*=\s*(["'])\s*([a-z0-9_\-]+\.svg)\s*\1/gi, (coincidencia, comilla, nombre) => {
-                const uri = IMAGENES_WEB[nombre.toLowerCase()];
+            return html.replace(/src\s*=\s*(["'])([^"']*)\1/gi, (coincidencia, comilla, ruta) => {
+                const base = ruta.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    .split(/[\\/]/).pop().replace(/\.(svg|png|jpe?g|gif|webp)$/, '');
+                const uri = IMAGENES_WEB[base + '.svg'];
                 return uri ? `src="${uri}"` : coincidencia;
             });
         }
@@ -1797,6 +1807,10 @@ const CONFIG = {
             while ((match = regexTags.exec(limpio)) !== null) {
                 const full = match[0];
                 const tag = match[1].toLowerCase();
+                const atributos = match[2] || '';
+                if ((atributos.match(/"/g) || []).length % 2 === 1 || (atributos.match(/'/g) || []).length % 2 === 1) {
+                    return `En <${tag}> hay unas comillas sin cerrar: revisa que el style="..." acabe con su comilla antes del >.`;
+                }
                 if (voidTags.has(tag) || full.endsWith('/>')) continue;
                 if (full.startsWith('</')) {
                     if (pila.length === 0 || pila[pila.length - 1] !== tag) {
