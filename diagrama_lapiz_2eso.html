@@ -141,21 +141,53 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pb{touch-action:none;cursor:grab}
 .editor select{border:3px solid var(--line);background:var(--paper);color:var(--ink);min-height:38px;padding:2px 6px}
 [hidden]{display:none!important}
+.who{font-weight:800;font-size:17px;background:#fff;color:#111;border:3px solid #111;padding:4px 10px}
+.welcome{position:fixed;inset:0;z-index:40;background:var(--y);display:grid;place-items:center;padding:16px;overflow:auto;transition:opacity .45s,transform .45s}
+.welcome.bye{opacity:0;transform:scale(1.06);pointer-events:none}
+.wcard{background:var(--paper);color:var(--ink);border:4px solid #111;box-shadow:10px 10px 0 #111;padding:22px 26px;max-width:760px;width:100%;text-align:center}
+.wlogo{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:20px}
+.wcard h2{font-size:clamp(28px,4vw,40px);margin:6px 0 16px;line-height:1.05}
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.wb{min-height:56px;font-size:17px}
+#wAdj{margin-top:20px}
+.wb.sel{background:var(--g);color:#111;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
+.wb .em{font-size:24px;display:block;line-height:1.1}
+.wname{font-family:"Space Grotesk",Inter,sans-serif;font-size:26px;font-weight:700;min-height:38px;margin:4px 0 10px}
+.wenter{font-size:20px;padding:10px 28px}
+.wfoot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:2px dashed var(--grid)}
+.hello{position:fixed;left:50%;top:45%;z-index:45;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border:4px solid #111;box-shadow:8px 8px 0 #111;padding:18px 28px;font:700 30px "Space Grotesk",Inter,sans-serif;animation:pop 1.4s ease forwards;pointer-events:none}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}20%{transform:translate(-50%,-50%) scale(1.08);opacity:1}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.hello{animation:none}.welcome{transition:none}}
+@media(max-width:600px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
   <h1>✏️ Diagrama del lápiz</h1>
   <div class="alias">
-    <span>Nombre en clave:</span>
-    <select id="animal" aria-label="Animal"></select>
-    <select id="adj" aria-label="Adjetivo"></select>
+    <span class="who" id="who"></span>
+    <button class="btn" id="changeBtn">Cambiar</button>
     <button class="btn" id="exportBtn">💾 Crear archivo de guardado</button>
     <button class="btn" id="importBtn">📂 Cargar archivo de guardado</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
 </header>
 <nav class="levels" id="levels"></nav>
+<div class="welcome" id="welcome">
+  <div class="wcard">
+    <div class="wlogo">✏️ Diagrama del lápiz</div>
+    <h2 id="wTitle">¿Quién eres?</h2>
+    <div class="wgrid" id="wAnim"></div>
+    <div class="wgrid" id="wAdj"></div>
+    <div class="wname" id="wName">Elige un animal y una palabra</div>
+    <button class="btn go wenter" id="wEnter" disabled>Entrar →</button>
+    <div class="wfoot" id="wFoot">
+      <button class="btn" id="wCont" hidden></button>
+      <button class="btn" id="wLoad">📂 Cargar archivo de guardado</button>
+    </div>
+  </div>
+</div>
+<div class="hello" id="hello" hidden></div>
 <main>
   <section class="card">
     <div class="mission">
@@ -200,6 +232,7 @@ const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","#####
 const DX=[1,0,-1,0], DY=[0,1,0,-1], CS=36, LIMIT=5000;
 const ANIMALES=["Lobo","Búho","Zorro","Tigre","Panda","Pulpo","Lince","Tortuga"];
 const ADJS=["Veloz","Valiente","Feliz","Azul","Audaz","Ágil","Fuerte","Rebelde"];
+const EMO={Lobo:"🐺",Búho:"🦉",Zorro:"🦊",Tigre:"🐯",Panda:"🐼",Pulpo:"🐙",Lince:"🐈",Tortuga:"🐢"};
 const COND={
   meta:{l:["¿En la","meta?"],si:"estoy en la meta",hasta:"esté en la meta"},
   muroDel:{l:["¿Muro","delante?"],si:"hay muro delante",hasta:"haya muro delante"},
@@ -375,10 +408,12 @@ function migrate(s){
   return s;
 }
 save=migrate(save);
-function persist(){try{localStorage.setItem(SK,JSON.stringify(save));}catch(e){}}
+const PK="diagrama-lapiz-p:";
+function persist(){try{ const t=JSON.stringify(save); localStorage.setItem(SK,t); if(save.alias&&save.alias.animal&&save.alias.adj)localStorage.setItem(PK+save.alias.animal+"|"+save.alias.adj,t); }catch(e){}}
 function reid(seq){(seq||[]).forEach(it=>{it.id=uid++; if(it.body)reid(it.body); if(it.no)reid(it.no);});return seq;}
 function L(id){return save.levels[id]||(save.levels[id]={prog:[],attempts:0,best:null,solved:false});}
-Object.values(save.levels).forEach(l=>{reid(l.prog||(l.prog=[])); if(l.gen)reid(l.gen.prog);});
+function prepSave(){ Object.values(save.levels).forEach(l=>{reid(l.prog||(l.prog=[])); if(l.gen)reid(l.gen.prog);}); }
+prepSave();
 function normalizeStars(){
   LEVELS.forEach(l=>{ const D=save.levels[l.id]; if(!D||typeof D.star==="boolean")return;
     if(!D.solved||l.free||l.read!==undefined){ D.star=false; return; }
@@ -412,11 +447,41 @@ function cfgFor(){
   return {start:lv.start};
 }
 // ---------- Cabecera ----------
-$("animal").innerHTML='<option value="">Animal…</option>'+ANIMALES.map(a=>`<option>${a}</option>`).join("");
-$("adj").innerHTML='<option value="">Adjetivo…</option>'+ADJS.map(a=>`<option>${a}</option>`).join("");
-$("animal").value=save.alias.animal||""; $("adj").value=save.alias.adj||"";
-$("animal").onchange=e=>{save.alias.animal=e.target.value;persist();};
-$("adj").onchange=e=>{save.alias.adj=e.target.value;persist();};
+const aliasTxt=a=>a&&a.animal&&a.adj?`${EMO[a.animal]||""} ${a.animal} ${a.adj}`:"";
+function updateWho(){ $("who").textContent=aliasTxt(save.alias)||"Sin nombre"; }
+// ---------- Pantalla de bienvenida ----------
+let wSel={animal:"",adj:""}, wMode="start", afterClaim=null;
+function drawWelcome(){
+  $("wAnim").innerHTML=ANIMALES.map(a=>`<button class="btn wb${wSel.animal===a?" sel":""}" data-wa="${a}"><span class="em">${EMO[a]}</span>${a}</button>`).join("");
+  $("wAdj").innerHTML=ADJS.map(a=>`<button class="btn wb${wSel.adj===a?" sel":""}" data-wj="${a}">${a}</button>`).join("");
+  const ok=wSel.animal&&wSel.adj; $("wName").textContent=ok?aliasTxt(wSel):"Elige un animal y una palabra"; $("wEnter").disabled=!ok;
+  const has=save.alias&&save.alias.animal&&save.alias.adj;
+  $("wCont").hidden=wMode!=="start"||!has; if(has)$("wCont").textContent=`Continuar como ${aliasTxt(save.alias)}`;
+  $("wLoad").hidden=wMode!=="start";
+  $("wTitle").textContent=wMode==="claim"?"Archivo de guardado sin nombre en clave. ¿Quién eres?":"¿Quién eres?";
+}
+function openWelcome(mode){ wMode=mode||"start"; wSel={animal:"",adj:""}; const w=$("welcome"); w.hidden=false; w.classList.remove("bye"); drawWelcome(); }
+function closeWelcome(){ const w=$("welcome"); w.classList.add("bye"); setTimeout(()=>{w.hidden=true;},460);
+  const h=$("hello"); h.textContent=`¡Hola, ${aliasTxt(save.alias)}!`; h.hidden=false; h.style.animation="none"; h.offsetWidth; h.style.animation=""; setTimeout(()=>{h.hidden=true;},1500); }
+$("wAnim").onclick=e=>{const b=e.target.closest("[data-wa]"); if(b){wSel.animal=b.dataset.wa; drawWelcome();}};
+$("wAdj").onclick=e=>{const b=e.target.closest("[data-wj]"); if(b){wSel.adj=b.dataset.wj; drawWelcome();}};
+function loadProfile(a,j){
+  let prof=null; try{prof=JSON.parse(localStorage.getItem(PK+a+"|"+j));}catch(e){}
+  if(prof&&prof.levels){ save=migrate(prof); }
+  else if(!(save.alias&&save.alias.animal)||(save.alias.animal===a&&save.alias.adj===j)){ /* esta partida pasa a ser suya */ }
+  else save={v:3,alias:{animal:a,adj:j},levels:{},cur:"b1"};
+  save.alias={animal:a,adj:j}; prepSave(); normalizeStars();
+}
+$("wEnter").onclick=()=>{
+  if(!wSel.animal||!wSel.adj)return;
+  if(wMode==="claim"){ save.alias={animal:wSel.animal,adj:wSel.adj}; }
+  else loadProfile(wSel.animal,wSel.adj);
+  persist(); updateWho(); startLevel(); closeWelcome();
+  if(wMode==="claim"&&afterClaim){ const t=afterClaim; afterClaim=null; setTimeout(()=>info(t),900); }
+};
+$("wCont").onclick=()=>{ loadProfile(save.alias.animal,save.alias.adj); persist(); updateWho(); startLevel(); closeWelcome(); };
+$("wLoad").onclick=()=>{ $("importFile").value=""; $("importFile").click(); };
+$("changeBtn").onclick=()=>{ if(running)return; persist(); openWelcome("start"); };
 function numIn(l){return inWorld(l.w).indexOf(l)+1;}
 function drawLevels(){
   const tabs=WORLDS.map(w=>{const first=inWorld(w.id)[0], u=unlocked(first.id), done=inWorld(w.id).filter(l=>L(l.id).solved).length, tot=inWorld(w.id).length;
@@ -783,7 +848,7 @@ function resumen(){
 }
 $("exportBtn").onclick=()=>{ $("dlgTitle").textContent="Archivo de guardado";
   const a=save.alias;
-  if(!a.animal||!a.adj){ info("Antes de crear el archivo de guardado, elige tu nombre en clave (animal + adjetivo) arriba."); return; }
+  if(!a.animal||!a.adj){ openWelcome("claim"); return; }
   const data={app:"Diagrama del lápiz",version:4,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),
     niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrella:!!D.star,estrellas:D.star?1:0,
       mejores_bloques:D.best&&l.read===undefined?D.best.blocks:null,record:l.par||null,intentos:D.attempts,
@@ -820,18 +885,18 @@ $("importFile").onchange=e=>{
       else D.prog=p;
       if(typeof n.estrella==="boolean")D.star=n.estrella&&D.solved;
       if(D.solved&&!l.free&&l.read===undefined)D.best={blocks:count(p),star:D.star,prog:JSON.parse(JSON.stringify(p))}; });
-    normalizeStars(); persist();
-    $("animal").value=save.alias.animal; $("adj").value=save.alias.adj;
-    startLevel();
-    const done=LEVELS.filter(l=>!l.free&&L(l.id).solved).length;
-    info(`✅ Partida cargada${d.alias?" de "+d.alias:""}: ${done} niveles superados.`);
+    normalizeStars();
+    const done=LEVELS.filter(l=>!l.free&&L(l.id).solved).length, txt=`✅ Partida cargada: ${done} niveles superados.`;
+    if(!(save.alias.animal&&save.alias.adj)){ afterClaim=txt; openWelcome("claim"); return; }
+    persist(); updateWho(); startLevel();
+    const w=$("welcome"); if(!w.hidden&&!w.classList.contains("bye")){ closeWelcome(); setTimeout(()=>info(txt),900); } else info(txt);
   };
   rd.readAsText(f);
 };
 // ---------- Arranque ----------
 function startLevel(){ const c=save.cur&&byId[save.cur]&&unlocked(save.cur)?save.cur:(inWorld("b").find(l=>!L(l.id).solved)||byId.b1).id; loadLevel(unlocked(c)?c:"b1"); }
 window.__DL={LEVELS,MAPS,DSOL,simulate,count,PARSED};
-startLevel();
+updateWho(); startLevel(); openWelcome("start");
 }
 
 </script>
