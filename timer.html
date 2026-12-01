@@ -1,272 +1,410 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Timer de Aula Seguro</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
-    <style>
-        /* Forzamos que lo oculto esté oculto */
-        .force-hidden {
-            display: none !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer de aula</title>
+<!-- Estilo: Base neobrutalista (bloque neo-base copiado tal cual) + estilos propios del timer -->
+<style id="neo-base">
+/* ================= TOKENS ================= */
+:root{
+  --ink:#111;            /* texto y bordes */
+  --paper:#fff7e0;       /* fondo de página */
+  --white:#fff;
+  --yellow:#ffe14d;      /* acento principal / cabeceras */
+  --orange:#ff8a3d;      /* acción principal */
+  --cyan:#6ee7f9;        /* acción secundaria / info */
+  --lime:#a3e635;        /* correcto / éxito */
+  --pink:#ff7ab8;        /* error / peligro */
+  --violet:#c4b5fd;      /* extra / reto */
+  --muted:#555;
+  --bw:3px;              /* grosor de borde */
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+  --font:'Trebuchet MS','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --mono:ui-monospace,'Cascadia Code','SFMono-Regular',Consolas,'Courier New',monospace;
+}
+/* ================= BASE ================= */
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(#11111122 1px,transparent 1px);background-size:18px 18px;
+  line-height:1.5;min-height:100vh}
+h1,h2,h3,h4{font-weight:900;text-transform:uppercase;letter-spacing:-.4px;line-height:1.15}
+h1{font-size:clamp(1.5rem,4vw,2.2rem)} h2{font-size:clamp(1.25rem,3vw,1.6rem)} h3{font-size:1.1rem}
+p{margin:.5em 0} a{color:var(--ink);font-weight:800;text-decoration-thickness:3px;text-underline-offset:3px}
+a:hover{background:var(--yellow)}
+code,.mono{font-family:var(--mono)}
+code{overflow-wrap:anywhere;background:var(--white);border:2px solid var(--ink);padding:0 5px;font-size:.9em}
+:focus-visible{outline:4px solid var(--violet);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)} .grid>*{min-width:0} .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+/* ================= CABECERA ================= */
+.topbar{background:var(--yellow);border-bottom:4px solid var(--ink);padding:14px 20px}
+.topbar .inner{max-width:1100px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:48px;height:48px;background:var(--white);border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;font-size:1.6rem}
+.topbar .sub{font-size:.85rem;font-weight:700}
+/* ================= TARJETAS ================= */
+.card{background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);padding:18px}
+.card>h2,.card>h3{margin-bottom:10px}
+.card.yellow{background:var(--yellow)} .card.cyan{background:var(--cyan)} .card.pink{background:var(--pink)}
+.card.lime{background:var(--lime)} .card.violet{background:var(--violet)} .card.ink{background:var(--ink);color:var(--white)}
+.card.flat{box-shadow:none}
+.card.ink code{color:var(--ink)}
+/* ================= BOTONES ================= */
+.btn{font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;
+  background:var(--white);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);
+  padding:10px 18px;transition:transform .08s,box-shadow .08s;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled{background:#ddd;color:#777;box-shadow:none;cursor:not-allowed}
+.btn.primary{background:var(--orange)} .btn.secondary{background:var(--cyan)}
+.btn.success{background:var(--lime)} .btn.danger{background:var(--pink)} .btn.yellow{background:var(--yellow)}
+.btn.sm{padding:5px 10px;font-size:.8rem} .btn.lg{padding:14px 26px;font-size:1.1rem} .btn.block{width:100%}
+/* ================= ETIQUETAS / PÍLDORAS ================= */
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--white);border:var(--bw) solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);padding:3px 10px;font-weight:800;font-size:.85rem}
+.pill.yellow{background:var(--yellow)} .pill.lime{background:var(--lime)} .pill.pink{background:var(--pink)}
+.pill.cyan{background:var(--cyan)} .pill.violet{background:var(--violet)} .pill.orange{background:var(--orange)}
+.tag{display:inline-block;background:var(--yellow);border:var(--bw) solid var(--ink);padding:2px 10px;font-weight:900;font-size:.78rem;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink)}
+/* ================= FORMULARIOS ================= */
+label{display:block;font-weight:800;margin-bottom:4px}
+.input,select.input,textarea.input{font:inherit;width:100%;background:var(--white);color:var(--ink);
+  border:var(--bw) solid var(--ink);padding:9px 12px;border-radius:0}
+.input:focus{outline:none;box-shadow:4px 4px 0 var(--orange)}
+textarea.input{min-height:90px;resize:vertical}
+.check{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}
+.check input{appearance:none;width:24px;height:24px;border:var(--bw) solid var(--ink);background:var(--white);display:grid;place-content:center;cursor:pointer;flex:none}
+.check input:checked{background:var(--lime)} .check input:checked::after{content:"✓";font-weight:900;line-height:1}
+input[type=range]{width:100%;accent-color:var(--orange)}
+/* ================= PROGRESO ================= */
+.bar{height:24px;background:var(--white);border:var(--bw) solid var(--ink);position:relative;overflow:hidden}
+.bar>i{position:absolute;inset:0 auto 0 0;background:var(--orange);border-right:var(--bw) solid var(--ink);width:0;transition:width .3s}
+/* ================= AVISOS ================= */
+.note{border:var(--bw) solid var(--ink);padding:10px 14px;font-weight:700;background:var(--cyan)}
+.note.ok{background:var(--lime)} .note.warn{background:var(--yellow)} .note.error{background:var(--pink)} .note.info{background:var(--cyan)}
+/* ================= PASOS (stepper) ================= */
+.steps{display:flex;gap:6px;flex-wrap:wrap;background:var(--white);border-bottom:4px solid var(--ink);padding:10px 20px}
+.step{display:flex;gap:8px;align-items:center;padding:4px 10px;font-weight:800;font-size:.9rem;color:var(--muted)}
+.step b{display:grid;place-items:center;width:28px;height:28px;border:var(--bw) solid var(--ink);background:var(--white);color:var(--ink)}
+.step.active{color:var(--ink);background:#fff3cc} .step.active b{background:var(--orange);box-shadow:3px 3px 0 var(--ink)}
+.step.done b{background:var(--lime)}
+/* ================= PESTAÑAS ================= */
+.tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:var(--bw) solid var(--ink)}
+.tab{font:inherit;font-weight:900;text-transform:uppercase;background:var(--white);border:var(--bw) solid var(--ink);border-bottom:0;margin-right:-3px;padding:8px 16px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--yellow)}
+.tabpanel{background:var(--white);border:var(--bw) solid var(--ink);border-top:0;padding:16px}
+/* ================= OPCIONES (tipo test) ================= */
+.opt{display:block;width:100%;text-align:left;font:inherit;font-weight:600;background:var(--white);color:var(--ink);
+  border:var(--bw) solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:10px 14px;margin-bottom:10px;cursor:pointer}
+.opt:hover:not(:disabled){background:var(--yellow)} .opt.good{background:var(--lime)} .opt.bad{background:var(--pink)}
+.opt:disabled{cursor:default}
+/* ================= TABLA ================= */
+table.t{width:100%;border-collapse:collapse;background:var(--white);border:var(--bw) solid var(--ink)}
+.t th{background:var(--yellow);text-transform:uppercase;text-align:left;font-weight:900}
+.t th,.t td{border:2px solid var(--ink);padding:8px 10px}
+.t tr:nth-child(even) td{background:#fffaf0}
+.scroll-x{overflow-x:auto}
+/* ================= TERMINAL / CÓDIGO ================= */
+.term{background:#0b0b0b;color:#e5e5e5;font-family:var(--mono);font-size:.9rem;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:12px 14px;white-space:pre-wrap;overflow-x:auto}
+.term .p{color:var(--lime)} .term .e{color:var(--pink)}
+/* ================= VENTANA FALSA (para simulaciones) ================= */
+.win{background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow)}
+.win>.bar-title{background:var(--ink);color:var(--white);padding:5px 10px;font-weight:800;font-size:.85rem;display:flex;gap:6px;align-items:center}
+.win>.bar-title i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--white)}
+.win>.body{padding:14px}
+/* ================= MODAL ================= */
+.modal-back{position:fixed;inset:0;background:rgba(17,17,17,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--white);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:22px;max-width:620px;width:100%;max-height:92vh;overflow:auto}
+/* ================= TÉRMINO (glosario) ================= */
+.term-w{background:var(--yellow);border-bottom:2px solid var(--ink);cursor:help;font-weight:700}
+/* ================= TOAST ================= */
+#toast{position:fixed;right:16px;bottom:16px;background:var(--lime);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:10px 16px;font-weight:900;z-index:60}
+/* ================= IMPRESIÓN ================= */
+@media print{body{background:#fff}.topbar,.steps,.btn,.no-print{display:none!important}.card{box-shadow:none}}
+@media (max-width:600px){.card{padding:14px}.topbar{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="timer-extra">
+/* ---- Estilos propios del timer ---- */
+html,body{height:100%}
+body{display:flex;flex-direction:column;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+main.setup{flex:1;display:grid;place-items:center;padding:20px 16px 40px}
+.setup .card{width:100%;max-width:560px}
+.quick{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.quick .btn{font-size:1.15rem;padding:14px 0}
+.quick .btn[aria-pressed=true]{background:var(--yellow)}
+.manual{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:20px 0}
+.manual label{text-align:center;text-transform:uppercase;font-size:.8rem}
+.manual .input{width:110px;text-align:center;font-family:var(--mono);font-size:2.2rem;font-weight:900;padding:6px}
+.manual .sep{font-size:2.4rem;font-weight:900;padding-bottom:6px}
+.manual input::-webkit-outer-spin-button,.manual input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.manual input[type=number]{-moz-appearance:textfield}
+.opts{display:grid;gap:10px;margin-bottom:18px}
+.keys{font-size:.85rem;color:var(--muted);font-weight:700;margin-top:14px;text-align:center}
+kbd{font-family:var(--mono);background:var(--white);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:0 6px;font-size:.85em}
 
-        body {
-            font-family: 'Nunito', sans-serif;
-            transition: background-color 1s ease;
-            overscroll-behavior: none; 
-            -webkit-tap-highlight-color: transparent;
-        }
-        
-        .timer-nums {
-            font-family: 'JetBrains Mono', monospace;
-            font-variant-numeric: tabular-nums;
-        }
+/* Pantalla del temporizador */
+#run{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 20px 120px;
+  background:var(--lime);background-image:radial-gradient(#11111122 1px,transparent 1px);background-size:18px 18px;transition:background-color .8s}
+#run[data-phase=middle]{background-color:var(--yellow)}
+#run[data-phase=worry]{background-color:var(--orange)}
+#run[data-phase=panic]{background-color:var(--pink);animation:breathe 2s infinite ease-in-out}
+#run[data-paused=true]{background-color:#d9d9d9;animation:none}
+@keyframes breathe{50%{background-color:#ff4f9a}}
+.run-top{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:10px;align-items:center}
+.status{font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:clamp(1rem,2.6vw,1.6rem);background:var(--white);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:4px 14px}
+.emoji{font-size:clamp(4rem,14vh,9rem);line-height:1;user-select:none}
+#run[data-phase=panic] .emoji{animation:shake 1s infinite}
+@keyframes shake{25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}
+.clock{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:900;line-height:1;user-select:none;
+  font-size:min(24vw,42vh);background:var(--white);border:5px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:.04em .18em}
+.run-bar{position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--white);border-top:4px solid var(--ink)}
+.run-bar i{display:block;height:100%;background:var(--ink);transition:width 1s linear}
+.controls{position:absolute;bottom:44px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.controls .btn{font-size:1.05rem;padding:12px 20px}
+.goal{font-weight:800;font-size:clamp(.9rem,2vw,1.15rem);background:var(--white);border:var(--bw) solid var(--ink);padding:2px 10px}
 
-        /* Animación suave de "respiración" para el estado de alerta */
-        @keyframes breathe {
-            0% { background-color: #ef4444; }
-            50% { background-color: #991b1b; }
-            100% { background-color: #ef4444; }
-        }
-
-        .pulse-bg {
-            animation: breathe 3s infinite ease-in-out;
-        }
-
-        /* Animación del emoji */
-        @keyframes shake {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(5deg); }
-            75% { transform: rotate(-5deg); }
-        }
-        .emoji-shake {
-            animation: shake 1s infinite;
-        }
-
-        /* Animación de entrada para el modal */
-        @keyframes popIn {
-            0% { transform: scale(0.9); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .pop-in {
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-
-        input[type="number"] {
-            -moz-appearance: textfield;
-            font-size: 2rem;
-        }
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    </style>
+/* Final */
+#end{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px;
+  background:var(--pink);background-image:repeating-linear-gradient(45deg,#11111118 0 22px,transparent 22px 44px);animation:flash 1s steps(2) 6}
+@keyframes flash{50%{background-color:var(--yellow)}}
+#end h2{font-size:clamp(3rem,14vw,9rem);background:var(--white);border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink);padding:0 .3em}
+#end .big{font-size:clamp(4rem,14vh,8rem);line-height:1}
+@media (prefers-reduced-motion:reduce){#run,#end,.emoji{animation:none!important}}
+</style>
 </head>
-<body id="appBody" class="bg-slate-100 h-screen w-screen overflow-hidden flex flex-col items-center justify-center text-slate-800">
+<body>
 
-    <!-- 1. PANTALLA DE CONFIGURACIÓN -->
-    <div id="setupPanel" class="w-full max-w-lg p-6 bg-white rounded-3xl shadow-2xl z-10 mx-4 transition-all transform duration-300">
-        <h1 class="text-2xl md:text-3xl font-extrabold text-center text-indigo-600 mb-2">⏱️ Tiempo de Clase</h1>
-        <p class="text-center text-gray-500 mb-6 text-sm">Elige el tiempo y pulsa Iniciar</p>
+<header class="topbar" id="top">
+  <div class="inner">
+    <div class="logo">⏱️</div>
+    <div>
+      <h1>Timer de aula</h1>
+      <div class="sub">Cuenta atrás grande para proyectar en clase</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn sm" href="index.html" style="text-decoration:none">🧰 Herramientas</a>
+  </div>
+</header>
 
-        <!-- Botones rápidos -->
-        <div class="grid grid-cols-3 gap-3 mb-6">
-            <button onclick="setQuickTime(5)" class="bg-indigo-50 active:bg-indigo-200 text-indigo-700 font-bold py-3 rounded-xl border-2 border-transparent hover:border-indigo-200 transition touch-manipulation">5m</button>
-            <button onclick="setQuickTime(10)" class="bg-indigo-50 active:bg-indigo-200 text-indigo-700 font-bold py-3 rounded-xl border-2 border-transparent hover:border-indigo-200 transition touch-manipulation">10m</button>
-            <button onclick="setQuickTime(15)" class="bg-indigo-50 active:bg-indigo-200 text-indigo-700 font-bold py-3 rounded-xl border-2 border-transparent hover:border-indigo-200 transition touch-manipulation">15m</button>
-            <button onclick="setQuickTime(30)" class="bg-indigo-50 active:bg-indigo-200 text-indigo-700 font-bold py-3 rounded-xl border-2 border-transparent hover:border-indigo-200 transition touch-manipulation">30m</button>
-            <button onclick="setQuickTime(45)" class="bg-indigo-50 active:bg-indigo-200 text-indigo-700 font-bold py-3 rounded-xl border-2 border-transparent hover:border-indigo-200 transition touch-manipulation">45m</button>
-            <button onclick="setQuickTime(60)" class="bg-indigo-50 active:bg-indigo-200 text-indigo-700 font-bold py-3 rounded-xl border-2 border-transparent hover:border-indigo-200 transition touch-manipulation">1h</button>
-        </div>
+<!-- 1. CONFIGURACIÓN -->
+<main class="setup" id="setup">
+  <section class="card">
+    <h2 style="margin-bottom:12px">¿Cuánto tiempo?</h2>
+    <div class="quick" id="quick" role="group" aria-label="Tiempos rápidos"></div>
 
-        <!-- Entrada Manual -->
-        <div class="flex justify-center items-center gap-2 mb-8 bg-gray-50 p-4 rounded-2xl">
-            <div class="text-center">
-                <label class="block text-xs font-bold text-gray-400 uppercase">Min</label>
-                <input type="number" id="inMin" value="10" class="w-20 text-center bg-white rounded-lg border-2 border-gray-200 p-2 focus:border-indigo-500 outline-none text-slate-700" placeholder="0">
-            </div>
-            <span class="text-3xl font-bold text-gray-300">:</span>
-            <div class="text-center">
-                <label class="block text-xs font-bold text-gray-400 uppercase">Seg</label>
-                <input type="number" id="inSec" value="00" class="w-20 text-center bg-white rounded-lg border-2 border-gray-200 p-2 focus:border-indigo-500 outline-none text-slate-700" placeholder="0">
-            </div>
-        </div>
-
-        <button onclick="checkAndStart()" class="w-full bg-indigo-600 active:bg-indigo-800 text-white font-black text-xl py-5 rounded-2xl shadow-lg transform transition active:scale-95 touch-manipulation">
-            INICIAR CUENTA ATRÁS
-        </button>
+    <div class="manual">
+      <div><label for="inMin">Min</label><input class="input" type="number" id="inMin" min="0" max="180" value="10" inputmode="numeric"></div>
+      <span class="sep">:</span>
+      <div><label for="inSec">Seg</label><input class="input" type="number" id="inSec" min="0" max="59" value="0" inputmode="numeric"></div>
     </div>
 
-    <!-- 2. PANTALLA DEL TEMPORIZADOR (Oculta al inicio) -->
-    <div id="timerPanel" class="force-hidden fixed inset-0 flex flex-col items-center justify-center z-20">
-        
-        <!-- Emoji gigante -->
-        <div id="displayEmoji" class="text-[8rem] md:text-[12rem] leading-none mb-4 drop-shadow-xl transition-transform duration-300 select-none">
-            😎
-        </div>
-
-        <!-- Texto de estado -->
-        <div id="displayStatus" class="text-2xl md:text-4xl font-bold text-white mb-2 uppercase tracking-widest drop-shadow-md text-center px-4">
-            Tiempo de trabajo
-        </div>
-
-        <!-- Reloj Gigante -->
-        <div id="displayTime" class="timer-nums text-[18vw] md:text-[15vw] font-bold text-white leading-none drop-shadow-lg select-none">
-            00:00
-        </div>
-
-        <!-- Barra de progreso inferior -->
-        <div class="absolute bottom-0 left-0 w-full h-4 bg-black/20">
-            <div id="progressBar" class="h-full bg-white transition-all duration-1000 ease-linear" style="width: 100%"></div>
-        </div>
-
-        <!-- Botones de control flotantes -->
-        <div class="absolute bottom-10 flex gap-6 z-30">
-            <button onclick="togglePause()" id="btnPause" class="bg-white/90 active:bg-white text-slate-800 p-5 rounded-full shadow-xl backdrop-blur transition transform active:scale-90" aria-label="Pausar">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6" /></svg>
-            </button>
-            <button onclick="triggerStopConfirmation()" class="bg-red-500 active:bg-red-600 text-white p-5 rounded-full shadow-xl transition transform active:scale-90" aria-label="Cancelar">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-        </div>
+    <div class="opts">
+      <div><label for="inGoal">Tarea (opcional, se ve en pantalla)</label>
+        <input class="input" id="inGoal" maxlength="60" placeholder="Ej: Terminar el diagrama de flujo" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="optSound" checked> Sonar al terminar</label>
+      <label class="check"><input type="checkbox" id="optFull" checked> Pantalla completa al empezar</label>
     </div>
 
-    <!-- 3. MODAL DE CONFIRMACIÓN (Nuevo) -->
-    <div id="confirmModal" class="force-hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm px-4">
-        <div class="bg-white p-6 md:p-8 rounded-3xl w-full max-w-sm text-center shadow-2xl pop-in">
-            <div class="text-6xl mb-4">🤔</div>
-            <h3 class="text-2xl font-bold text-gray-800 mb-2">¿Detener la clase?</h3>
-            <p class="text-gray-500 mb-8">La cuenta atrás se perderá.</p>
-            <div class="flex gap-4 justify-center">
-                <button onclick="cancelStop()" class="flex-1 bg-gray-100 active:bg-gray-200 text-gray-800 font-bold py-4 rounded-xl transition text-lg">No, seguir</button>
-                <button onclick="confirmStop()" class="flex-1 bg-red-500 active:bg-red-600 text-white font-bold py-4 rounded-xl transition text-lg shadow-lg shadow-red-200">Sí, parar</button>
-            </div>
-        </div>
+    <div class="note error hidden" id="err" style="margin-bottom:14px">Pon al menos 1 segundo.</div>
+    <button class="btn primary lg block" id="btnStart">▶ Empezar cuenta atrás</button>
+    <p class="keys">En marcha: <kbd>Espacio</kbd> pausa · <kbd>+</kbd> añade 1 min · <kbd>F</kbd> pantalla completa · <kbd>Esc</kbd> parar</p>
+  </section>
+</main>
+
+<!-- 2. CUENTA ATRÁS -->
+<div id="run" class="hidden" data-phase="start">
+  <div class="run-top">
+    <span class="status" id="status">Trabajando</span>
+    <span class="spacer"></span>
+    <button class="btn sm" id="btnFull" title="Pantalla completa (F)">⛶</button>
+  </div>
+  <div class="emoji" id="emoji" aria-hidden="true">😎</div>
+  <div class="clock" id="clock" role="timer" aria-live="off">10:00</div>
+  <div class="goal hidden" id="goal"></div>
+  <div class="controls">
+    <button class="btn" id="btnPause">⏸ Pausa</button>
+    <button class="btn secondary" id="btnAdd">+1 min</button>
+    <button class="btn danger" id="btnStop">■ Parar</button>
+  </div>
+  <div class="run-bar"><i id="bar" style="width:100%"></i></div>
+</div>
+
+<!-- 3. CONFIRMAR PARADA -->
+<div id="confirm" class="modal-back hidden">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="c-title" style="max-width:420px;text-align:center">
+    <div style="font-size:3.5rem">🤔</div>
+    <h2 id="c-title">¿Parar la cuenta atrás?</h2>
+    <p>Se perderá el tiempo que queda.</p>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn success" id="btnKeep">No, seguir</button>
+      <button class="btn danger" id="btnReallyStop">Sí, parar</button>
     </div>
+  </div>
+</div>
 
-    <!-- 4. PANTALLA FINAL (Alarma) -->
-    <div id="endOverlay" style="display: none;" class="fixed inset-0 bg-red-600 z-50 flex flex-col items-center justify-center">
-        <div class="text-white text-center px-4">
-            <div class="text-9xl mb-4 animate-bounce">⏰</div>
-            <h2 class="text-5xl md:text-7xl font-black mb-8 drop-shadow-md">¡TIEMPO!</h2>
-            
-            <button onclick="resetApp()" class="bg-white text-red-600 font-black text-2xl py-6 px-12 rounded-full shadow-2xl hover:bg-gray-100 active:scale-95 transition-transform w-full max-w-sm mx-auto touch-manipulation cursor-pointer border-4 border-white">
-                NUEVA CUENTA
-            </button>
-        </div>
-    </div>
+<!-- 4. FINAL -->
+<div id="end" class="hidden">
+  <div class="big">⏰</div>
+  <h2>¡Tiempo!</h2>
+  <button class="btn lg" id="btnAgain">🔁 Nueva cuenta</button>
+</div>
 
-    <script>
-        // --- Referencias ---
-        let totalTime = 0;
-        let timeLeft = 0;
-        let timerInterval = null;
-        let isPaused = false;
+<script>
+const $ = s => document.querySelector(s);
+const QUICK = [5,10,15,30,45,60];
+const PHASES = {
+  start:  { emoji:'😎', text:'Trabajando' },
+  middle: { emoji:'😐', text:'Mitad de tiempo' },
+  worry:  { emoji:'😟', text:'Atención' },
+  panic:  { emoji:'😰', text:'¡Acabando!' },
+};
 
-        const setupPanel = document.getElementById('setupPanel');
-        const timerPanel = document.getElementById('timerPanel');
-        const endOverlay = document.getElementById('endOverlay');
-        const confirmModal = document.getElementById('confirmModal'); // Nuevo
-        const appBody = document.getElementById('appBody');
-        
-        const inMin = document.getElementById('inMin');
-        const inSec = document.getElementById('inSec');
-        
-        const displayTime = document.getElementById('displayTime');
-        const displayEmoji = document.getElementById('displayEmoji');
-        const displayStatus = document.getElementById('displayStatus');
-        const progressBar = document.getElementById('progressBar');
-        const btnPause = document.getElementById('btnPause');
+let total = 0, endAt = 0, left = 0, paused = false, tick = null, wake = null;
 
-        // --- Configuración Visual ---
-        const phases = {
-            start: { color: 'bg-emerald-500', emoji: '😎', text: 'Trabajando...' },
-            middle: { color: 'bg-yellow-400', emoji: '😐', text: 'Mitad de tiempo' },
-            worry: { color: 'bg-orange-500', emoji: '😟', text: 'Atención' },
-            panic: { color: 'bg-red-500', emoji: '😰', text: '¡Acabando!' }
-        };
+/* ---------- Configuración ---------- */
+QUICK.forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'btn'; b.textContent = m === 60 ? '1 h' : m + ' min'; b.dataset.m = m;
+  b.onclick = () => { $('#inMin').value = m; $('#inSec').value = 0; markQuick(); };
+  $('#quick').appendChild(b);
+});
+function markQuick(){
+  const m = +$('#inMin').value, s = +$('#inSec').value;
+  document.querySelectorAll('#quick .btn').forEach(b => b.setAttribute('aria-pressed', s === 0 && +b.dataset.m === m));
+}
+['#inMin','#inSec'].forEach(id => $(id).addEventListener('input', () => { markQuick(); $('#err').classList.add('hidden'); }));
+markQuick();
 
-        // --- Funciones Principales ---
-        function setQuickTime(m) {
-            inMin.value = m;
-            inSec.value = 0;
-        }
+/* Recordar la última configuración */
+try {
+  const saved = JSON.parse(localStorage.getItem('timer-aula') || 'null');
+  if (saved) { $('#inMin').value = saved.m; $('#inSec').value = saved.s; $('#optSound').checked = saved.sound; $('#optFull').checked = saved.full; markQuick(); }
+} catch(e) {}
 
-        function checkAndStart() {
-            const m = parseInt(inMin.value) || 0;
-            const s = parseInt(inSec.value) || 0;
-            const total = (m * 60) + s;
+$('#btnStart').onclick = () => {
+  const m = Math.max(0, parseInt($('#inMin').value) || 0);
+  const s = Math.min(59, Math.max(0, parseInt($('#inSec').value) || 0));
+  const secs = m*60 + s;
+  if (secs <= 0) { $('#err').classList.remove('hidden'); return; }
+  try { localStorage.setItem('timer-aula', JSON.stringify({ m, s, sound:$('#optSound').checked, full:$('#optFull').checked })); } catch(e) {}
+  unlockAudio();
+  if ($('#optFull').checked) fullscreen(true);
+  start(secs);
+};
 
-            if (total <= 0) {
-                alert("Por favor, pon al menos unos segundos.");
-                return;
-            }
-            startTimer(total);
-        }
+/* ---------- Cuenta atrás (basada en el reloj real, no se retrasa) ---------- */
+function start(secs){
+  total = secs; left = secs; paused = false;
+  endAt = Date.now() + secs*1000;
+  const g = $('#inGoal').value.trim();
+  $('#goal').textContent = g ? '🎯 ' + g : ''; $('#goal').classList.toggle('hidden', !g);
+  show('run'); keepAwake(true);
+  clearInterval(tick); tick = setInterval(update, 250); update();
+}
+function update(){
+  if (!paused) left = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+  const m = Math.floor(left/60), s = left % 60;
+  $('#clock').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.title = `${$('#clock').textContent} · Timer de aula`;
+  const pct = total ? left/total*100 : 0;
+  $('#bar').style.width = pct + '%';
+  const phase = (pct <= 10 || left <= 60) ? 'panic' : pct <= 30 ? 'worry' : pct <= 60 ? 'middle' : 'start';
+  const run = $('#run');
+  run.dataset.phase = phase; run.dataset.paused = paused;
+  $('#emoji').textContent = paused ? '⏸️' : PHASES[phase].emoji;
+  $('#status').textContent = paused ? 'En pausa' : PHASES[phase].text;
+  if (!paused && left <= 0) finish();
+}
+function togglePause(){
+  paused = !paused;
+  if (!paused) endAt = Date.now() + left*1000;
+  $('#btnPause').textContent = paused ? '▶ Seguir' : '⏸ Pausa';
+  update();
+}
+function addMinute(){
+  if (paused) left += 60; else endAt += 60000;
+  total += 60; update();
+}
+function finish(){
+  clearInterval(tick); tick = null;
+  show('end'); keepAwake(false);
+  document.title = '¡Tiempo! · Timer de aula';
+  if ($('#optSound').checked) alarm();
+}
+function stop(){
+  clearInterval(tick); tick = null; paused = false;
+  $('#btnPause').textContent = '⏸ Pausa';
+  $('#confirm').classList.add('hidden');
+  show('setup'); keepAwake(false); fullscreen(false);
+  document.title = 'Timer de aula';
+}
+function show(which){
+  $('#setup').classList.toggle('hidden', which !== 'setup');
+  $('#top').classList.toggle('hidden', which !== 'setup');
+  $('#run').classList.toggle('hidden', which !== 'run');
+  $('#end').classList.toggle('hidden', which !== 'end');
+}
 
-        function startTimer(seconds) {
-            totalTime = seconds;
-            timeLeft = seconds;
-            isPaused = false;
+/* ---------- Confirmación antes de parar ---------- */
+function askStop(){ $('#confirm').classList.remove('hidden'); $('#btnKeep').focus(); }
+$('#btnPause').onclick = togglePause;
+$('#btnAdd').onclick = addMinute;
+$('#btnStop').onclick = askStop;
+$('#btnKeep').onclick = () => $('#confirm').classList.add('hidden');
+$('#btnReallyStop').onclick = stop;
+$('#btnAgain').onclick = stop;
+$('#btnFull').onclick = () => fullscreen(!document.fullscreenElement);
+$('#confirm').onclick = e => { if (e.target.id === 'confirm') $('#confirm').classList.add('hidden'); };
 
-            setupPanel.classList.add('force-hidden');
-            timerPanel.classList.remove('force-hidden');
-            endOverlay.style.display = 'none';
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input')) { if (e.key === 'Enter') $('#btnStart').click(); return; }
+  const running = !$('#run').classList.contains('hidden');
+  const confirming = !$('#confirm').classList.contains('hidden');
+  if (confirming) { if (e.key === 'Escape') $('#confirm').classList.add('hidden'); return; }
+  if (running) {
+    if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+    else if (e.key === '+') addMinute();
+    else if (e.key === 'Escape') askStop();
+    else if (e.key === 'f' || e.key === 'F') fullscreen(!document.fullscreenElement);
+  } else if (!$('#end').classList.contains('hidden') && (e.key === 'Enter' || e.key === 'Escape' || e.code === 'Space')) {
+    e.preventDefault(); stop();
+  }
+});
 
-            updateUI();
-            
-            if (timerInterval) clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                if (!isPaused) {
-                    timeLeft--;
-                    updateUI();
-                    if (timeLeft <= 0) finishTimer();
-                }
-            }, 1000);
-        }
+/* ---------- Extras: pantalla completa, pantalla siempre encendida, sonido ---------- */
+function fullscreen(on){
+  try {
+    if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  } catch(e) {}
+}
+async function keepAwake(on){
+  try {
+    if (on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen');
+    if (!on && wake) { wake.release(); wake = null; }
+  } catch(e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tick) keepAwake(true); });
 
-        function updateUI() {
-            // Tiempo
-            const m = Math.floor(timeLeft / 60);
-            const s = timeLeft % 60;
-            displayTime.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-
-            // Progreso
-            const pct = (timeLeft / totalTime) * 100;
-            progressBar.style.width = `${pct}%`;
-
-            // Fases
-            appBody.classList.remove('pulse-bg'); 
-            displayEmoji.classList.remove('emoji-shake');
-
-            let currentPhase = phases.start;
-            if (pct <= 10 || timeLeft <= 60) {
-                currentPhase = phases.panic;
-                appBody.classList.add('pulse-bg');
-                displayEmoji.classList.add('emoji-shake');
-            } else if (pct <= 30) {
-                currentPhase = phases.worry;
-            } else if (pct <= 60) {
-                currentPhase = phases.middle;
-            }
-
-            // Aplicar estilos
-            appBody.className = `h-screen w-screen overflow-hidden flex flex-col items-center justify-center text-slate-800 transition-colors duration-1000 ${currentPhase.color}`;
-            
-            // Texto y Emojis
-            if (currentPhase.emoji !== displayEmoji.textContent) {
-                displayEmoji.textContent = currentPhase.emoji;
-            }
-            displayStatus.textContent = currentPhase.text;
-        }
-
-        function togglePause() {
-            isPaused = !isPaused;
-            if (isPaused) {
-                displayStatus.textContent = "PAUSADO";
-                appBody.
+let ctx = null;
+function unlockAudio(){ try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch(e) {} }
+function alarm(){
+  if (!ctx) return;
+  const t0 = ctx.currentTime;
+  for (let i = 0; i < 6; i++) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = i % 2 ? 660 : 880;
+    g.gain.setValueAtTime(0.0001, t0 + i*0.35);
+    g.gain.exponentialRampToValueAtTime(0.25, t0 + i*0.35 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + i*0.35 + 0.3);
+    o.connect(g).connect(ctx.destination); o.start(t0 + i*0.35); o.stop(t0 + i*0.35 + 0.32);
+  }
+}
+</script>
+</body>
+</html>
