@@ -141,6 +141,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pb{touch-action:none;cursor:grab}
 .editor select{border:3px solid var(--line);background:var(--paper);color:var(--ink);min-height:38px;padding:2px 6px}
 [hidden]{display:none!important}
+.ttl{display:flex;flex-direction:column;line-height:1}
+.ver{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 Inter,sans-serif;color:#5b5440;margin-top:3px;letter-spacing:.2px}
+.ver i{width:10px;height:10px;border:1.5px solid #111;display:inline-block}
+.wver{justify-content:center;margin:2px 0 0}
 /* barra de mundos + desplegable de niveles */
 .levels{position:relative}
 .wtabs{flex:1 1 auto!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
@@ -207,7 +211,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </head>
 <body>
 <header>
-  <h1>✏️ Diagrama del lápiz</h1>
+  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:aquamarine"></i>aquamarine</span></div>
   <div class="alias">
     <span class="who" id="who"></span>
     <button class="btn" id="changeBtn">Cambiar</button>
@@ -226,7 +230,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </div></div>
 <div class="welcome" id="welcome">
   <div class="wcard">
-    <div class="wlogo">✏️ Diagrama del lápiz</div>
+    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:aquamarine"></i>aquamarine</div>
     <h2 id="wTitle">¿Quién eres?</h2>
     <div class="wgrid" id="wAnim"></div>
     <div class="wgrid" id="wAdj"></div>
@@ -277,7 +281,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </dialog>
 
 <script>
-const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["#########","#>......#","#######.#","#.....#.#","#.#.###.#","#.#....M#","#########"],["#########","#>..#...#","###.#.#.#","#...#.#.#","#.#####.#","#......M#","#########"],["#########","#>......#","#######.#","#.......#","#.#######","#......M#","#########"]],"d10":[["#############","#>....#.....#","#####.#.###.#","#...#.#...#.#","###.#.###.###","#...#...#...#","#.#####.###.#","#.#...#.....#","#.#.#.#####.#","#...#......M#","#############"],["#############","#>..#.......#","###.###.###.#","#...#...#...#","#.###.###.###","#...#.#...#.#","###.#.###.#.#","#.#.#...#...#","#.#.###.###.#","#.......#..M#","#############"],["#############","#>......#...#","#######.###.#","#.....#...#.#","#.#.#.###.#.#","#.#.#.#.#...#","###.#.#.###.#","#...#.....#.#","#.#########.#","#..........M#","#############"]]};
+const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#...#.#.#","#.###.#.#.#","#...#....M#","###########"],["###########","#>#...#...#","#.#.#.###.#","#...#...#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#......M#","###########"],["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#####.#.#","#...#...#.#","#.#.#.###.#","#.#......M#","###########"]],"d10":[["#############","#>..#.......#","###.#####.#.#","#.#...#...#.#","#.###.#.#####","#...#.#.....#","#.#.#.#.###.#","#.#.#.#.#...#","#.#.#.###.#.#","#.#.......#M#","#############"],["#############","#>#.....#...#","#.#.###.###.#","#...#.#.....#","#####.#####.#","#.......#...#","#.###.###.###","#...#.#...#.#","#.#.###.###.#","#.#........M#","#############"],["#############","#>........#.#","#########.#.#","#.#.....#...#","#.#.#.#####.#","#.#.#...#...#","#.#.###.#.###","#.#...#.#.#.#","#.###.#.#.#.#","#.....#....M#","#############"]]};
 {
 // ================= Datos generales =================
 const DX=[1,0,-1,0], DY=[0,1,0,-1], CS=36, LIMIT=5000;
@@ -341,9 +345,9 @@ const LEVELS=[
      ["Con lápiz","Ojo con SUBE y BAJA LÁPIZ: ¿qué casillas se quedan sin pintar?"],
      ["Dos lados distintos","Un bucle con lados de distinto tamaño."],
      ["Bucle dentro de bucle","El bucle de dentro se hace entero en cada vuelta del de fuera."],
-     ["Lectura con sensores","Ahora hay muros. Aquí el robot pinta todo el camino que recorre."],
-     ["Lectura con decisión","Mira qué responde el sensor en el rombo SI."],
-     ["Lectura final","El robot del pasadizo. ¿Por dónde pasará?"]].map((t,i)=>({id:"l"+(i+1),w:"l",name:t[0],desc:t[1],read:i})),
+     ["Lectura con sensores","Una sala con obstáculos. El robot avanza hasta encontrar un muro… ¿dónde se para? Aquí pinta todo el camino que recorre."],
+     ["Lectura con decisión","En cada choque, el rombo SI mira un lado y decide hacia dónde girar. Sigue al robot vuelta a vuelta."],
+     ["Lectura final","Un laberinto con caminos sin salida. El robot sigue la pared (fíjate si es la derecha o la izquierda): ¿en qué pasillos se mete antes de llegar a la meta?"]].map((t,i)=>({id:"l"+(i+1),w:"l",name:t[0],desc:t[1],read:i})),
  // Experto
  {id:"x1",w:"x",name:"Cuadrado punteado",desc:"Un cuadrado hecho de puntos. Primero piensa cómo harías un lado de puntos; luego, el cuadrado entero.",start:{x:3,y:2,dir:0},allow:ALL,sol:()=>[R(4,[R(3,[BA(),SU(),A(2)]),GD()])]},
  {id:"x2",w:"x",name:"Escalera de cuadrados",desc:"Cuadrados que se tocan por la esquina. Después de cada cuadrado, ¿cómo llegas a la esquina del siguiente?",start:{x:1,y:1,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(2),GD()]),A(2),GD(),A(2),GI()])]},
@@ -446,18 +450,38 @@ function makeRead(i){
       const r=simulate(prog,{start}); if(!r.err) return {prog,start}; }
     return {prog:[A(2)],start:{x:2,y:2,dir:0}};
   }
-  const perp=d=>"EW".includes(d)?(ri(0,1)?"N":"S"):(ri(0,1)?"E":"W");
-  for(let t=0;t<800;t++){
-    let segs, mk;
-    if(i===7){ if(ri(0,1)){segs=[["E",ri(2,7)],["S",ri(1,6)],["E",ri(2,7)]];mk="d3";} else {segs=[["E",ri(2,9)],["S",ri(1,7)]];mk="d2";} }
-    else if(i===8){ segs=[["E",ri(2,8)],[ri(0,1)?"N":"S",ri(2,7)]]; mk="d4"; }
-    else { segs=[["E",ri(2,5)]]; const k=ri(3,5); for(let j=0;j<k;j++)segs.push([perp(segs[segs.length-1][0]),ri(2,5)]); mk="d6"; }
-    const rows=corridor(segs); if(!rows)continue;
-    const prog=DSOL[mk](), r=simulate(prog,{map:parseMap(rows),pen:true}); if(r.err||!r.st.won)continue;
-    return {prog,map:{rows}};
+  for(let t=0;t<1500;t++){
+    let rows, prog;
+    if(i===7){ rows=room(ri(9,12),ri(7,9),ri(3,6),ri); prog=[HA("muroDel",[A(1)]),TR(),HA("muroDel",[A(1)])]; if(ri(0,1))prog.push(TR(),HA("muroDel",[A(1)])); }
+    else if(i===8){ rows=room(ri(9,12),ri(7,9),ri(4,7),ri); const c=ri(0,1)?"muroDer":"muroIzq"; prog=[R(ri(3,4),[HA("muroDel",[A(1)]),SI(c,[GI()],[GD()])])]; }
+    else { rows=mazeRows(ri(0,1)?11:13,9,ri); const right=ri(0,1);
+      prog=right?[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])]:[HA("meta",[SI("muroIzq",[SI("muroDel",[GD()],[A(1)])],[GI(),A(1)])])]; }
+    const mp=parseMap(rows), r=simulate(prog,{map:mp,pen:true}); if(r.err)continue;
+    const n=r.st.painted.size;
+    if(i===9){ if(!r.st.won)continue; const sp=shortestLen(mp); if(n<sp+1+5)continue; }
+    else { if(n<(i===7?7:9))continue; const segs=new Set(); let prev=null; /* exige que no sea una línea recta */ const xs=new Set([...r.st.painted].map(k=>k.split(",")[0])), ys=new Set([...r.st.painted].map(k=>k.split(",")[1])); if(xs.size<3||ys.size<3)continue; }
+    return {prog,map:{rows},v:2};
   }
-  const mk=["d3","d4","d6"][i-7]; return {prog:DSOL[mk](),map:[mk,0]};
+  return {prog:DSOL.d9(),map:["d9",0],v:2};
 }
+function room(w,h,k,ri){
+  const g=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>x===0||y===0||x===w-1||y===h-1?"#":"."));
+  for(let n=0;n<k;n++){ g[ri(1,h-2)][ri(1,w-2)]="#"; }
+  const free=[]; g.forEach((r,y)=>r.forEach((c,x)=>{if(c===".")free.push([x,y]);}));
+  const [sx,sy]=free[ri(0,free.length-1)]; g[sy][sx]=">v<^"[ri(0,3)];
+  return g.map(r=>r.join(""));
+}
+function mazeRows(w,h,ri){
+  const g=Array.from({length:h},()=>Array(w).fill("#")); const st=[[1,1]]; g[1][1]=".";
+  while(st.length){ const [x,y]=st[st.length-1]; const ds=[[2,0],[-2,0],[0,2],[0,-2]].sort(()=>Math.random()-.5); let mv=false;
+    for(const [dx,dy] of ds){ const nx=x+dx, ny=y+dy; if(nx>0&&ny>0&&nx<w-1&&ny<h-1&&g[ny][nx]==="#"){ g[y+dy/2][x+dx/2]="."; g[ny][nx]="."; st.push([nx,ny]); mv=true; break; } }
+    if(!mv)st.pop(); }
+  g[1][1]=ri(0,1)?">":"v"; g[h-2][w-2]="M"; return g.map(r=>r.join(""));
+}
+function shortestLen(mp){ const q=[[mp.start.x,mp.start.y,0]], seen=new Set([key(mp.start.x,mp.start.y)]);
+  while(q.length){ const [x,y,d]=q.shift(); if(mp.g[y][x]==="M")return d;
+    for(let k=0;k<4;k++){ const nx=x+DX[k], ny=y+DY[k]; if(mp.g[ny]&&mp.g[ny][nx]&&mp.g[ny][nx]!=="#"&&!seen.has(key(nx,ny))){seen.add(key(nx,ny)); q.push([nx,ny,d+1]);} } }
+  return 99; }
 function corridor(segs){
   const V={E:[1,0],S:[0,1],W:[-1,0],N:[0,-1]}; let x=0,y=0; const cells=[[0,0]];
   for(const [d,n] of segs)for(let i=0;i<n;i++){x+=V[d][0];y+=V[d][1];cells.push([x,y]);}
@@ -469,6 +493,7 @@ function corridor(segs){
   g[-my][-mx]=">"; const e=cells[cells.length-1]; g[e[1]-my][e[0]-mx]="M"; return g.map(r=>r.join(""));
 }
 // ================= Guardado =================
+const VERSION="aquamarine";
 const SK="diagrama-lapiz-v1";
 let save={v:3,alias:{animal:"",adj:""},levels:{},cur:"b1"};
 try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
@@ -932,7 +957,7 @@ function meta(){
 }
 function loadLevel(id){
   lv=byId[id]; viewWorld=lv.w; save.cur=id; const D=L(id); readFailed=false;
-  if(isRead()){ if(!D.gen){D.gen=makeRead(lv.read);} prog=D.gen.prog; pred=new Set(D.pred||[]); }
+  if(isRead()){ if(!D.gen||(lv.read>=7&&D.gen.v!==2)){D.gen=makeRead(lv.read); D.pred=[];} prog=D.gen.prog; pred=new Set(D.pred||[]); }
   else prog=D.prog;
   persist();
   cursor={path:[],idx:prog.length}; selId=null; mapIdx=0; mapsOk=[];
@@ -974,7 +999,7 @@ function criterios(){ const sub={};
 $("exportBtn").onclick=()=>{ $("dlgTitle").textContent="Archivo de guardado";
   const a=save.alias;
   if(!a.animal||!a.adj){ openWelcome("claim"); return; }
-  const data={app:"Diagrama del lápiz",version:5,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),criterios:criterios(),alertas:LEVELS.map(l=>{const a=alertOf(l);return a?`${WORLDS.find(w=>w.id===l.w).name} ${numIn(l)} (${l.name}): ${a}`:null;}).filter(Boolean),
+  const data={app:"Diagrama del lápiz",version:5,version_app:VERSION,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),criterios:criterios(),alertas:LEVELS.map(l=>{const a=alertOf(l);return a?`${WORLDS.find(w=>w.id===l.w).name} ${numIn(l)} (${l.name}): ${a}`:null;}).filter(Boolean),
     niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrella:!!D.star,estrellas:D.star?1:0,criterio:IND[l.w].criterio,indicador:IND[l.w].indicador,fallos:l.read!==undefined?(D.fails||0):undefined,fallos_antes_de_acertar:l.read!==undefined?(D.failsBefore||0):undefined,alerta:alertOf(l)||undefined,
       mejores_bloques:D.best&&l.read===undefined?D.best.blocks:null,record:l.par||null,intentos:D.attempts,
       algoritmo:pseudo(D.best?D.best.prog:(l.read!==undefined&&D.gen?D.gen.prog:D.prog)),diagrama:D.best?D.best.prog:D.prog,gen:D.gen||undefined,prediccion:D.pred||undefined};})};
