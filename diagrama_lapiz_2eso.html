@@ -12,11 +12,11 @@
    PICTURE: la cuadrícula con el robot y el diagrama vivo que se ilumina mientras se ejecuta
    COLOUR and TYPE: papel crema, tinta negra, amarillo rotulador, cian, rosa; Space Grotesk + Inter
    LAYOUT: dos columnas (tablero | diagrama), apiladas en pantallas estrechas */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --bg:light-dark(#fff8e7,#17150f);--paper:light-dark(#ffffff,#24211a);--ink:light-dark(#111,#f5efe0);
  --line:light-dark(#111,#f5efe0);--y:#ffd23f;--c:#3bceac;--p:#ff6b9d;--o:#ff9f1c;--b:#5aa9ff;--r:#ff4d4d;--g:#2bb673;
  --muted:light-dark(#6b6457,#b5ad9a);--cell:light-dark(#fffdf6,#2c2920);--grid:light-dark(#e6dcc4,#3d382c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.k{font-family:"Space Grotesk",Inter,sans-serif}
@@ -129,7 +129,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .levels{align-items:center}
 .wt{flex:none;line-height:1.1;text-align:center}.wt small{display:block;font-size:12px}
 .wt.on{background:var(--y);color:#111}
-.lvrow{padding-left:10px;border-left:3px solid var(--line);margin-left:4px}
+
 .lv{min-width:44px}
 .maptabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mt{min-height:32px!important;padding:2px 10px!important;font-size:13px;box-shadow:3px 3px 0 var(--line)}
@@ -141,6 +141,50 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pb{touch-action:none;cursor:grab}
 .editor select{border:3px solid var(--line);background:var(--paper);color:var(--ink);min-height:38px;padding:2px 6px}
 [hidden]{display:none!important}
+/* barra de mundos + desplegable de niveles */
+.levels{position:relative}
+.wtabs{flex:1 1 auto!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wt{width:100%}
+.lvbtn{flex:none;text-align:left;line-height:1.15;background:var(--c);color:#111;min-width:190px}
+.lvbtn small{display:block;font-size:12px;font-weight:600}
+.lvbtn .car{float:right;margin-left:10px}
+.lvpop{position:fixed;z-index:30;right:14px;top:120px;width:min(560px,94vw);background:var(--paper);border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);padding:12px}
+.lvpop.in{animation:drop .18s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.popgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pl{display:grid;grid-template-columns:34px 1fr 28px;align-items:center;text-align:left;gap:6px;min-height:46px;font-size:14px}
+.pl b{font-family:"Space Grotesk";font-size:20px}.pl i{font-style:normal;text-align:center}
+.pl.ok{background:#e4f8ee}.pl.on{background:var(--y);color:#111}
+/* botones equilibrados */
+.run{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.run .btn{padding-left:6px;padding-right:6px;white-space:nowrap}
+.run .btn{width:100%}
+.palette{display:flex}.palette .pb{flex:1 1 auto}
+#speedBtn{background:#fff7d6;color:#111}
+.bump{animation:bump .25s ease}
+@keyframes bump{50%{transform:scale(1.08)}}
+.card.enter{animation:enter .35s ease-out both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* cartel de nivel superado */
+.done{position:fixed;inset:0;z-index:35;background:rgba(17,17,17,.45);display:grid;place-items:center;padding:16px}
+.dcard{background:var(--paper);border:4px solid #111;box-shadow:10px 10px 0 #111;padding:22px 30px;text-align:center;width:min(420px,94vw)}
+.done.show .dcard{animation:cardin .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cardin{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+.dtitle{font:700 32px/1.1 "Space Grotesk",Inter,sans-serif}
+.dstar{position:relative;width:120px;height:120px;margin:12px auto}
+.dstar svg{width:100%;height:100%}
+.sfull path{fill:#ffd23f;stroke:#111;stroke-width:5;stroke-linejoin:round}
+.sempty path{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:9 7;stroke-linejoin:round}
+.done.show .sfull{animation:starin .7s .2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes starin{from{transform:scale(0) rotate(-120deg)}to{transform:none}}
+.done.show .sempty{animation:fadein .5s .2s both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.spark{position:absolute;inset:-10px;border-radius:50%;border:4px solid #ffd23f;opacity:0}
+.done.show .spark{animation:ring .7s .6s ease-out both}
+@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+.dsub{font-size:16px;margin-bottom:16px;min-height:24px}
+.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(prefers-reduced-motion:reduce){.done.show .dcard,.done.show .sfull,.done.show .sempty,.done.show .spark,.card.enter,.lvpop.in{animation:none}}
 .who{font-weight:800;font-size:17px;background:#fff;color:#111;border:3px solid #111;padding:4px 10px}
 .welcome{position:fixed;inset:0;z-index:40;background:var(--y);display:grid;place-items:center;padding:16px;overflow:auto;transition:opacity .45s,transform .45s}
 .welcome.bye{opacity:0;transform:scale(1.06);pointer-events:none}
@@ -173,6 +217,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </header>
 <nav class="levels" id="levels"></nav>
+<div class="lvpop" id="lvPop" hidden></div>
+<div class="done" id="done" hidden><div class="dcard" id="dcard">
+  <div class="dtitle" id="dTitle"></div>
+  <div class="dstar" id="dStar"></div>
+  <div class="dsub" id="dSub"></div>
+  <div class="dbtns"><button class="btn" id="dStay">Quedarme aquí</button><button class="btn go" id="dNext">Siguiente nivel →</button></div>
+</div></div>
 <div class="welcome" id="welcome">
   <div class="wcard">
     <div class="wlogo">✏️ Diagrama del lápiz</div>
@@ -199,11 +250,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="boardwrap"><svg id="board" role="img" aria-label="Cuadrícula de dibujo"></svg></div>
     <div class="run">
       <button class="btn go" id="runBtn">▶ Ejecutar</button>
-      <button class="btn" id="stepBtn">⏭ Paso a paso</button>
+      <button class="btn" id="stepBtn" title="Ejecutar paso a paso">⏭ Paso</button>
       <button class="btn" id="resetBtn">↺ Reiniciar</button>
       <button class="btn" id="textBtn">📄 En texto</button>
       <button class="btn" id="predBtn" hidden>🧽 Borrar predicción</button>
-      <label class="speed">Velocidad <input type="range" id="speed" min="1" max="5" value="3"></label>
+      <button class="btn" id="speedBtn" title="Velocidad: pulsa para ir más rápido">🐢 ×1</button>
     </div>
     <div id="msg">Construye el diagrama de la derecha y pulsa ▶ Ejecutar.</div>
     <pre id="pseudo" hidden></pre>
@@ -509,16 +560,42 @@ function numIn(l){return inWorld(l.w).indexOf(l)+1;}
 function drawLevels(){
   const tabs=WORLDS.map(w=>{const first=inWorld(w.id)[0], u=unlocked(first.id), done=inWorld(w.id).filter(l=>L(l.id).solved).length, tot=inWorld(w.id).length;
     return `<button class="btn wt${w.id===viewWorld?" on":""}" data-w="${w.id}" ${u?"":"disabled"}>${w.icon} ${w.name}<small>${u?(w.id==="f"?"✎":done+"/"+tot):"🔒"}</small></button>`;}).join("");
-  const lvls=inWorld(viewWorld).filter(l=>!l.free).map(l=>{const u=unlocked(l.id);
-    const D=L(l.id); return `<button class="btn lv${lv&&l.id===lv.id?" on":""}" data-lv="${l.id}" ${u?"":"disabled"}>${numIn(l)}<small>${u?(D.solved?(D.star?"⭐":"✓"):"···"):"🔒"}</small></button>`;}).join("");
-  $("levels").innerHTML=`<div class="wtabs">${tabs}</div><div class="lvrow">${lvls}</div>`;
+  const ws=inWorld(viewWorld).filter(l=>!l.free);
+  const lb=lv&&!lv.free?`<button class="btn lvbtn" id="lvBtn" aria-haspopup="true">📋 Nivel ${numIn(lv)} de ${ws.length} <span class="car">▾</span><small>${ws.filter(l=>L(l.id).solved).length} superados · ${ws.filter(l=>L(l.id).star).length} ⭐</small></button>`:"";
+  $("levels").innerHTML=`<div class="wtabs">${tabs}</div>${lb}`;
+  if(!$("lvPop").hidden)drawPop();
 }
+function drawPop(){
+  const ws=inWorld(viewWorld).filter(l=>!l.free);
+  $("lvPop").innerHTML=`<div class="popgrid">${ws.map(l=>{const u=unlocked(l.id), D=L(l.id);
+    return `<button class="btn pl${lv&&l.id===lv.id?" on":""}${D.solved?" ok":""}" data-lv="${l.id}" ${u?"":"disabled"}><b>${numIn(l)}</b><span>${u?l.name:"Bloqueado"}</span><i>${u?(D.solved?(D.star?"⭐":"✓"):"·"):"🔒"}</i></button>`;}).join("")}</div>`;
+}
+function togglePop(force){ const p=$("lvPop"), open=force!==undefined?force:p.hidden; if(open){ drawPop(); const b=$("lvBtn"); if(b){const r=b.getBoundingClientRect(); p.style.top=(r.bottom+8)+"px"; p.style.right=Math.max(8,innerWidth-r.right)+"px";} p.hidden=false; p.classList.remove("in"); p.offsetWidth; p.classList.add("in"); } else p.hidden=true; }
 $("levels").onclick=e=>{
-  const w=e.target.closest("[data-w]"); if(w&&!w.disabled){ viewWorld=w.dataset.w;
+  if(e.target.closest("#lvBtn")){ togglePop(); return; }
+  const w=e.target.closest("[data-w]"); if(w&&!w.disabled){ viewWorld=w.dataset.w; togglePop(false);
     if(viewWorld==="f"){loadLevel("libre");return;}
     const ws=inWorld(viewWorld), next=ws.find(l=>unlocked(l.id)&&!L(l.id).solved)||[...ws].reverse().find(l=>unlocked(l.id)); if(next)loadLevel(next.id); else drawLevels(); return; }
-  const b=e.target.closest("[data-lv]"); if(b&&!b.disabled)loadLevel(b.dataset.lv);
 };
+$("lvPop").onclick=e=>{ const b=e.target.closest("[data-lv]"); if(b&&!b.disabled){ togglePop(false); loadLevel(b.dataset.lv); } };
+document.addEventListener("pointerdown",e=>{ if(!$("lvPop").hidden&&!e.target.closest("#lvPop")&&!e.target.closest("#lvBtn"))togglePop(false); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ togglePop(false); if(!$("done").hidden)hideDone(); } });
+// ---------- Cartel de nivel superado ----------
+const STAR_SVG=(cls)=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 37 L95 38 L69 58 L78 91 L50 72 L22 91 L31 58 L5 38 L38 37 Z"/></svg>`;
+let doneNext=null;
+function showDone(o){
+  $("dTitle").textContent=o.title;
+  $("dStar").innerHTML=o.star?STAR_SVG("sfull")+(o.had?"":`<span class="spark"></span>`):STAR_SVG("sempty");
+  $("dSub").innerHTML=o.sub||"";
+  const nx=nextLevel(); doneNext=nx&&unlocked(nx.id)?nx:null;
+  $("dNext").textContent=doneNext?"Siguiente nivel →":"Elegir nivel ▾";
+  $("dStay").textContent=o.stay||"Quedarme aquí";
+  const d=$("done"); d.hidden=false; d.classList.remove("show"); d.offsetWidth; d.classList.add("show");
+  setTimeout(()=>$("dNext").focus(),50);
+}
+function hideDone(){ const d=$("done"); d.classList.remove("show"); d.hidden=true; }
+$("dStay").onclick=hideDone;
+$("dNext").onclick=()=>{ hideDone(); if(doneNext)loadLevel(doneNext.id); else togglePop(true); };
 // ---------- Tablero ----------
 function svgPoint(evt){ const p=board.createSVGPoint(); p.x=evt.clientX; p.y=evt.clientY; return p.matrixTransform(board.getScreenCTM().inverse()); }
 function drawBoard(marks){
@@ -761,7 +838,9 @@ function stepOnce(){
   if(st.won){ endOfProgram(); return false; }
   return true;
 }
-function delay(){ return [0,600,350,180,80,25][+$("speed").value]; }
+let speedIdx=0; const SPEEDS=[["🐢 ×1",350],["🐇 ×2",170],["⚡ ×4",70],["🚀 ×8",20]];
+function delay(){ return SPEEDS[speedIdx][1]; }
+$("speedBtn").onclick=()=>{ speedIdx=(speedIdx+1)%SPEEDS.length; $("speedBtn").textContent=SPEEDS[speedIdx][0]; const b=$("speedBtn"); b.classList.remove("bump"); b.offsetWidth; b.classList.add("bump"); };
 function loop(){ if(!running)return; if(stepOnce()) timer=setTimeout(loop,delay()); }
 function newVariant(){ const D=L(lv.id); readFailed=false; prog=D.gen.prog; pred=new Set(D.pred||[]); resetRun(); drawFlow(); msg("🔄 Diagrama nuevo. Léelo con calma y pinta tu predicción.",""); }
 $("runBtn").onclick=()=>{
@@ -809,11 +888,13 @@ function endOfProgram(){
   if(isRead()){
     D.attempts++; const PE=predEff(); const ok=PE.size===st.painted.size&&[...PE].every(k=>st.painted.has(k));
     if(ok){ let t;
-      if(!D.solved){ D.solved=true; t="✅ ¡Lectura correcta! Nivel superado. <b>Reto ⭐:</b> acierta también esta otra lectura (es distinta)."; }
-      else if(!D.star){ D.star=true; t="⭐ ¡Estrella conseguida! Aquí tienes otra lectura para seguir practicando."; }
+      let ov=null;
+      if(!D.solved){ D.solved=true; t="✅ ¡Lectura correcta! <b>Reto ⭐:</b> acierta también esta otra lectura (es distinta).";
+        ov={title:"¡Lectura superada!",star:false,sub:"Reto de la estrella: acierta otra lectura distinta.",stay:"Ir a por la estrella"}; }
+      else if(!D.star){ D.star=true; t="⭐ ¡Estrella conseguida! Aquí tienes otra lectura para seguir practicando."; ov={title:"¡Estrella conseguida!",star:true,sub:"Has acertado dos lecturas distintas."}; }
       else t="✅ ¡Correcta otra vez! Aquí tienes otra para practicar.";
       D.gen=makeRead(lv.read); D.pred=[]; pred=new Set(); prog=D.gen.prog; persist(); drawLevels(); confetti();
-      resetRun(); drawFlow(); msg(t+nextBtn(),"ok"); bindNext(); }
+      resetRun(); drawFlow(); msg(t,"ok"); if(ov)showDone(ov); }
     else{ D.fails=(D.fails||0)+1; if(!D.solved)D.failsBefore=(D.failsBefore||0)+1;
       D.gen=makeRead(lv.read); D.pred=[]; readFailed=true; persist(); drawBoard(true); setBtns();
       const miss=[...st.painted].filter(k=>!PE.has(k)).length, extra=[...PE].filter(k=>!st.painted.has(k)).length;
@@ -837,11 +918,9 @@ function win(){
   const had=!!D.star;
   if(!D.best||(star&&!D.best.star)||((star===!!D.best.star)&&blocks<D.best.blocks))D.best={blocks,star,prog:JSON.parse(JSON.stringify(prog))};
   D.solved=true; if(star)D.star=true; persist(); drawLevels(); confetti();
-  let t;
-  if(star) t=`⭐ ¡Nivel superado con estrella! (${blocks} bloque${blocks>1?"s":""})`;
-  else{ const why=[]; if(blocks>lv.par)why.push(`usa ${lv.par} bloques o menos (llevas ${blocks})`); if(lv.maps&&TT.wasted)why.push("que el robot no dé giros de más: ahora da vueltas que no hacen falta");
-    t=`✅ ¡Nivel superado!${had?" (La ⭐ ya la tenías.)":` <b>Para la ⭐:</b> ${why.join(" y ")}.`}`; }
-  msg(t+nextBtn(),"ok"); bindNext();
+  const reto=`Reto de la estrella: ${lv.par} bloque${lv.par>1?"s":""} o menos${lv.maps?" y sin giros de más":""}.`;
+  msg(star?`⭐ ¡Nivel superado con estrella! (${blocks} bloque${blocks>1?"s":""})`:`✅ ¡Nivel superado con ${blocks} bloque${blocks>1?"s":""}! ${had?"La ⭐ ya la tenías.":reto}`,"ok");
+  showDone({title:"¡Nivel superado!",star:star||had,had:had&&!star,sub:star?`Con ${blocks} bloque${blocks>1?"s":""}. ¡Perfecto!`:had?"La estrella ya la tenías de antes.":reto});
 }
 function confetti(){ const cs=["#ffd23f","#3bceac","#ff6b9d","#ff9f1c","#5aa9ff"]; for(let i=0;i<40;i++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400);} }
 // ---------- Niveles ----------
@@ -863,6 +942,7 @@ function loadLevel(id){
     :"Arrastra un bloque de arriba hasta un <b>+</b> (o pulsa el + y luego el bloque). Arrastra los bloques para moverlos o a la papelera para borrarlos. Pulsa un bloque para cambiar su número o su pregunta.";
   $("editor").hidden=isRead(); $("trash").hidden=isRead();
   meta(); drawLevels(); drawPalette(); resetRun(); drawFlow();
+  document.querySelectorAll("main .card").forEach((c,i)=>{ c.classList.remove("enter"); c.offsetWidth; c.style.animationDelay=(i*60)+"ms"; c.classList.add("enter"); });
 }
 // ---------- Archivo de guardado ----------
 const THR={b:7,d:4,l:5}, WEIGHT={b:.4,d:.3,l:.3};
@@ -941,7 +1021,7 @@ $("importFile").onchange=e=>{
 };
 // ---------- Arranque ----------
 function startLevel(){ const c=save.cur&&byId[save.cur]&&unlocked(save.cur)?save.cur:(inWorld("b").find(l=>!L(l.id).solved)||byId.b1).id; loadLevel(unlocked(c)?c:"b1"); }
-window.__DL={LEVELS,MAPS,DSOL,simulate,count,PARSED,makeRead,readMap};
+window.__DL={LEVELS,MAPS,DSOL,simulate,count,PARSED,makeRead,readMap,load:id=>loadLevel(id),fast:()=>{speedIdx=3;}};
 updateWho(); startLevel(); openWelcome("start");
 }
 
