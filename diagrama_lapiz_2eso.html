@@ -235,7 +235,7 @@ const LEVELS=[
  // Decisiones
  {id:"d1",w:"d",name:"El pasillo",desc:"Nuevo bloque: REPITE HASTA. El mismo diagrama tiene que llegar a la meta 🏁 en los 3 mapas, y cada pasillo mide distinto: AVANZA 3 no vale para todos.",maps:"d1",allow:["av","gd","gi","hasta"],conds:["meta"]},
  {id:"d2",w:"d",name:"La esquina",desc:"Avanza hasta el muro sin chocar: usa «¿Muro delante?». Luego gira y busca la meta.",maps:"d2",allow:["av","gd","gi","hasta"],conds:["meta","muroDel"]},
- {id:"d3",w:"d",name:"Dos esquinas",desc:"Igual que antes, pero con dos giros. Tiene que funcionar en los 3 mapas.",maps:"d3",allow:["av","gd","gi","hasta"],conds:["meta","muroDel"]},
+ {id:"d3",w:"d",name:"Dos esquinas",desc:"Igual que antes, pero con dos giros. Pista: el camino es avanzar hasta el muro, girar, avanzar hasta el muro, girar… ¿y luego? Tiene que funcionar en los 3 mapas.",maps:"d3",allow:["av","gd","gi","hasta"],conds:["meta","muroDel"]},
  {id:"d4",w:"d",name:"¿Derecha o izquierda?",desc:"Nuevo bloque: SI. A veces hay que girar a la derecha y a veces a la izquierda: el robot decide mirando sus sensores.",maps:"d4",allow:["av","gd","gi","hasta","si"],conds:CW},
  {id:"d5",w:"d",name:"La impresora",desc:"Pinta solo las casillas marcadas con un círculo y llega a la meta. Aquí el robot empieza con el lápiz subido.",maps:"d5",paint:true,allow:["av","gd","gi","sube","baja","hasta","si"],conds:["meta","marcada","muroDel"]},
  {id:"d6",w:"d",name:"El pasadizo",desc:"Un pasillo con muchas curvas. Idea: avanza hasta el muro, decide hacia dónde girar… y repite hasta la meta.",maps:"d6",allow:DALL,conds:CW},
@@ -379,6 +379,7 @@ let gen=null, st=null, timer=null, finished=false, running=false, pred=new Set()
 const $=id=>document.getElementById(id);
 const board=$("board"), flow=$("flow");
 const isRead=()=>lv&&lv.read!==undefined;
+function predEff(){ const c=cfgFor(), sp=c.map?c.map.start:c.start; const e=new Set(pred); e.add(key(sp.x,sp.y)); return e; }
 function cfgFor(){
   if(lv.maps) return {map:lv.mapList[mapIdx],pen:false};
   if(isRead()){ const g=L(lv.id).gen; if(g.map) return {map:PARSED[g.map[0]][g.map[1]],pen:true}; return {start:g.start}; }
@@ -408,6 +409,7 @@ $("levels").onclick=e=>{
 // ---------- Tablero ----------
 function svgPoint(evt){ const p=board.createSVGPoint(); p.x=evt.clientX; p.y=evt.clientY; return p.matrixTransform(board.getScreenCTM().inverse()); }
 function drawBoard(marks){
+  const PE=isRead()?predEff():null;
   const s0=st, cols=s0.cols, rows=s0.rows, W=cols*CS, H=rows*CS, line=lv.style==="linea";
   board.setAttribute("viewBox",`0 0 ${W} ${H}`);
   let s="";
@@ -416,12 +418,12 @@ function drawBoard(marks){
     let fill="var(--cell)";
     if(s0.map){ if(c==="#")fill=line?"var(--cell)":"#3d3a35"; else if(line)fill="#2a2a2a"; }
     if(t)fill="#fff1b8";
-    if(isRead()&&pred.has(k))fill="#a9d2ff";
-    if(p)fill=(marks&&((lv.target&&!t)||(isRead()&&!pred.has(k))))?"#ff4d4d":(s0.map?"#ff9f1c":"#222");
+    if(isRead()&&PE.has(k))fill="#a9d2ff";
+    if(p)fill=(marks&&((lv.target&&!t)||(isRead()&&!PE.has(k))))?"#ff4d4d":(s0.map?"#ff9f1c":"#222");
     s+=`<rect x="${X}" y="${Y}" width="${CS}" height="${CS}" fill="${fill}" stroke="var(--grid)" stroke-width="1"/>`;
     if(s0.map&&c==="#"&&!line)s+=`<path d="M${X} ${Y+CS/2}H${X+CS}M${X+CS/2} ${Y}V${Y+CS/2}M${X+CS/4} ${Y+CS/2}V${Y+CS}" stroke="#57534c" stroke-width="2"/>`;
     if(t&&!p)s+=`<rect x="${X+5}" y="${Y+5}" width="${CS-10}" height="${CS-10}" fill="none" stroke="${marks?"#ff4d4d":"#d4a400"}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
-    if(marks&&isRead()&&pred.has(k)&&!p)s+=`<rect x="${X+4}" y="${Y+4}" width="${CS-8}" height="${CS-8}" fill="none" stroke="#ff4d4d" stroke-width="3" stroke-dasharray="5 3"/>`;
+    if(marks&&isRead()&&PE.has(k)&&!p)s+=`<rect x="${X+4}" y="${Y+4}" width="${CS-8}" height="${CS-8}" fill="none" stroke="#ff4d4d" stroke-width="3" stroke-dasharray="5 3"/>`;
     if(c==="o")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="${CS/2-6}" fill="none" stroke="#ff6b9d" stroke-width="3"/>`;
     if(c==="M")s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">🏁</text>`;
     if(s0.map&&!p&&s0.trail.has(k)&&c!=="M")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="4" fill="#ff9f1c"/>`;
@@ -678,10 +680,10 @@ function endOfProgram(){
   const D=L(lv.id);
   if(lv.free){ D.attempts++; persist(); msg(`✏️ Dibujo terminado con ${count(prog)} bloques. Si es un reto, pulsa 📄 En texto para copiarlo en papel.`,"ok"); return; }
   if(isRead()){
-    D.attempts++; const ok=pred.size===st.painted.size&&[...pred].every(k=>st.painted.has(k));
+    D.attempts++; const PE=predEff(); const ok=PE.size===st.painted.size&&[...PE].every(k=>st.painted.has(k));
     if(ok){ const stars=D.attempts===1?3:D.attempts===2?2:1; if(!D.best||stars>D.best.stars)D.best={stars,blocks:count(prog),prog:JSON.parse(JSON.stringify(prog))}; D.solved=true; persist(); drawLevels(); confetti();
       msg(`<span class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</span> ¡Lectura correcta${D.attempts===1?" a la primera":""}!`+nextBtn(),"ok"); bindNext(); }
-    else{ persist(); drawBoard(true); const miss=[...st.painted].filter(k=>!pred.has(k)).length, extra=[...pred].filter(k=>!st.painted.has(k)).length;
+    else{ persist(); drawBoard(true); const miss=[...st.painted].filter(k=>!PE.has(k)).length, extra=[...PE].filter(k=>!st.painted.has(k)).length;
       msg(`❌ No coincide: el robot ha pintado ${miss} casilla${miss!==1?"s":""} que no marcaste (en rojo) y marcaste ${extra} de más (borde rojo). Corrige tu predicción y vuelve a comprobar.`,"bad"); }
     return;
   }
