@@ -216,7 +216,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </head>
 <body>
 <header>
-  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:azure"></i>azure</span></div>
+  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:beige"></i>beige</span></div>
   <div class="alias">
     <span class="who" id="who"></span>
     <button class="btn" id="changeBtn">Cambiar</button>
@@ -235,7 +235,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </div></div>
 <div class="welcome" id="welcome">
   <div class="wcard">
-    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:azure"></i>azure</div>
+    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:beige"></i>beige</div>
     <h2 id="wTitle">¿Quién eres?</h2>
     <div class="wgrid" id="wAnim"></div>
     <div class="wgrid" id="wAdj"></div>
@@ -294,7 +294,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </dialog>
 
 <script>
-const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#...#.#.#","#.###.#.#.#","#...#....M#","###########"],["###########","#>#...#...#","#.#.#.###.#","#...#...#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#......M#","###########"],["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#####.#.#","#...#...#.#","#.#.#.###.#","#.#......M#","###########"]],"d10":[["#############","#>..#.......#","###.#####.#.#","#.#...#...#.#","#.###.#.#####","#...#.#.....#","#.#.#.#.###.#","#.#.#.#.#...#","#.#.#.###.#.#","#.#.......#M#","#############"],["#############","#>#.....#...#","#.#.###.###.#","#...#.#.....#","#####.#####.#","#.......#...#","#.###.###.###","#...#.#...#.#","#.#.###.###.#","#.#........M#","#############"],["#############","#>........#.#","#########.#.#","#.#.....#...#","#.#.#.#####.#","#.#.#...#...#","#.#.###.#.###","#.#...#.#.#.#","#.###.#.#.#.#","#.....#....M#","#############"]],"x5":[["##############","#............#","#............#","#............#","#......#.....#","#......#.....#","#......#.....#","#>.#...#....M#","##############"],["##############","#............#","#............#","#............#","#............#","#............#","#.....##.....#","#>.#..##....M#","##############"],["##############","#............#","#............#","#............#","#......###...#","#......###...#","#..#...###...#","#>.#...###..M#","##############"]],"x6":[["#############","#>......#...#","#######.###.#","#....K#...#.#","#.#######.#.#","#.......#...#","#.#####.###.#","#.#...#.....#","#.#.#.#######","#.D.#......M#","#############"],["#############","#>#...#.....#","#.#.#.#.#.#D#","#.#K#...#.#.#","#.#######.#.#","#.......#.#.#","#######.#.#.#","#.#...#.#.#.#","#.#.#.#.#.#.#","#...#.....#M#","#############"],["#############","#>#.......#.#","#.#.#####.#.#","#...#...#.#.#","#####.###.#.#","#.....#...#.#","#.###.#.###.#","#.#...#.#...#","#.#.###.#.#.#","#K#.....D.#M#","#############"]]};
+const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#...#.#.#","#.###.#.#.#","#...#....M#","###########"],["###########","#>#...#...#","#.#.#.###.#","#...#...#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#......M#","###########"],["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#####.#.#","#...#...#.#","#.#.#.###.#","#.#......M#","###########"]],"d10":[["#############","#>..#.......#","###.#####.#.#","#.#...#...#.#","#.###.#.#####","#...#.#.....#","#.#.#.#.###.#","#.#.#.#.#...#","#.#.#.###.#.#","#.#.......#M#","#############"],["#############","#>#.....#...#","#.#.###.###.#","#...#.#.....#","#####.#####.#","#.......#...#","#.###.###.###","#...#.#...#.#","#.#.###.###.#","#.#........M#","#############"],["#############","#>........#.#","#########.#.#","#.#.....#...#","#.#.#.#####.#","#.#.#...#...#","#.#.###.#.###","#.#...#.#.#.#","#.###.#.#.#.#","#.....#....M#","#############"]],"x5":[["##############","#TTTTTTTTTTTT#","#............#","#............#","#......#.....#","#......#.....#","#......#.....#","#>.#...#....M#","##############"],["##############","#TTTTTTTTTTTT#","#............#","#............#","#............#","#............#","#.....##.....#","#>.#..##....M#","##############"],["##############","#TTTTTTTTTTTT#","#............#","#............#","#......###...#","#......###...#","#..#...###...#","#>.#...###..M#","##############"]],"x6":[["#############","#>......#...#","#######.###.#","#....K#...#.#","#.#######.#.#","#.......#...#","#.#####.###.#","#.#...#.....#","#.#.#.#######","#.D.#......M#","#############"],["#############","#>#...#.....#","#.#.#.#.#.#D#","#.#K#...#.#.#","#.#######.#.#","#.......#.#.#","#######.#.#.#","#.#...#.#.#.#","#.#.#.#.#.#.#","#...#.....#M#","#############"],["#############","#>#.......#.#","#.#.#####.#.#","#...#...#.#.#","#####.###.#.#","#.....#...#.#","#.###.#.###.#","#.#...#.#...#","#.#.###.#.#.#","#K#.....D.#M#","#############"]]};
 {
 // ================= Datos generales =================
 const DX=[1,0,-1,0], DY=[0,1,0,-1], CS=36, LIMIT=5000;
@@ -366,7 +366,7 @@ const LEVELS=[
  {id:"x2",w:"x",name:"Escalera de cuadrados",desc:"Cuadrados que se tocan por la esquina. Después de cada cuadrado, ¿cómo llegas a la esquina del siguiente?",start:{x:1,y:1,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(2),GD()]),A(2),GD(),A(2),GI()])]},
  {id:"x3",w:"x",name:"La ventana",desc:"Parece difícil, pero son cuatro cuadrados alrededor del centro. Se puede hacer con muy pocos bloques.",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(3),GD()]),GD()])]},
  {id:"x4",w:"x",name:"Tres cruces",desc:"Junta todo lo que sabes: cruces, lápiz y bucles anidados.",start:{x:1,y:4+1,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(1),GD(),GD(),A(1),GI()]),SU(),A(4)])]},
- {id:"x5",w:"x",name:"Obstáculos gigantes",desc:"Obstáculos de distinto alto y largo: ya no basta con saltar uno. Pista: el truco del laberinto también sirve aquí… ¿por qué?",maps:"x5",allow:DALL,conds:CW},
+ {id:"x5",w:"x",name:"Obstáculos gigantes",desc:"Obstáculos de distinto alto y largo: ya no basta con saltar uno. ¡Cuidado con las trampas 🔥 del techo: los sensores no las ven como muro! Pista: el truco del laberinto también sirve aquí… ¿por qué?",maps:"x5",allow:DALL,conds:CW},
  {id:"x6",w:"x",name:"La mazmorra",desc:"Eres un explorador. Para llegar al tesoro 💎 necesitas la llave 🔑: la puerta 🚪 solo se abre si la llevas encima. Programa a tu robot para explorar la mazmorra.",maps:"x6",dungeon:true,allow:DALL,conds:CW},
  {id:"libre",w:"f",name:"Libre",desc:"Diseña tu propio dibujo, o copia aquí el algoritmo en papel de un compañero y comprueba qué sale.",start:{x:6,y:6,dir:0},allow:ALL,free:true}
 ];
@@ -425,7 +425,8 @@ function apply(st,s){
     case "step":{const nx=st.x+DX[st.dir],ny=st.y+DY[st.dir];
       if(nx<0||ny<0||nx>=st.cols||ny>=st.rows)return st.map?"wall":"out";
       if(wallAt(st,nx,ny))return "wall";
-      st.x=nx;st.y=ny; if(cellAt(st,nx,ny)==="K")st.key=true; st.trail.add(key(nx,ny)); if(st.pen)st.painted.add(key(nx,ny)); if(cellAt(st,nx,ny)==="M")st.won=true; break;}
+      st.x=nx;st.y=ny; if(cellAt(st,nx,ny)==="K")st.key=true;
+      if(cellAt(st,nx,ny)==="T"){ st.trail.add(key(nx,ny)); return "trap"; } st.trail.add(key(nx,ny)); if(st.pen)st.painted.add(key(nx,ny)); if(cellAt(st,nx,ny)==="M")st.won=true; break;}
     case "gd":st.dir=(st.dir+1)%4;st.ang+=90;break;
     case "gi":st.dir=(st.dir+3)%4;st.ang-=90;break;
     case "sube":st.pen=false;break;
@@ -513,7 +514,7 @@ function corridor(segs){
   g[-my][-mx]=">"; const e=cells[cells.length-1]; g[e[1]-my][e[0]-mx]="M"; return g.map(r=>r.join(""));
 }
 // ================= Guardado =================
-const VERSION="azure";
+const VERSION="beige";
 const SK="diagrama-lapiz-v1";
 let save={v:3,alias:{animal:"",adj:""},levels:{},cur:"b1"};
 try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
@@ -664,6 +665,7 @@ function drawBoard(marks){
     if(marks&&isRead()&&PE.has(k)&&!p)s+=`<rect x="${X+4}" y="${Y+4}" width="${CS-8}" height="${CS-8}" fill="none" stroke="#ff4d4d" stroke-width="3" stroke-dasharray="5 3"/>`;
     if(c==="o")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="${CS/2-6}" fill="none" stroke="#ff6b9d" stroke-width="3"/>`;
     if(c==="M")s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">${lv.dungeon?"💎":"🏁"}</text>`;
+    if(c==="T")s+=`<rect x="${X}" y="${Y}" width="${CS}" height="${CS}" fill="#ffd9c7"/><path d="M${X+3} ${Y+CS-4} L${X+9} ${Y+10} L${X+15} ${Y+CS-4} L${X+21} ${Y+10} L${X+27} ${Y+CS-4} L${X+33} ${Y+10}" fill="none" stroke="#e8251a" stroke-width="3" stroke-linejoin="round"/>`;
     if(c==="K"&&!s0.key)s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">🔑</text>`;
     if(c==="D")s+=s0.key?`<rect x="${X+3}" y="${Y+3}" width="${CS-6}" height="${CS-6}" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-dasharray="4 3"/>`
       :`<rect x="${X+2}" y="${Y+2}" width="${CS-4}" height="${CS-4}" fill="#8b5a2b" stroke="#111" stroke-width="2"/><text x="${X+CS/2}" y="${Y+CS/2+7}" text-anchor="middle" font-size="18">🔒</text>`;
@@ -708,14 +710,14 @@ board.addEventListener("pointermove",e=>{
 const endPaint=()=>{ if(!paintDrag)return; if(paintDrag.kind==="pred"){ L(lv.id).pred=[...pred]; persist(); } else { persist(); } paintDrag=null; };
 board.addEventListener("pointerup",endPaint); board.addEventListener("pointercancel",endPaint);
 // ---------- Libre: editor de mazmorras ----------
-const TOOLS=[["wall","🧱 Muro"],["erase","🧽 Borrar"],["start","🤖 Salida"],["meta","🏁 Meta"],["key","🔑 Llave"],["door","🚪 Puerta"],["mark","⭕ Marca"]];
+const TOOLS=[["wall","🧱 Muro"],["erase","🧽 Borrar"],["start","🤖 Salida"],["meta","🏁 Meta"],["key","🔑 Llave"],["door","🚪 Puerta"],["trap","🔥 Trampa"],["mark","⭕ Marca"]];
 let editTool="wall";
 function freeD(){ return L("libre"); }
 function isMaze(){ return lv&&lv.free&&freeD().mode==="maze"; }
 function isEditor(){ return isMaze()&&!running; }
 function defaultMaze(){ const g=Array.from({length:12},(_,y)=>Array.from({length:14},(_,x)=>x===0||y===0||x===13||y===11?"#":".")); g[1][1]=">"; g[10][12]="M"; return g.map(r=>r.join("")); }
 function mazeRowsOf(){ const D=freeD(); if(!validRows(D.maze))D.maze=defaultMaze(); return D.maze; }
-function validRows(rows){ return Array.isArray(rows)&&rows.length>=3&&rows.length<=12&&rows.every(r=>typeof r==="string"&&r.length===rows[0].length&&r.length>=3&&r.length<=14&&/^[#.>v<^MKDo]+$/.test(r))&&rows.join("").replace(/[^>v<^]/g,"").length===1; }
+function validRows(rows){ return Array.isArray(rows)&&rows.length>=3&&rows.length<=12&&rows.every(r=>typeof r==="string"&&r.length===rows[0].length&&r.length>=3&&r.length<=14&&/^[#.>v<^MKDoT]+$/.test(r))&&rows.join("").replace(/[^>v<^]/g,"").length===1; }
 let _mzKey="", _mzParsed=null;
 function freeMap(){ const r=mazeRowsOf(), k=r.join("/"); if(k!==_mzKey){_mzKey=k; _mzParsed=parseMap(r);} return _mzParsed; }
 function editAt(c,first){
@@ -726,6 +728,7 @@ function editAt(c,first){
     case "erase": if(!isStart)g[c.y][c.x]="."; break;
     case "mark": if(!isStart)g[c.y][c.x]=cur==="o"&&first?".":"o"; break;
     case "door": if(!isStart)g[c.y][c.x]="D"; break;
+    case "trap": if(!isStart)g[c.y][c.x]="T"; break;
     case "meta": if(!first)return; if(!isStart){clearAll("M"); g[c.y][c.x]="M";} break;
     case "key": if(!first)return; if(!isStart){clearAll("K"); g[c.y][c.x]="K";} break;
     case "start": if(!first)return;
@@ -981,7 +984,7 @@ $("stepBtn").onclick=()=>{ if(running)return; if(finished||!gen){ if(lv.maps&&fi
 $("resetBtn").onclick=()=>{ if(lv.maps){mapIdx=0;mapsOk=[];} resetRun(); };
 $("predBtn").onclick=()=>{ if(running||readFailed)return; pred.clear(); L(lv.id).pred=[]; persist(); resetRun(); };
 function msg(t,c){ if(lv)meta(); const m=$("msg"); m.innerHTML=t; m.className=c||""; }
-const ERRS={out:"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.",wall:"💥 ¡Choque! El robot ha intentado avanzar contra un muro. Mira el bloque marcado en rojo.",loop:"🌀 Demasiados pasos: ¿hay un bucle que nunca termina?",spin:"🌀 El robot está dando vueltas por el mismo sitio una y otra vez: así nunca llegará. Revisa las decisiones del diagrama."};
+const ERRS={out:"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.",wall:"💥 ¡Choque! El robot ha intentado avanzar contra un muro. Mira el bloque marcado en rojo.",loop:"🌀 Demasiados pasos: ¿hay un bucle que nunca termina?",trap:"🔥 ¡El robot ha pisado una trampa! Por ahí no se puede pasar: busca otro camino.",spin:"🌀 El robot está dando vueltas por el mismo sitio una y otra vez: así nunca llegará. Revisa las decisiones del diagrama."};
 function fail(err,id){
   running=false; finished=true; clearTimeout(timer); setBtns();
   const g=flow.querySelector(`[data-node="${id}"]`); if(g){g.classList.remove("act");g.classList.add("err");}
