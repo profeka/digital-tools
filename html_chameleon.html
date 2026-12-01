@@ -1765,7 +1765,7 @@ const CONFIG = {
             const doc = parser.parseFromString(htmlCrudo, 'text/html');
 
             // 1. Eliminar etiquetas peligrosas prohibidas
-            const etiquetasProhibidas = ['script', 'iframe', 'object', 'embed'];
+            const etiquetasProhibidas = ['script', 'iframe', 'object', 'embed', 'style', 'link', 'meta', 'base'];
             etiquetasProhibidas.forEach(tag => {
                 const encontrados = doc.querySelectorAll(tag);
                 if (encontrados.length > 0) {
