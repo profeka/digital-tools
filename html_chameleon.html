@@ -225,7 +225,13 @@
     /* Inspector de bloques */
     .inspector { background: #fff; border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 10px 12px; font-size: 13px; user-select: none; -webkit-user-select: none; }
     .inspector-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .inspector { max-height: 320px; overflow-y: auto; }
+    .inspector { max-height: 380px; overflow-y: auto; }
+    .ficha-codigo { font-family: var(--mono); font-size: 13px; line-height: 1.65; background: #fff; border: 1px solid #e5e7eb; padding: 8px 10px; margin-top: 6px; }
+    .ficha-linea { white-space: pre-wrap; }
+    .ficha-texto { color: #78716c; font-style: italic; background: #fef9c3; padding: 0 6px; }
+    .ficha-nota { color: #78716c; font-size: 11px; font-style: italic; }
+    .ficha-hueco { color: #9ca3af; font-weight: 700; }
+    .ficha-codigo .muestra { display: inline-block; width: 10px; height: 10px; border: 1px solid #000; margin-right: 3px; vertical-align: -1px; }
     .ficha-nodo { border-left: 3px solid var(--cian); padding: 3px 0 3px 8px; margin-top: 6px; }
     .ficha-tag { display: inline-block; font-family: var(--mono); font-weight: 800; color: #1f5fbf; background: #eff6ff; border: 1px solid #1f5fbf; padding: 0 6px; }
     .ficha-texto { font-size: 11px; color: #78716c; margin-left: 6px; }
@@ -3116,27 +3122,44 @@ function nombreFoto(src) {
     const entrada = Object.entries(IMAGENES_WEB).find(([, uri]) => uri === src);
     return entrada ? entrada[0] : 'foto';
 }
-function fichaNodo(el, detalle, profundidad) {
-    if (profundidad > 4 || el.nodeType !== 1) return '';
+function fichaNodo(el, detalle, nivel) {
+    // Pinta el bloque como si fuera código: etiqueta de apertura, una propiedad por línea,
+    // dónde va el texto y etiqueta de cierre. No se puede seleccionar ni copiar.
+    if (nivel > 6 || el.nodeType !== 1) return '';
     if (el.classList.contains('marcador-vacio') || el.classList.contains('marcador-hueco')) return '';
+    const linea = (n, contenido) => `<div class="ficha-linea" style="padding-left: ${n * 18}px;">${contenido}</div>`;
     const tag = el.tagName.toLowerCase();
+    const abre = `<span class="h-punt">&lt;</span><span class="h-tag">${tag}</span>`;
     const declaraciones = (el.getAttribute('style') || '').split(';').map(d => d.trim()).filter(Boolean).map(d => {
         const pos = d.indexOf(':');
         return pos === -1 ? null : [d.slice(0, pos).trim(), d.slice(pos + 1).trim()];
     }).filter(Boolean);
-    let props = '';
-    if (detalle !== 'etiquetas' && declaraciones.length) {
-        props = `<div class="ficha-props">${declaraciones.map(([prop, valor]) => {
-            if (detalle !== 'completo') return `<span class="ficha-prop">${esc(prop)}</span>`;
-            const conMuestras = esc(valor).replace(/#[0-9a-fA-F]{3,8}\b/g, (hex) => `<span class="muestra" style="background: ${hex};"></span>${hex}`);
-            return `<span class="ficha-prop">${esc(prop)}: <i>${conMuestras}</i></span>`;
-        }).join('')}</div>`;
+    const otrosAtributos = tag === 'img'
+        ? ` <span class="h-attr">src</span><span class="h-punt">=</span><span class="h-str">"${esc(nombreFoto(el.getAttribute('src')))}"</span> <span class="h-attr">alt</span><span class="h-punt">=</span><span class="h-str">"…"</span>`
+        : '';
+    let html = '';
+    if (detalle === 'etiquetas' || !declaraciones.length) {
+        html += linea(nivel, `${abre}${otrosAtributos}<span class="h-punt">&gt;</span>`);
+    } else {
+        html += linea(nivel, `${abre}${otrosAtributos} <span class="h-attr">style</span><span class="h-punt">=</span><span class="h-str">"</span>`);
+        declaraciones.forEach(([prop, valor]) => {
+            const v = detalle === 'completo'
+                ? esc(valor).replace(/#[0-9a-fA-F]{3,8}\b/g, (hex) => `<span class="muestra" style="background: ${hex};"></span>${hex}`)
+                : '<span class="ficha-hueco">¿?</span>';
+            html += linea(nivel + 2, `<span class="h-cssprop">${esc(prop)}</span><span class="h-punt">:</span> <span class="h-cssval">${v}</span><span class="h-punt">;</span>`);
+        });
+        html += linea(nivel + 1, `<span class="h-str">"</span><span class="h-punt">&gt;</span>`);
     }
-    const extra = tag === 'img' ? `<span class="ficha-texto">🖼️ ${esc(nombreFoto(el.getAttribute('src')))}</span>` : '';
-    const tieneTexto = Array.from(el.childNodes).some(nd => nd.nodeType === 3 && nd.textContent.trim());
-    const texto = tieneTexto ? '<span class="ficha-texto">+ texto</span>' : '';
-    const hijos = Array.from(el.children).map(h => fichaNodo(h, detalle, profundidad + 1)).join('');
-    return `<div class="ficha-nodo"><span class="ficha-tag">&lt;${tag}&gt;</span>${extra}${texto}${props}${hijos}</div>`;
+    if (ETIQUETAS_VACIAS.has(tag)) {
+        html += linea(nivel, '<span class="ficha-nota">↑ esta etiqueta no se cierra</span>');
+        return html;
+    }
+    Array.from(el.childNodes).forEach(nd => {
+        if (nd.nodeType === 3 && nd.textContent.trim()) html += linea(nivel + 1, '<span class="ficha-texto">✏️ aquí va el texto</span>');
+        else if (nd.nodeType === 1) html += fichaNodo(nd, detalle, nivel + 1);
+    });
+    html += linea(nivel, `<span class="h-punt">&lt;/</span><span class="h-tag">${tag}</span><span class="h-punt">&gt;</span>`);
+    return html;
 }
 function inspeccionar(objetivo) {
     const detalle = detalleInspector();
@@ -3147,7 +3170,7 @@ function inspeccionar(objetivo) {
     vp.querySelectorAll('.inspeccionado').forEach(x => x.classList.remove('inspeccionado'));
     bloque.classList.add('inspeccionado');
     estado.inspeccionado = bloque.getAttribute('data-replaceable');
-    estado.inspector = fichaNodo(bloque, detalle, 0);
+    estado.inspector = `<div class="ficha-codigo">${fichaNodo(bloque, detalle, 0)}</div>`;
     $('panelInfo').innerHTML = estado.modo === 'nivel'
         ? (NIVELES[estado.nivelId].tutorial ? htmlTutorial() : htmlNivel())
         : htmlJuego();
