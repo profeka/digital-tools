@@ -141,6 +141,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pb{touch-action:none;cursor:grab}
 .editor select{border:3px solid var(--line);background:var(--paper);color:var(--ink);min-height:38px;padding:2px 6px}
 [hidden]{display:none!important}
+.freebar{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.fmodes,.ftools,.fshare{display:flex;gap:6px;flex-wrap:wrap}
+.fmodes .btn,.ftools .btn,.fshare .btn{flex:1 1 auto;min-height:34px!important;padding:3px 8px!important;font-size:13px;box-shadow:3px 3px 0 var(--line)}
+.fm.on{background:var(--y);color:#111}.ft.on{background:var(--g);color:#111}
+#board{touch-action:none}
 .ttl{display:flex;flex-direction:column;line-height:1}
 .ver{display:inline-flex;align-items:center;gap:5px;font:600 11px/1 Inter,sans-serif;color:#5b5440;margin-top:3px;letter-spacing:.2px}
 .ver i{width:10px;height:10px;border:1.5px solid #111;display:inline-block}
@@ -211,7 +216,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </head>
 <body>
 <header>
-  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:aquamarine"></i>aquamarine</span></div>
+  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:azure"></i>azure</span></div>
   <div class="alias">
     <span class="who" id="who"></span>
     <button class="btn" id="changeBtn">Cambiar</button>
@@ -230,7 +235,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </div></div>
 <div class="welcome" id="welcome">
   <div class="wcard">
-    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:aquamarine"></i>aquamarine</div>
+    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:azure"></i>azure</div>
     <h2 id="wTitle">¿Quién eres?</h2>
     <div class="wgrid" id="wAnim"></div>
     <div class="wgrid" id="wAdj"></div>
@@ -250,6 +255,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <p id="lvDesc"></p>
       <div class="meta" id="lvMeta"></div>
       <div class="maptabs" id="maptabs" hidden></div>
+      <div class="freebar" id="freeBar" hidden></div>
     </div>
     <div class="boardwrap"><svg id="board" role="img" aria-label="Cuadrícula de dibujo"></svg></div>
     <div class="run">
@@ -273,6 +279,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </section>
 </main>
 
+<dialog id="codeDlg">
+  <h2 style="margin-top:0" id="codeTitle">Compartir mapa</h2>
+  <p id="codeHelp"></p>
+  <textarea id="codeTxt" spellcheck="false"></textarea>
+  <p id="codeMsg" style="font-weight:700;min-height:1.4em;margin:6px 0"></p>
+  <div class="run"><button class="btn" id="codeCopy">Copiar</button><button class="btn go" id="codeLoad">Cargar mapa</button><button class="btn" id="codeClose">Cerrar</button></div>
+</dialog>
 <dialog id="dlg">
   <h2 style="margin-top:0" id="dlgTitle">Archivo de guardado</h2>
   <p id="dlgTxt">Si no se ha descargado el archivo, copia este texto y pégalo en la tarea.</p>
@@ -281,7 +294,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </dialog>
 
 <script>
-const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#...#.#.#","#.###.#.#.#","#...#....M#","###########"],["###########","#>#...#...#","#.#.#.###.#","#...#...#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#......M#","###########"],["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#####.#.#","#...#...#.#","#.#.#.###.#","#.#......M#","###########"]],"d10":[["#############","#>..#.......#","###.#####.#.#","#.#...#...#.#","#.###.#.#####","#...#.#.....#","#.#.#.#.###.#","#.#.#.#.#...#","#.#.#.###.#.#","#.#.......#M#","#############"],["#############","#>#.....#...#","#.#.###.###.#","#...#.#.....#","#####.#####.#","#.......#...#","#.###.###.###","#...#.#...#.#","#.#.###.###.#","#.#........M#","#############"],["#############","#>........#.#","#########.#.#","#.#.....#...#","#.#.#.#####.#","#.#.#...#...#","#.#.###.#.###","#.#...#.#.#.#","#.###.#.#.#.#","#.....#....M#","#############"]]};
+const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","##########"],["##############","#>..........M#","##############"]],"d2":[["######","#>...#","####.#","####.#","####.#","####M#","######"],["###########","#>........#","#########M#","###########"],["#####","#>..#","###.#","###.#","###.#","###.#","###.#","###.#","###M#","#####"]],"d3":[["##########","#>...#####","####.#####","####.#####","####....M#","##########"],["###########","#>......###","#######..M#","###########"],["############","#>..########","###.########","###.########","###.########","###.########","###.########","###.......M#","############"]],"d4":[["#######","#####M#","#####.#","#####.#","#####.#","#>....#","#######"],["#########","#>......#","#######.#","#######.#","#######M#","#########"],["#####","###M#","###.#","###.#","###.#","###.#","###.#","#>..#","#####"]],"d6":[["############","#>...#######","####.##...M#","####.##.####","####....####","############"],["#########","###.....#","###.###.#","###.###.#","#>..###.#","#######.#","#######.#","#####M..#","#########"],["###########","#>.....####","######.####","###....####","###.#######","###.#######","###......M#","###########"]],"d7":[["#############","########....#","#>...###.##.#","####.###.##.#","####...#.##.#","######.#.##.#","######...##.#","###########.#","###########M#","#############"],["#############","#>..##...####","###.##.#.####","###.##.#.####","###....#.####","########.####","########.####","###......####","###.#########","###........M#","#############"],["#############","#>..........#","###########.#","###########.#","###.........#","###.#########","###.#########","###.........#","###########.#","###########.#","#######M....#","#############"]],"d8":[["##############","#............#","#>..#...#...M#","##############"],["##############","#............#","#>.#..#...#.M#","##############"],["#############","#...........#","#>...#...#.M#","#############"]],"d5":[["#############","#>.o.oo..o.M#","#############"],["##############","#>oo..o.o.ooM#","##############"],["###########","#>..ooo.oM#","###########"]],"d9":[["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#...#.#.#","#.###.#.#.#","#...#....M#","###########"],["###########","#>#...#...#","#.#.#.###.#","#...#...#.#","#######.#.#","#.....#.#.#","#.#.###.#.#","#.#......M#","###########"],["###########","#>......#.#","#######.#.#","#.....#.#.#","#.#####.#.#","#...#...#.#","#.#.#.###.#","#.#......M#","###########"]],"d10":[["#############","#>..#.......#","###.#####.#.#","#.#...#...#.#","#.###.#.#####","#...#.#.....#","#.#.#.#.###.#","#.#.#.#.#...#","#.#.#.###.#.#","#.#.......#M#","#############"],["#############","#>#.....#...#","#.#.###.###.#","#...#.#.....#","#####.#####.#","#.......#...#","#.###.###.###","#...#.#...#.#","#.#.###.###.#","#.#........M#","#############"],["#############","#>........#.#","#########.#.#","#.#.....#...#","#.#.#.#####.#","#.#.#...#...#","#.#.###.#.###","#.#...#.#.#.#","#.###.#.#.#.#","#.....#....M#","#############"]],"x5":[["##############","#............#","#............#","#............#","#......#.....#","#......#.....#","#......#.....#","#>.#...#....M#","##############"],["##############","#............#","#............#","#............#","#............#","#............#","#.....##.....#","#>.#..##....M#","##############"],["##############","#............#","#............#","#............#","#......###...#","#......###...#","#..#...###...#","#>.#...###..M#","##############"]],"x6":[["#############","#>......#...#","#######.###.#","#....K#...#.#","#.#######.#.#","#.......#...#","#.#####.###.#","#.#...#.....#","#.#.#.#######","#.D.#......M#","#############"],["#############","#>#...#.....#","#.#.#.#.#.#D#","#.#K#...#.#.#","#.#######.#.#","#.......#.#.#","#######.#.#.#","#.#...#.#.#.#","#.#.#.#.#.#.#","#...#.....#M#","#############"],["#############","#>#.......#.#","#.#.#####.#.#","#...#...#.#.#","#####.###.#.#","#.....#...#.#","#.###.#.###.#","#.#...#.#...#","#.#.###.#.#.#","#K#.....D.#M#","#############"]]};
 {
 // ================= Datos generales =================
 const DX=[1,0,-1,0], DY=[0,1,0,-1], CS=36, LIMIT=5000;
@@ -353,6 +366,8 @@ const LEVELS=[
  {id:"x2",w:"x",name:"Escalera de cuadrados",desc:"Cuadrados que se tocan por la esquina. Después de cada cuadrado, ¿cómo llegas a la esquina del siguiente?",start:{x:1,y:1,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(2),GD()]),A(2),GD(),A(2),GI()])]},
  {id:"x3",w:"x",name:"La ventana",desc:"Parece difícil, pero son cuatro cuadrados alrededor del centro. Se puede hacer con muy pocos bloques.",start:{x:6,y:5,dir:0},allow:ALL,sol:()=>[R(4,[R(4,[A(3),GD()]),GD()])]},
  {id:"x4",w:"x",name:"Tres cruces",desc:"Junta todo lo que sabes: cruces, lápiz y bucles anidados.",start:{x:1,y:4+1,dir:0},allow:ALL,sol:()=>[R(3,[BA(),R(4,[A(1),GD(),GD(),A(1),GI()]),SU(),A(4)])]},
+ {id:"x5",w:"x",name:"Obstáculos gigantes",desc:"Obstáculos de distinto alto y largo: ya no basta con saltar uno. Pista: el truco del laberinto también sirve aquí… ¿por qué?",maps:"x5",allow:DALL,conds:CW},
+ {id:"x6",w:"x",name:"La mazmorra",desc:"Eres un explorador. Para llegar al tesoro 💎 necesitas la llave 🔑: la puerta 🚪 solo se abre si la llevas encima. Programa a tu robot para explorar la mazmorra.",maps:"x6",dungeon:true,allow:DALL,conds:CW},
  {id:"libre",w:"f",name:"Libre",desc:"Diseña tu propio dibujo, o copia aquí el algoritmo en papel de un compañero y comprueba qué sale.",start:{x:6,y:6,dir:0},allow:ALL,free:true}
 ];
 const DSOL={
@@ -365,7 +380,9 @@ const DSOL={
  d7:()=>[HA("meta",[SI("muroDel",[SI("muroDer",[GI()],[GD()])],[A(1)])])],
  d8:()=>[HA("meta",[SI("muroDel",[GI(),A(1),GD(),A(2),GD(),A(1),GI()],[A(1)])])],
  d9:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])],
- d10:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])]
+ d10:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])],
+ x5:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])],
+ x6:()=>[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])]
 };
 const byId={}; LEVELS.forEach((lv,i)=>{lv.i=i; byId[lv.id]=lv;});
 const inWorld=w=>LEVELS.filter(l=>l.w===w);
@@ -376,8 +393,9 @@ function parseMap(rows){
   return {g,cols:g[0].length,rows:g.length,start};
 }
 function cellAt(st,x,y){ if(x<0||y<0||x>=st.cols||y>=st.rows)return "#"; return st.map?st.map.g[y][x]:"."; }
+function wallAt(st,x,y){ const c=cellAt(st,x,y); return c==="#"||(c==="D"&&!st.key); }
 function sense(st,c){
-  const ah=dd=>{const d=(st.dir+dd)%4; return cellAt(st,st.x+DX[d],st.y+DY[d])==="#";};
+  const ah=dd=>{const d=(st.dir+dd)%4; return wallAt(st,st.x+DX[d],st.y+DY[d]);};
   switch(c){case "meta":return cellAt(st,st.x,st.y)==="M"; case "muroDel":return ah(0); case "muroDer":return ah(1); case "muroIzq":return ah(3); case "marcada":return cellAt(st,st.x,st.y)==="o";}
   return false;
 }
@@ -398,7 +416,7 @@ function* run(seq,ctr,st){
 const key=(x,y)=>x+","+y;
 function newState(cfg){ // cfg: {start, map(parsed)|null, pen}
   const m=cfg.map||null, s=m?m.start:cfg.start;
-  const st={x:s.x,y:s.y,dir:s.dir,ang:s.dir*90,pen:cfg.pen!==false,painted:new Set(),trail:new Set(),map:m,cols:m?m.cols:14,rows:m?m.rows:12,won:false};
+  const st={x:s.x,y:s.y,dir:s.dir,ang:s.dir*90,pen:cfg.pen!==false,painted:new Set(),trail:new Set(),map:m,cols:m?m.cols:14,rows:m?m.rows:12,won:false,key:false};
   st.trail.add(key(st.x,st.y)); if(st.pen)st.painted.add(key(st.x,st.y)); return st;
 }
 function apply(st,s){
@@ -406,8 +424,8 @@ function apply(st,s){
   switch(s.act){
     case "step":{const nx=st.x+DX[st.dir],ny=st.y+DY[st.dir];
       if(nx<0||ny<0||nx>=st.cols||ny>=st.rows)return st.map?"wall":"out";
-      if(cellAt(st,nx,ny)==="#")return "wall";
-      st.x=nx;st.y=ny; st.trail.add(key(nx,ny)); if(st.pen)st.painted.add(key(nx,ny)); if(cellAt(st,nx,ny)==="M")st.won=true; break;}
+      if(wallAt(st,nx,ny))return "wall";
+      st.x=nx;st.y=ny; if(cellAt(st,nx,ny)==="K")st.key=true; st.trail.add(key(nx,ny)); if(st.pen)st.painted.add(key(nx,ny)); if(cellAt(st,nx,ny)==="M")st.won=true; break;}
     case "gd":st.dir=(st.dir+1)%4;st.ang+=90;break;
     case "gi":st.dir=(st.dir+3)%4;st.ang-=90;break;
     case "sube":st.pen=false;break;
@@ -458,7 +476,9 @@ function makeRead(i){
       prog=right?[HA("meta",[SI("muroDer",[SI("muroDel",[GI()],[A(1)])],[GD(),A(1)])])]:[HA("meta",[SI("muroIzq",[SI("muroDel",[GD()],[A(1)])],[GI(),A(1)])])]; }
     const mp=parseMap(rows), r=simulate(prog,{map:mp,pen:true}); if(r.err)continue;
     const n=r.st.painted.size;
-    if(i===9){ if(!r.st.won)continue; const sp=shortestLen(mp); if(n<sp+1+5)continue; }
+    if(i===9){ if(!r.st.won)continue; const sp=shortestLen(mp); if(n<sp+1+5)continue;
+      let unexplored=0; r.st.painted.forEach(k=>{const [x,y]=k.split(",").map(Number); for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d]; if(mp.g[ny]&&mp.g[ny][nx]&&mp.g[ny][nx]!=="#"&&!r.st.painted.has(key(nx,ny)))unexplored++;}});
+      if(unexplored<1)continue; }
     else { if(n<(i===7?7:9))continue; const segs=new Set(); let prev=null; /* exige que no sea una línea recta */ const xs=new Set([...r.st.painted].map(k=>k.split(",")[0])), ys=new Set([...r.st.painted].map(k=>k.split(",")[1])); if(xs.size<3||ys.size<3)continue; }
     return {prog,map:{rows},v:2};
   }
@@ -493,7 +513,7 @@ function corridor(segs){
   g[-my][-mx]=">"; const e=cells[cells.length-1]; g[e[1]-my][e[0]-mx]="M"; return g.map(r=>r.join(""));
 }
 // ================= Guardado =================
-const VERSION="aquamarine";
+const VERSION="azure";
 const SK="diagrama-lapiz-v1";
 let save={v:3,alias:{animal:"",adj:""},levels:{},cur:"b1"};
 try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
@@ -508,7 +528,7 @@ const PK="diagrama-lapiz-p:";
 function persist(){try{ const t=JSON.stringify(save); localStorage.setItem(SK,t); if(save.alias&&save.alias.animal&&save.alias.adj)localStorage.setItem(PK+save.alias.animal+"|"+save.alias.adj,t); }catch(e){}}
 function reid(seq){(seq||[]).forEach(it=>{it.id=uid++; if(it.body)reid(it.body); if(it.no)reid(it.no);});return seq;}
 function L(id){return save.levels[id]||(save.levels[id]={prog:[],attempts:0,best:null,solved:false});}
-function prepSave(){ Object.values(save.levels).forEach(l=>{reid(l.prog||(l.prog=[])); if(l.gen)reid(l.gen.prog);}); }
+function prepSave(){ Object.values(save.levels).forEach(l=>{reid(l.prog||(l.prog=[])); if(l.gen)reid(l.gen.prog); if(l.progMaze)reid(l.progMaze);}); }
 prepSave();
 function normalizeStars(){
   LEVELS.forEach(l=>{ const D=save.levels[l.id]; if(!D||typeof D.star==="boolean")return;
@@ -525,6 +545,8 @@ function unlocked(id){
   if(lv.w==="b")return prevSolved();
   if(lv.w==="d")return !!L("b5").solved&&prevSolved();
   if(lv.w==="l")return !!L("b3").solved&&prevSolved();
+  if(lv.id==="x5")return !!L("d9").solved;
+  if(lv.id==="x6")return !!L("x5").solved;
   if(lv.w==="x")return !!L("b10").solved&&prevSolved();
   if(lv.w==="f")return !!L("b3").solved;
   return false;
@@ -542,6 +564,7 @@ function readMap(m){ if(Array.isArray(m))return PARSED[m[0]][m[1]]; const k=m.ro
 function predEff(){ const c=cfgFor(), sp=c.map?c.map.start:c.start; const e=new Set(pred); e.add(key(sp.x,sp.y)); return e; }
 function cfgFor(){
   if(lv.maps) return {map:lv.mapList[mapIdx],pen:false};
+  if(isMaze()) return {map:freeMap(),pen:false};
   if(isRead()){ const g=L(lv.id).gen; if(g.map) return {map:readMap(g.map),pen:true}; return {start:g.start}; }
   return {start:lv.start};
 }
@@ -583,7 +606,7 @@ $("wLoad").onclick=()=>{ $("importFile").value=""; $("importFile").click(); };
 $("changeBtn").onclick=()=>{ if(running)return; persist(); openWelcome("start"); };
 function numIn(l){return inWorld(l.w).indexOf(l)+1;}
 function drawLevels(){
-  const tabs=WORLDS.map(w=>{const first=inWorld(w.id)[0], u=unlocked(first.id), done=inWorld(w.id).filter(l=>L(l.id).solved).length, tot=inWorld(w.id).length;
+  const tabs=WORLDS.map(w=>{const u=inWorld(w.id).some(l=>unlocked(l.id)), done=inWorld(w.id).filter(l=>L(l.id).solved).length, tot=inWorld(w.id).length;
     return `<button class="btn wt${w.id===viewWorld?" on":""}" data-w="${w.id}" ${u?"":"disabled"}>${w.icon} ${w.name}<small>${u?(w.id==="f"?"✎":done+"/"+tot):"🔒"}</small></button>`;}).join("");
   const ws=inWorld(viewWorld).filter(l=>!l.free);
   const lb=lv&&!lv.free?`<button class="btn lvbtn" id="lvBtn" aria-haspopup="true">📋 Nivel ${numIn(lv)} de ${ws.length} <span class="car">▾</span><small>${ws.filter(l=>L(l.id).solved).length} superados · ${ws.filter(l=>L(l.id).star).length} ⭐</small></button>`:"";
@@ -640,7 +663,10 @@ function drawBoard(marks){
     if(t&&!p)s+=`<rect x="${X+5}" y="${Y+5}" width="${CS-10}" height="${CS-10}" fill="none" stroke="${marks?"#ff4d4d":"#d4a400"}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
     if(marks&&isRead()&&PE.has(k)&&!p)s+=`<rect x="${X+4}" y="${Y+4}" width="${CS-8}" height="${CS-8}" fill="none" stroke="#ff4d4d" stroke-width="3" stroke-dasharray="5 3"/>`;
     if(c==="o")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="${CS/2-6}" fill="none" stroke="#ff6b9d" stroke-width="3"/>`;
-    if(c==="M")s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">🏁</text>`;
+    if(c==="M")s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">${lv.dungeon?"💎":"🏁"}</text>`;
+    if(c==="K"&&!s0.key)s+=`<text x="${X+CS/2}" y="${Y+CS/2+8}" text-anchor="middle" font-size="22">🔑</text>`;
+    if(c==="D")s+=s0.key?`<rect x="${X+3}" y="${Y+3}" width="${CS-6}" height="${CS-6}" fill="none" stroke="#8b5a2b" stroke-width="3" stroke-dasharray="4 3"/>`
+      :`<rect x="${X+2}" y="${Y+2}" width="${CS-4}" height="${CS-4}" fill="#8b5a2b" stroke="#111" stroke-width="2"/><text x="${X+CS/2}" y="${Y+CS/2+7}" text-anchor="middle" font-size="18">🔒</text>`;
     if(s0.map&&!p&&s0.trail.has(k)&&c!=="M")s+=`<circle cx="${X+CS/2}" cy="${Y+CS/2}" r="4" fill="#ff9f1c"/>`;
   }
   s+=`<rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" fill="none" stroke="var(--line)" stroke-width="3"/>`;
@@ -658,15 +684,85 @@ function paintCell(){
   if(r&&keepT){r.style.transition="none";r.style.transform=keepT;r.getBoundingClientRect();r.style.transition="";}
   if(r){ r.style.transform=`translate(${st.x*CS+CS/2}px,${st.y*CS+CS/2}px) rotate(${st.ang}deg)`; r.querySelector("polygon").setAttribute("fill",st.pen?"#ff9f1c":"#ffffff"); }
 }
-board.addEventListener("click",e=>{
-  if(!isRead()||running)return;
-  if(readFailed){ msg("Primero pulsa <b>🔄 Otro diagrama</b>.","bad"); return; }
-  const p=svgPoint(e), x=Math.floor(p.x/CS), y=Math.floor(p.y/CS); if(x<0||y<0||x>=st.cols||y>=st.rows)return;
-  if(st.map&&cellAt(st,x,y)==="#")return;
-  const k=key(x,y), s0=cfgFor(), sp=s0.map?s0.map.start:s0.start; if(k===key(sp.x,sp.y))return;
-  pred.has(k)?pred.delete(k):pred.add(k); L(lv.id).pred=[...pred]; persist();
-  if(finished)resetRun(); else drawBoard();
+function cellFrom(e){ const p=svgPoint(e), x=Math.floor(p.x/CS), y=Math.floor(p.y/CS); if(!st||x<0||y<0||x>=st.cols||y>=st.rows)return null; return {x,y}; }
+let paintDrag=null;
+function predApply(c,mode){
+  if(st.map&&cellAt(st,c.x,c.y)==="#")return; const k=key(c.x,c.y), s0=cfgFor(), sp=s0.map?s0.map.start:s0.start; if(k===key(sp.x,sp.y))return;
+  if(mode==="add")pred.add(k); else pred.delete(k);
+}
+board.addEventListener("pointerdown",e=>{
+  if(running||e.button!==0)return; const c=cellFrom(e); if(!c)return;
+  if(isRead()){
+    if(readFailed){ msg("Primero pulsa <b>🔄 Otro diagrama</b>.","bad"); return; }
+    if(finished){ finished=false; clearMarks(); st=newState(cfgFor()); gen=run(prog,{n:0},st); }
+    const k=key(c.x,c.y); paintDrag={kind:"pred",mode:pred.has(k)?"del":"add",last:k}; predApply(c,paintDrag.mode); drawBoard();
+    board.setPointerCapture&&board.setPointerCapture(e.pointerId); e.preventDefault(); return;
+  }
+  if(isEditor()){ paintDrag={kind:"edit",last:key(c.x,c.y)}; editAt(c,true); board.setPointerCapture&&board.setPointerCapture(e.pointerId); e.preventDefault(); }
 });
+board.addEventListener("pointermove",e=>{
+  if(!paintDrag)return; const c=cellFrom(e); if(!c)return; const k=key(c.x,c.y); if(k===paintDrag.last)return; paintDrag.last=k;
+  if(paintDrag.kind==="pred"){ predApply(c,paintDrag.mode); drawBoard(); }
+  else editAt(c,false);
+});
+const endPaint=()=>{ if(!paintDrag)return; if(paintDrag.kind==="pred"){ L(lv.id).pred=[...pred]; persist(); } else { persist(); } paintDrag=null; };
+board.addEventListener("pointerup",endPaint); board.addEventListener("pointercancel",endPaint);
+// ---------- Libre: editor de mazmorras ----------
+const TOOLS=[["wall","🧱 Muro"],["erase","🧽 Borrar"],["start","🤖 Salida"],["meta","🏁 Meta"],["key","🔑 Llave"],["door","🚪 Puerta"],["mark","⭕ Marca"]];
+let editTool="wall";
+function freeD(){ return L("libre"); }
+function isMaze(){ return lv&&lv.free&&freeD().mode==="maze"; }
+function isEditor(){ return isMaze()&&!running; }
+function defaultMaze(){ const g=Array.from({length:12},(_,y)=>Array.from({length:14},(_,x)=>x===0||y===0||x===13||y===11?"#":".")); g[1][1]=">"; g[10][12]="M"; return g.map(r=>r.join("")); }
+function mazeRowsOf(){ const D=freeD(); if(!validRows(D.maze))D.maze=defaultMaze(); return D.maze; }
+function validRows(rows){ return Array.isArray(rows)&&rows.length>=3&&rows.length<=12&&rows.every(r=>typeof r==="string"&&r.length===rows[0].length&&r.length>=3&&r.length<=14&&/^[#.>v<^MKDo]+$/.test(r))&&rows.join("").replace(/[^>v<^]/g,"").length===1; }
+let _mzKey="", _mzParsed=null;
+function freeMap(){ const r=mazeRowsOf(), k=r.join("/"); if(k!==_mzKey){_mzKey=k; _mzParsed=parseMap(r);} return _mzParsed; }
+function editAt(c,first){
+  const D=freeD(), g=mazeRowsOf().map(r=>r.split("")); const cur=g[c.y][c.x], isStart=">v<^".includes(cur);
+  const clearAll=ch=>g.forEach(r=>r.forEach((v,i)=>{if(v===ch)r[i]=".";}));
+  switch(editTool){
+    case "wall": if(!isStart)g[c.y][c.x]="#"; break;
+    case "erase": if(!isStart)g[c.y][c.x]="."; break;
+    case "mark": if(!isStart)g[c.y][c.x]=cur==="o"&&first?".":"o"; break;
+    case "door": if(!isStart)g[c.y][c.x]="D"; break;
+    case "meta": if(!first)return; if(!isStart){clearAll("M"); g[c.y][c.x]="M";} break;
+    case "key": if(!first)return; if(!isStart){clearAll("K"); g[c.y][c.x]="K";} break;
+    case "start": if(!first)return;
+      if(isStart){ g[c.y][c.x]=">v<^"[(">v<^".indexOf(cur)+1)%4]; }
+      else { let d=">"; g.forEach(r=>r.forEach((v,i)=>{if(">v<^".includes(v)){d=v;r[i]=".";}})); g[c.y][c.x]=d; } break;
+  }
+  D.maze=g.map(r=>r.join("")); resetRun();
+}
+function drawFreeBar(){
+  const fb=$("freeBar"); if(!lv.free){fb.hidden=true;return;} fb.hidden=false; const D=freeD(), mz=D.mode==="maze";
+  fb.innerHTML=`<div class="fmodes"><button class="btn fm${mz?"":" on"}" data-fm="draw">✏️ Dibujo libre</button><button class="btn fm${mz?" on":""}" data-fm="maze">🏰 Mi mazmorra</button></div>`+
+    (mz?`<div class="ftools">${TOOLS.map(([t,l])=>`<button class="btn ft${t===editTool?" on":""}" data-ft="${t}">${l}</button>`).join("")}</div>
+    <div class="fshare"><button class="btn" id="shareBtn">📤 Compartir mapa</button><button class="btn" id="loadMapBtn">📥 Cargar mapa de un compañero</button><button class="btn" id="clearMapBtn">🗑 Vaciar mapa</button></div>`:"");
+}
+$("freeBar").onclick=e=>{
+  if(running)return; const D=freeD();
+  const m=e.target.closest("[data-fm]"); if(m){ D.mode=m.dataset.fm; persist(); loadLevel("libre"); return; }
+  const t=e.target.closest("[data-ft]"); if(t){ editTool=t.dataset.ft; drawFreeBar(); return; }
+  if(e.target.closest("#shareBtn")){ openCode("share"); return; }
+  if(e.target.closest("#loadMapBtn")){ openCode("load"); return; }
+  if(e.target.closest("#clearMapBtn")){ const b=e.target.closest("#clearMapBtn"); if(b.dataset.arm){ D.maze=defaultMaze(); persist(); resetRun(); drawFreeBar(); } else { b.dataset.arm="1"; b.textContent="¿Seguro? Pulsa otra vez"; setTimeout(()=>{ if(b.isConnected){delete b.dataset.arm; b.textContent="🗑 Vaciar mapa";} },2500); } }
+};
+const CODE_PREFIX="MAPA-LAPIZ:";
+function openCode(mode){
+  const t=$("codeTxt"); $("codeMsg").textContent="";
+  if(mode==="share"){ $("codeTitle").textContent="Compartir tu mapa"; $("codeHelp").textContent="Copia este código y envíaselo a un compañero (por el chat, por ejemplo). Él lo pega en «Cargar mapa de un compañero»."; t.value=CODE_PREFIX+mazeRowsOf().join("/"); t.readOnly=true; $("codeLoad").hidden=true; $("codeCopy").hidden=false; }
+  else { $("codeTitle").textContent="Cargar el mapa de un compañero"; $("codeHelp").textContent="Pega aquí el código que te ha pasado tu compañero (empieza por MAPA-LAPIZ:)."; t.value=""; t.readOnly=false; $("codeLoad").hidden=false; $("codeCopy").hidden=true; }
+  $("codeDlg").showModal(); if(mode!=="share")t.focus();
+}
+$("codeCopy").onclick=async()=>{ try{await navigator.clipboard.writeText($("codeTxt").value);$("codeMsg").textContent="¡Copiado!";}catch(e){$("codeTxt").select();$("codeMsg").textContent="Pulsa Ctrl+C para copiar.";} };
+$("codeLoad").onclick=()=>{
+  let v=$("codeTxt").value.trim(); const i=v.indexOf(CODE_PREFIX); if(i>=0)v=v.slice(i+CODE_PREFIX.length); v=v.trim().split(/\s+/)[0]||"";
+  const rows=v.split("/");
+  if(!validRows(rows)){ $("codeMsg").textContent="Ese código no es válido. Cópialo entero, desde MAPA-LAPIZ: hasta el final."; return; }
+  freeD().maze=rows; persist(); $("codeDlg").close(); resetRun(); msg("📥 Mapa cargado. ¡A programar a tu robot!","ok");
+};
+$("codeClose").onclick=()=>$("codeDlg").close();
 // ---------- Diagrama de flujo ----------
 const W=176,H=42,G=36,DW=196,DH=72,M=30;
 function mItem(it){
@@ -745,12 +841,14 @@ const parsePath=s=>s?s.split(".").map(v=>/n$/.test(v)?v:Number(v)):[];
 function getSeq(path){let s=prog; for(const p of path){ s=typeof p==="string"?s[parseInt(p)].no:s[p].body; } return s;}
 function find(id,seq=prog,path=[]){ for(let i=0;i<seq.length;i++){const it=seq[i]; if(it.id===id)return {seq,i,path,it};
   if(it.body){const r=find(id,it.body,path.concat(i)); if(r)return r;} if(it.no){const r=find(id,it.no,path.concat(i+"n")); if(r)return r;}} return null; }
-function changed(){ L(lv.id).prog=prog; persist(); resetRun(); drawFlow(); }
+function changed(){ if(isMaze())L(lv.id).progMaze=prog; else L(lv.id).prog=prog; persist(); resetRun(); drawFlow(); }
+const allowOf=()=>isMaze()?["av","gd","gi","sube","baja","rep","hasta","si"]:(lv.allow||ALL);
+const condsOf=()=>isMaze()?Object.keys(COND):(lv.conds||["muroDel"]);
 function insert(t){
   if(RO())return;
   const B=BLOCKS[t], node={id:uid++,t}; if(B.n!==undefined)node.n=B.n;
   if(t==="rep"||t==="hasta")node.body=[]; if(t==="si"){node.body=[];node.no=[];}
-  if(t==="hasta"||t==="si")node.c=(lv.conds||["muroDel"])[t==="hasta"?0:Math.min(1,(lv.conds||[]).length-1)]||"muroDel";
+  if(t==="hasta"||t==="si"){ const cs=condsOf(); node.c=cs[t==="hasta"?0:Math.min(1,cs.length-1)]||"muroDel"; }
   const seq=getSeq(cursor.path); const i=Math.min(cursor.idx,seq.length); seq.splice(i,0,node);
   cursor=node.body?{path:cursor.path.concat(i),idx:0}:{path:cursor.path,idx:i+1};
   selId=node.id; changed();
@@ -764,7 +862,7 @@ function drawEditor(){
   const name={rep:"Rombo REPITE",hasta:"Rombo REPITE HASTA",si:"Rombo SI"}[it.t]||"Bloque "+(it.t==="av"?"AVANZA":B.label(it.n));
   let h=`<b style="margin-right:6px">${name}</b>`;
   if(it.n!==undefined)h+=`<button class="btn" data-ed="-1" aria-label="Menos">−</button><span class="num">${it.n}</span><button class="btn" data-ed="1" aria-label="Más">+</button>`;
-  if(it.c)h+=`<select id="condSel" aria-label="Pregunta del sensor">${(lv.conds||Object.keys(COND)).map(c=>`<option value="${c}" ${c===it.c?"selected":""}>${COND[c].l.join(" ")}</option>`).join("")}</select>`;
+  if(it.c)h+=`<select id="condSel" aria-label="Pregunta del sensor">${condsOf().map(c=>`<option value="${c}" ${c===it.c?"selected":""}>${COND[c].l.join(" ")}</option>`).join("")}</select>`;
   h+=`<button class="btn" data-ed="del" style="background:var(--r);color:#111">🗑 Borrar${it.body?" (con lo de dentro)":""}</button>`;
   ed.innerHTML=h;
   const cs=$("condSel"); if(cs)cs.onchange=e=>{ const g=find(selId); if(g){g.it.c=e.target.value; changed();} };
@@ -772,7 +870,7 @@ function drawEditor(){
 $("editor").onclick=e=>{const b=e.target.closest("[data-ed]"); if(!b)return; b.dataset.ed==="del"?del():setN(+b.dataset.ed);};
 function drawPalette(){
   if(isRead()){ $("palette").innerHTML=""; return; }
-  const allow=lv.allow||ALL;
+  const allow=allowOf();
   $("palette").innerHTML=PAL.filter(([t])=>allow.includes(t)).map(([t,l])=>`<button class="btn pb" data-t="${t}">${l}</button>`).join("")
     +`<button class="btn pb" id="clearBtn">Borrar todo</button>`;
 }
@@ -844,7 +942,8 @@ window.addEventListener("pointerup",()=>{
 window.addEventListener("pointercancel",()=>{ if(drag){endDrag();drawFlow();} });
 // ---------- Ejecución ----------
 function clearMarks(){ flow.querySelectorAll(".act,.err").forEach(n=>n.classList.remove("act","err")); flow.querySelectorAll(".cnt").forEach(t=>t.textContent=""); }
-function freshRun(){ TT.flush(); st=newState(cfgFor()); gen=run(prog,{n:0},st); }
+let loopSeen={};
+function freshRun(){ TT.flush(); loopSeen={}; st=newState(cfgFor()); gen=run(prog,{n:0},st); }
 function resetRun(){ clearTimeout(timer); running=false; if(lv.maps&&mapIdx>=lv.mapList.length)mapIdx=0; TT.reset(); freshRun(); finished=false; clearMarks(); drawBoard(); setBtns(); drawMapTabs(); msg(isRead()?"Pinta tu predicción en la cuadrícula y pulsa ✔ Comprobar.":"Construye el diagrama y pulsa ▶ Ejecutar.",""); }
 function setBtns(){
   $("runBtn").textContent=running?"⏸ Pausa":isRead()?(readFailed?"🔄 Otro diagrama":"✔ Comprobar"):"▶ Ejecutar";
@@ -861,6 +960,7 @@ function stepOnce(){
   paintCell();
   if(err){ fail(err,s.id); return false; }
   if(st.won){ endOfProgram(); return false; }
+  if(st.map&&s.act==="step"){ const k=st.x+","+st.y+","+st.dir+","+(st.key?1:0); loopSeen[k]=(loopSeen[k]||0)+1; if(loopSeen[k]>8){ fail("spin",s.id); return false; } }
   return true;
 }
 let speedIdx=0; const SPEEDS=[["🐢 ×1",350],["🐇 ×2",170],["⚡ ×4",70],["🚀 ×8",20]];
@@ -881,7 +981,7 @@ $("stepBtn").onclick=()=>{ if(running)return; if(finished||!gen){ if(lv.maps&&fi
 $("resetBtn").onclick=()=>{ if(lv.maps){mapIdx=0;mapsOk=[];} resetRun(); };
 $("predBtn").onclick=()=>{ if(running||readFailed)return; pred.clear(); L(lv.id).pred=[]; persist(); resetRun(); };
 function msg(t,c){ if(lv)meta(); const m=$("msg"); m.innerHTML=t; m.className=c||""; }
-const ERRS={out:"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.",wall:"💥 ¡Choque! El robot ha intentado avanzar contra un muro. Mira el bloque marcado en rojo.",loop:"🌀 Demasiados pasos: ¿hay un bucle que nunca termina?"};
+const ERRS={out:"💥 ¡El robot se ha salido de la cuadrícula! Mira el bloque marcado en rojo.",wall:"💥 ¡Choque! El robot ha intentado avanzar contra un muro. Mira el bloque marcado en rojo.",loop:"🌀 Demasiados pasos: ¿hay un bucle que nunca termina?",spin:"🌀 El robot está dando vueltas por el mismo sitio una y otra vez: así nunca llegará. Revisa las decisiones del diagrama."};
 function fail(err,id){
   running=false; finished=true; clearTimeout(timer); setBtns();
   const g=flow.querySelector(`[data-node="${id}"]`); if(g){g.classList.remove("act");g.classList.add("err");}
@@ -909,7 +1009,9 @@ function endOfProgram(){
   }
   running=false; finished=true; setBtns();
   const D=L(lv.id);
-  if(lv.free){ D.attempts++; persist(); msg(`✏️ Dibujo terminado con ${count(prog)} bloques. Si es un reto, pulsa 📄 En texto para copiarlo en papel.`,"ok"); return; }
+  if(lv.free){ D.attempts++; persist();
+    if(isMaze()){ if(st.won){ confetti(); msg(`🏁 ¡Tu robot ha llegado a la meta con ${count(prog)} bloques!`,"ok"); } else msg("El diagrama ha terminado, pero el robot no está en la meta.",""); return; }
+    msg(`✏️ Dibujo terminado con ${count(prog)} bloques. Si es un reto, pulsa 📄 En texto para copiarlo en papel.`,"ok"); return; }
   if(isRead()){
     D.attempts++; const PE=predEff(); const ok=PE.size===st.painted.size&&[...PE].every(k=>st.painted.has(k));
     if(ok){ let t;
@@ -952,12 +1054,13 @@ function confetti(){ const cs=["#ffd23f","#3bceac","#ff6b9d","#ff9f1c","#5aa9ff"
 function meta(){
   const D=L(lv.id);
   const done=D.solved?`<span class="tag ok">✓ Superado</span>`:"";
-  $("lvMeta").innerHTML=lv.free?`<span class="tag">Sin objetivo</span>`:isRead()?`<span class="tag">Objetivo: predecir el dibujo</span>${done}<span class="tag${D.star?" ok":""}">⭐ ${D.star?"conseguida":"acierta dos lecturas"}</span><span class="tag">Intentos: ${D.attempts}</span>`
+  $("lvMeta").innerHTML=lv.free?(isMaze()?`<span class="tag">Tu mapa · llega a la 🏁</span>`:`<span class="tag">Sin objetivo</span>`):isRead()?`<span class="tag">Objetivo: predecir el dibujo</span>${done}<span class="tag${D.star?" ok":""}">⭐ ${D.star?"conseguida":"acierta dos lecturas"}</span><span class="tag">Intentos: ${D.attempts}</span>`
    :`<span class="tag">${lv.maps?`Llega a la meta en los ${lv.mapList.length} mapas`:"Objetivo: casillas punteadas"}</span>${lv.max?`<span class="tag">Para superar: máx. ${lv.max} bloques</span>`:""}${done}<span class="tag${D.star?" ok":""}">⭐ ${lv.par} bloque${lv.par>1?"s":""} o menos${lv.maps?" y sin giros de más":""}${D.star?" ✓":""}</span><span class="tag">Intentos: ${D.attempts}</span>`;
 }
 function loadLevel(id){
   lv=byId[id]; viewWorld=lv.w; save.cur=id; const D=L(id); readFailed=false;
   if(isRead()){ if(!D.gen||(lv.read>=7&&D.gen.v!==2)){D.gen=makeRead(lv.read); D.pred=[];} prog=D.gen.prog; pred=new Set(D.pred||[]); }
+  else if(lv.free&&D.mode==="maze"){ if(!D.progMaze)D.progMaze=[]; prog=D.progMaze; }
   else prog=D.prog;
   persist();
   cursor={path:[],idx:prog.length}; selId=null; mapIdx=0; mapsOk=[];
@@ -965,7 +1068,8 @@ function loadLevel(id){
   $("lvTitle").textContent=lv.free?"✏️ Libre":`${W0.icon} ${W0.name} ${numIn(lv)} · ${lv.name}`; $("lvDesc").textContent=lv.desc;
   $("hint").innerHTML=isRead()?"Este diagrama no se puede cambiar: léelo con calma y <b>pinta en la cuadrícula</b> lo que dibujará el robot."
     :"Arrastra un bloque de arriba hasta un <b>+</b> (o pulsa el + y luego el bloque). Arrastra los bloques para moverlos o a la papelera para borrarlos. Pulsa un bloque para cambiar su número o su pregunta.";
-  $("editor").hidden=isRead(); $("trash").hidden=isRead();
+  $("editor").hidden=isRead(); $("trash").hidden=isRead(); drawFreeBar();
+  if(isMaze()){ $("lvTitle").textContent="🏰 Libre · Mi mazmorra"; $("lvDesc").textContent="Diseña tu propio mapa (muros, salida, meta, llave, puerta…) y programa a tu robot para resolverlo. Puedes compartir el mapa con un código."; }
   meta(); drawLevels(); drawPalette(); resetRun(); drawFlow();
   document.querySelectorAll("main .card").forEach((c,i)=>{ c.classList.remove("enter"); c.offsetWidth; c.style.animationDelay=(i*60)+"ms"; c.classList.add("enter"); });
 }
@@ -978,6 +1082,7 @@ const IND={
   l:{criterio:"5.1",indicador:"5.1.c Interpreta algoritmos y diagramas de flujo hechos por otros (predice su resultado)"},
   f:{criterio:"5.1",indicador:"5.1.d Diseña algoritmos de forma creativa (libre)"}
 };
+const indOf=l=>l.id==="x5"||l.id==="x6"?{criterio:"5.1",indicador:"5.1.b Diseña algoritmos con decisiones (nivel avanzado: exploración con sensores)"}:IND[l.w];
 function worldGrade(w,n,sN){ const t=THR[w]; const base=n<=t?n*5/t:5+(n-t)*4.5/(10-t); return +Math.min(10,base+.05*sN).toFixed(2); }
 function alertOf(l){ const D=L(l.id);
   if(l.read!==undefined){ const fb=D.failsBefore||0; if(fb>=4)return `${fb} fallos antes de acertar: posible ensayo-error`; if((D.fails||0)>=8)return `${D.fails} fallos en total`; return null; }
@@ -985,11 +1090,13 @@ function alertOf(l){ const D=L(l.id);
   return null; }
 function resumen(){
   const r={}; for(const w of ["b","d","l"]){ const ls=inWorld(w), n=ls.filter(l=>L(l.id).solved).length, sN=ls.filter(l=>L(l.id).solved&&L(l.id).star).length; r[w]={completados:n,estrellas:sN,de:ls.length,aprobado_con:THR[w],nota:worldGrade(w,n,sN)}; }
-  const xs=inWorld("x").filter(l=>L(l.id).solved).length; r.x={completados:xs,de:inWorld("x").length,extra_bucles:+(xs*.25).toFixed(2)};
+  const xb=["x1","x2","x3","x4"].filter(id=>L(id).solved).length, xd=["x5","x6"].filter(id=>L(id).solved).length;
+  r.x={completados:xb+xd,de:inWorld("x").length,extra_bucles:+(xb*.25).toFixed(2),extra_decisiones:+(xd*.25).toFixed(2)};
   r.b.nota_con_experto=+Math.min(10,r.b.nota+r.x.extra_bucles).toFixed(2);
-  const media=+(r.b.nota_con_experto*WEIGHT.b+r.d.nota*WEIGHT.d+r.l.nota*WEIGHT.l).toFixed(2);
+  r.d.nota_con_experto=+Math.min(10,r.d.nota+r.x.extra_decisiones).toFixed(2);
+  const media=+(r.b.nota_con_experto*WEIGHT.b+r.d.nota_con_experto*WEIGHT.d+r.l.nota*WEIGHT.l).toFixed(2);
   return {bucles:r.b,decisiones:r.d,lectura:r.l,experto:r.x,nota_app:media,
-    regla:"Por mundo: con los niveles de 'aprobado_con' (Bucles 7, Decisiones 4, Lectura 5) se llega al 5; los 10 niveles dan 9,5; cada estrella +0,05 (máx. 10). Cada nivel Experto +0,25 a Bucles. Nota de la app = 40 % Bucles + 30 % Decisiones + 30 % Lectura."};
+    regla:"Por mundo: con los niveles de 'aprobado_con' (Bucles 7, Decisiones 4, Lectura 5) se llega al 5; los 10 niveles dan 9,5; cada estrella +0,05 (máx. 10). Cada nivel Experto +0,25 (Experto 1-4 a Bucles, Experto 5-6 a Decisiones). Nota de la app = 40 % Bucles + 30 % Decisiones + 30 % Lectura."};
 }
 function criterios(){ const sub={};
   for(const w of ["b","d","l"]){ const k=IND[w].indicador.slice(0,5); sub[k]={descripcion:IND[w].indicador,nota:resumen()[{b:"bucles",d:"decisiones",l:"lectura"}[w]].nota}; }
@@ -1000,9 +1107,9 @@ $("exportBtn").onclick=()=>{ $("dlgTitle").textContent="Archivo de guardado";
   const a=save.alias;
   if(!a.animal||!a.adj){ openWelcome("claim"); return; }
   const data={app:"Diagrama del lápiz",version:5,version_app:VERSION,alias:`${a.animal} ${a.adj}`,animal:a.animal,adjetivo:a.adj,fecha:new Date().toISOString(),resumen:resumen(),criterios:criterios(),alertas:LEVELS.map(l=>{const a=alertOf(l);return a?`${WORLDS.find(w=>w.id===l.w).name} ${numIn(l)} (${l.name}): ${a}`:null;}).filter(Boolean),
-    niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrella:!!D.star,estrellas:D.star?1:0,criterio:IND[l.w].criterio,indicador:IND[l.w].indicador,fallos:l.read!==undefined?(D.fails||0):undefined,fallos_antes_de_acertar:l.read!==undefined?(D.failsBefore||0):undefined,alerta:alertOf(l)||undefined,
+    niveles:LEVELS.map(l=>{const D=L(l.id), W0=WORLDS.find(w=>w.id===l.w);return {id:l.id,mundo:W0.name,nivel:numIn(l),nombre:l.name,libre:!!l.free,resuelto:!!D.solved,estrella:!!D.star,estrellas:D.star?1:0,criterio:indOf(l).criterio,indicador:indOf(l).indicador,fallos:l.read!==undefined?(D.fails||0):undefined,fallos_antes_de_acertar:l.read!==undefined?(D.failsBefore||0):undefined,alerta:alertOf(l)||undefined,
       mejores_bloques:D.best&&l.read===undefined?D.best.blocks:null,record:l.par||null,intentos:D.attempts,
-      algoritmo:pseudo(D.best?D.best.prog:(l.read!==undefined&&D.gen?D.gen.prog:D.prog)),diagrama:D.best?D.best.prog:D.prog,gen:D.gen||undefined,prediccion:D.pred||undefined};})};
+      algoritmo:pseudo(D.best?D.best.prog:(l.read!==undefined&&D.gen?D.gen.prog:D.prog)),diagrama:D.best?D.best.prog:D.prog,gen:D.gen||undefined,modo:l.free?(D.mode||"draw"):undefined,mapa_propio:l.free&&D.maze?D.maze:undefined,diagrama_mazmorra:l.free&&D.progMaze?D.progMaze:undefined,prediccion:D.pred||undefined};})};
   const txt=JSON.stringify(data,null,2);
   try{ const b=new Blob([txt],{type:"application/json"}), u=URL.createObjectURL(b), el=document.createElement("a");
     el.href=u; el.download=`diagrama-lapiz_${a.animal}_${a.adj}.json`.normalize("NFD").replace(/[̀-ͯ]/g,""); document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000);}catch(e){}
@@ -1034,6 +1141,7 @@ $("importFile").onchange=e=>{
         if(Array.isArray(n.prediccion))D.pred=n.prediccion.filter(k=>typeof k==="string");
         D.fails=Math.max(0,parseInt(n.fallos)||0); D.failsBefore=Math.max(0,parseInt(n.fallos_antes_de_acertar)||0); }
       else D.prog=p;
+      if(l.free){ if(n.modo==="maze"||n.modo==="draw")D.mode=n.modo; if(validRows(n.mapa_propio))D.maze=n.mapa_propio; if(Array.isArray(n.diagrama_mazmorra))D.progMaze=clean(n.diagrama_mazmorra); }
       if(typeof n.estrella==="boolean")D.star=n.estrella&&D.solved;
       if(D.solved&&!l.free&&l.read===undefined)D.best={blocks:count(p),star:D.star,prog:JSON.parse(JSON.stringify(p))}; });
     normalizeStars();
