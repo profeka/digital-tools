@@ -356,7 +356,7 @@ const CONFIG = {
     HUELLA_PIN: '9d081d3e',          // Huella del PIN del profe (no el PIN en claro)
     NOTA_PARA_SUPERAR: 80,
     NIVEL_QUE_ABRE_ESCONDITE: 3,    // Al superar este nivel se abre el Escondite y caza
-    PERMITIR_PEGAR: true,           // Pon false para que no puedan pegar código en el editor
+    PERMITIR_PEGAR: false,          // Pon true para dejar pegar código en el editor
     SAL: 'camaleon-ies-2026',
     // Nombres en clave (personaje + año). Están guardados como huellas para que no se lean en el código.
     // Para cambiarlos usa la herramienta de huellas o pídeselo a Claude. Lista en la hoja para recortar.
@@ -2114,9 +2114,42 @@ const CONFIG = {
             puntosTotales += ptsEst;
             desglose.push({ criterio: 'Estructura y jerarquía', puntos: ptsEst, max: 15, feedback: msgEst.trim() });
 
+            // 7. Tamaño en la página (15 pts): un bloque el doble de ancho o el triple de alto se ve a la legua
+            const rI = intruso.getBoundingClientRect();
+            const rV = vecinoRef.getBoundingClientRect();
+            let ptsTam = 0;
+            const msgTam = [];
+            const difAncho = rV.width ? Math.abs(rI.width - rV.width) / rV.width : 0;
+            if (difAncho <= 0.12) ptsTam += 10;
+            else {
+                ptsTam += Math.max(0, Math.round(10 * (1 - (difAncho - 0.12) / 0.5)));
+                msgTam.push(rI.width > rV.width ? '📐 Ancho: tu bloque es más ancho que los de al lado.' : '📐 Ancho: tu bloque es más estrecho que los de al lado.');
+            }
+            // Altura del contenido (en una rejilla las tarjetas se estiran y la altura de la caja engaña)
+            const alturaContenido = (el) => {
+                const hijos = Array.from(el.children).filter(h => !h.classList.contains('marcador-hueco'));
+                if (!hijos.length) return el.getBoundingClientRect().height;
+                const rects = hijos.map(h => h.getBoundingClientRect());
+                return Math.max(...rects.map(r => r.bottom)) - Math.min(...rects.map(r => r.top));
+            };
+            const hV = alturaContenido(vecinoRef);
+            const ratioAlto = hV ? alturaContenido(intruso) / hV : 1;
+            if (ratioAlto >= 0.5 && ratioAlto <= 1.8) ptsTam += 5;
+            else {
+                ptsTam = Math.min(ptsTam, 5); // una altura muy distinta se ve tanto como un ancho distinto
+                msgTam.push(ratioAlto > 1.8 ? '📐 Alto: tu bloque es mucho más alto que los de al lado (¿demasiado texto?).' : '📐 Alto: tu bloque es mucho más bajo que los de al lado.');
+            }
+            puntosTotales += ptsTam;
+            desglose.push({ criterio: 'Tamaño en la página', puntos: ptsTam, max: 15, feedback: msgTam.length ? msgTam.join(' ') : '✅ Tamaño: ocupa lo mismo que los bloques de al lado.' });
+
+            let puntuacion = Math.round(Math.min(115, Math.max(0, puntosTotales)) * 100 / 115);
+            // Si algo se nota a simple vista (un aspecto por debajo de la mitad), no puede aprobar
+            const delatores = desglose.filter(d => d.puntos < d.max * 0.5);
+            if (delatores.length && puntuacion > 75) puntuacion = 75;
             return {
-                puntuacion: Math.min(100, Math.max(0, puntosTotales)),
+                puntuacion,
                 desglose,
+                delatores: delatores.map(d => d.criterio),
                 errorHTML: errorSintaxis
             };
         }
@@ -2719,6 +2752,7 @@ function renderResultado() {
         <div class="barra-nota"><div style="width: ${r.puntuacion}%; background: ${color};"></div><span class="meta" style="left: ${minimo}%;"></span></div>
         ${r.errorHTML ? `<div class="aviso error" style="margin-bottom: 8px;">⚠️ ${esc(r.errorHTML)}</div>` : ''}
         ${r.avisoCSS ? `<div class="aviso error" style="margin-bottom: 8px;">⚠️ ${esc(r.avisoCSS)} El navegador ignora lo que no entiende.</div>` : ''}
+        ${r.delatores && r.delatores.length ? `<div class="aviso info" style="margin-bottom: 8px;">👀 Esto se nota a simple vista: ${esc(r.delatores.join(', '))}. Mientras se note, tu nota no pasa de 75.</div>` : ''}
         <ul class="criterios">${r.desglose.map(d => `<li class="${d.puntos === d.max ? 'ok' : ''}">
             <span>${d.puntos === d.max ? '✅' : '🔸'} ${esc(d.criterio)}</span><strong class="mono">${d.puntos}/${d.max}</strong>
             ${d.puntos < d.max ? `<small>${esc(d.feedback.replace(/^\S+\s/, ''))}</small>` : ''}</li>`).join('')}</ul>
@@ -3149,14 +3183,28 @@ function revisarContenidoPropio(intruso) {
 /* =============================================================================
    COMPROBAR Y PUNTUAR
    ============================================================================= */
+function contarRaices(codigo) {
+    const plantilla = document.createElement('template');
+    plantilla.innerHTML = sanearCodigoHTML(codigo, false).htmlLimpio;
+    return Array.from(plantilla.content.childNodes)
+        .filter(nd => nd.nodeType === 1 || (nd.nodeType === 3 && nd.textContent.trim())).length;
+}
 function evaluarBloque() {
     const vp = $('viewport');
     const intruso = vp.querySelector('[data-intruso-local="true"]');
     if (!intruso) return { resultado: null, intruso: null };
     const codigo = $('editor').value.trim();
     const errorSintaxis = validarHTMLMalFormado(codigo);
-    let candidatos = Array.from(vp.querySelectorAll('[data-replaceable]'))
-        .filter(el => !el.hasAttribute('data-intruso-local') && !el.contains(intruso));
+    // Vecinos: los bloques originales que comparten contenedor con el del alumno.
+    // Si no hay, se sube un nivel; solo en último caso se usa toda la página.
+    const esCandidato = (el) => el.hasAttribute('data-replaceable') && !el.hasAttribute('data-intruso-local') && !el.contains(intruso);
+    let candidatos = [];
+    let contenedor = intruso.parentElement;
+    while (contenedor && contenedor !== vp && !candidatos.length) {
+        candidatos = Array.from(contenedor.children).filter(esCandidato);
+        contenedor = contenedor.parentElement;
+    }
+    if (!candidatos.length) candidatos = Array.from(vp.querySelectorAll('[data-replaceable]')).filter(esCandidato);
     if (!candidatos.length && vp.firstElementChild) candidatos = [vp.firstElementChild];
     let mejor = null;
     candidatos.forEach(c => {
@@ -3181,6 +3229,13 @@ function comprobar() {
     }
     renderVista();
     const n = NIVELES[estado.nivelId];
+    const raices = contarRaices(codigo);
+    if (raices > 1) {
+        estado.resultado = null;
+        estado.mensaje = { tipo: 'error', texto: `❌ Tu código tiene ${raices} trozos sueltos. Un camaleón es UN solo bloque: mételo todo dentro de una etiqueta (un <div>, un <article>, un <p>…).` };
+        renderTrabajo();
+        return;
+    }
 
     // --- Tutorial: pasos 1 a 4 ---
     if (estado.modo === 'nivel' && n.tutorial && !progreso.tutorialCompleto) {
