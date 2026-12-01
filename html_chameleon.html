@@ -187,6 +187,11 @@
     .criterios li { border: 2px solid #000; padding: 5px 8px; font-size: 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; background: var(--crema); }
     .criterios li.ok { background: #ecfccb; }
     .criterios li small { grid-column: 1 / -1; font-size: 12px; }
+    .texto-ejemplo { background: #fff; border: 2px solid #000; padding: 8px 10px; font-size: 13px; }
+    .fila-texto { display: grid; grid-template-columns: 110px 1fr; gap: 8px; padding: 3px 0; border-top: 1px dashed #d6d3d1; }
+    .fila-texto:first-of-type { border-top: 0; }
+    .fila-texto .etq { font-weight: 800; font-size: 11px; text-transform: uppercase; color: #57534e; padding-top: 2px; }
+    .fila-texto .txt { user-select: text; -webkit-user-select: text; }
     .diferencias { background: #fffbeb; border: 2px solid #000; padding: 8px 10px; margin-bottom: 10px; }
     .diferencias table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .diferencias th { text-align: left; font-size: 11px; text-transform: uppercase; border-bottom: 2px solid #000; padding: 2px 4px; }
@@ -374,7 +379,7 @@
    VERSIÓN: cada versión se llama como un color con nombre de CSS, en orden alfabético
    (1 AliceBlue, 2 AntiqueWhite, 3 Aqua, 4 Aquamarine, 5 Azure, 6 Beige, 7 Bisque…)
    ============================================================================= */
-const VERSION = { numero: 3, color: 'Aqua' };
+const VERSION = { numero: 4, color: 'Aquamarine' };
 (function pintarVersion() {
     const el = document.getElementById('etiquetaVersion');
     el.textContent = VERSION.color;
@@ -2335,6 +2340,27 @@ const NIVELES = [
     }
 ];
 
+/* Textos listos para cada web: así el alumno se centra en el HTML y el CSS, no en inventar relleno */
+const TEXTOS_EJEMPLO = {
+    periodico: [['Sección', 'Tecnología • Educación'], ['Titular', 'Un instituto de Madrid enseña HTML con un juego de camuflaje'], ['Entradilla', 'Los alumnos esconden bloques en páginas web y sus compañeros intentan encontrarlos.']],
+    wikipedia: [['Párrafo', 'Las hojas de estilo en cascada (CSS) permiten separar el contenido de una página de su aspecto visual.'], ['Palabra en azul', 'hojas de estilo en cascada']],
+    dentista: [['Foto', 'blanqueo.svg'], ['Título', '✨ Blanqueamiento dental'], ['Texto', 'Sesión de 45 minutos con gel fotoactivado y sin sensibilidad.']],
+    veterinaria: [['Foto', 'gato.svg'], ['Título', '🐱 Consulta felina'], ['Texto', 'Revisión tranquila para gatos, con sala de espera separada de los perros.']],
+    aulavirtual: [['Título', 'TEMA 4: Formularios y botones'], ['Viñeta 1', '📄 Apuntes: etiquetas form, input y button (PDF)'], ['Viñeta 2', '📥 Práctica: formulario de inscripción a un torneo']],
+    gimnasio: [['Cuota', '🧘 YOGA Y MOVILIDAD - 35€/MES'], ['Texto', 'Clases de estiramientos, respiración y equilibrio tres días a la semana.']],
+    restaurante: [['Plato', '🍙 Onigiri de salmón (2 uds.)'], ['Descripción', 'Bolas de arroz con salmón a la parrilla y alga nori.'], ['Precio', '6,20 €']],
+    tienda: [['Producto', '🕹️ Nintendo 64 + mando original'], ['Detalle', 'Probada y limpia por dentro • Incluye cable AV'], ['Precio', '99,00 €']],
+    dracula: [['Título', '🌙 Aficiones nocturnas'], ['Texto', 'Paseos por el cementerio, órgano de tubos y colección de relojes de arena.']],
+    inmobiliaria: [['Precio', '1.050 €/mes'], ['Título', 'Piso reformado junto al Parque del Oeste'], ['Detalles', '64 m² • 2 hab. • Balcón y armarios empotrados.']],
+    examen_agenda: [['Hora y sala', '13:30 - 14:15 • SALA B'], ['Título', 'Videojuegos educativos en el aula'], ['Ponente', 'Ponente: Marta Ruiz (Universidad de Valladolid) • Nivel Básico'], ['Aforo', 'Aforo: 60%']]
+};
+function htmlTextoEjemplo(idMapa) {
+    const textos = TEXTOS_EJEMPLO[idMapa];
+    if (!textos) return '';
+    return `<div class="texto-ejemplo"><div class="titulo-zona">📝 Tu texto <span style="font-weight: 600; text-transform: none;">(cópialo tal cual: aquí lo importante es el HTML y el CSS)</span></div>
+        ${textos.map(([etiqueta, texto]) => `<div class="fila-texto"><span class="etq">${esc(etiqueta)}</span><span class="txt">${esc(texto)}</span></div>`).join('')}</div>`;
+}
+
 const RUBRICA_JEFE = [
     { id: 'explica', texto: 'Explica qué hace cada propiedad de su código', max: 2 },
     { id: 'directo', texto: 'Hace en directo, sin pistas, un cambio que le pide el profe', max: 2 },
@@ -2811,6 +2837,7 @@ function htmlNivel() {
             <p>${esc(n.explicacion)}</p></div>
         ${htmlSelectorWeb(n)}
         <div class="info">${objetivo}</div>
+        ${htmlTextoEjemplo(estado.mapaId)}
         ${fotos}
         ${n.sinPaleta ? '' : htmlPaleta(estado.mapaId)}
         ${htmlInspector(n.inspector)}`;
