@@ -266,7 +266,7 @@
 <body>
 
 <header class="barra">
-    <div class="marca"><span class="logo">🦎</span> HTML Chameleon <span class="version" title="Si no coincide con la del profe, recarga con Ctrl + Mayús + R">v1-dic 14:15</span></div>
+    <div class="marca"><span class="logo">🦎</span> HTML Chameleon <span class="version" title="Si no coincide con la del profe, recarga con Ctrl + Mayús + R">v1-dic 14:20</span></div>
     <div class="barra-derecha oculto" id="barraUsuario">
         <button class="btn btn-mini oculto" id="btnVolverRuta" onclick="mostrarRuta()">← Ruta</button>
         <span class="chip-usuario" id="chipUsuario"></span>
@@ -1883,10 +1883,10 @@ const CONFIG = {
             }
             const ratioDiff = Math.abs(a - v) / v;
             // Tolerancia del ±30%: puntuación máxima
-            if (ratioDiff <= 0.30) return { puntos: maxPuntos, diff: a - v };
-            // Penalización progresiva suave fuera del margen
-            const exceso = ratioDiff - 0.30;
-            const factor = Math.max(0, 1 - (exceso / 0.95));
+            if (ratioDiff <= 0.15) return { puntos: maxPuntos, diff: a - v };
+            // Penalización progresiva fuera del margen (a partir de +75% ya no da puntos)
+            const exceso = ratioDiff - 0.15;
+            const factor = Math.max(0, 1 - (exceso / 0.6));
             return { puntos: Math.round(maxPuntos * factor), diff: a - v };
         }
 
