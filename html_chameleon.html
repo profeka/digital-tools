@@ -265,9 +265,76 @@
     .vidas { font-size: 26px; letter-spacing: 4px; }
     .campo-select { border: 3px solid #000; padding: 8px; font: inherit; font-weight: 700; width: 100%; background: #fff; }
 
+
+    /* =========================== CAMILLY =========================== */
+    .camilly {
+        position: fixed; right: 18px; bottom: 14px; z-index: 50; width: 190px; height: 150px;
+        --cam-cuerpo: #4ade80; --cam-acento: #16a34a; --cam-claro: #dcfce7; --cam-oscuro: #14532d;
+    }
+    .camilly .cam-boton { all: unset; cursor: pointer; display: block; width: 190px; height: 150px; }
+    .camilly svg { width: 190px; height: 150px; overflow: visible; display: block; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.25)); }
+    .cam-c-cuerpo { fill: var(--cam-cuerpo); transition: fill 1.2s ease, stroke 1.2s ease; }
+    .cam-s-cuerpo { stroke: var(--cam-cuerpo); transition: stroke 1.2s ease; }
+    .cam-c-acento { fill: var(--cam-acento); transition: fill 1.2s ease; }
+    .cam-c-oscuro { fill: var(--cam-oscuro); transition: fill 1.2s ease; }
+    .cam-s-oscuro { stroke: var(--cam-oscuro); transition: stroke 1.2s ease; }
+    .cam-s-claro { stroke: var(--cam-claro); transition: stroke 1.2s ease; }
+
+    .cam-torso { transform-box: fill-box; transform-origin: center bottom; animation: cam-respirar 3.2s ease-in-out infinite; }
+    .cam-cola { transform-box: fill-box; transform-origin: right top; animation: cam-cola 4.4s ease-in-out infinite; }
+    .cam-cabeza { transform-box: fill-box; transform-origin: left bottom; }
+    .cam-parpado { transform-box: fill-box; transform-origin: center top; transform: scaleY(0); animation: cam-parpadeo 5.5s infinite; }
+    .cam-pupila { animation: cam-mirar 8s ease-in-out infinite; }
+    .cam-lengua { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+    .cam-zzz { display: none; }
+    .cam-zzz text { font: 900 14px system-ui, sans-serif; fill: #000; }
+
+    .camilly.feliz .cam-lengua { animation: cam-lengua 0.9s ease-out 2; }
+    .camilly.feliz svg { animation: cam-saltito 0.6s ease-out 2; }
+    .camilly.alerta .cam-cabeza { animation: cam-temblor 0.45s ease-in-out 2; }
+    .camilly.alerta .cam-pupila { animation: none; transform: scale(1.35); transform-box: fill-box; transform-origin: center; }
+    .camilly.dormida .cam-parpado { animation: none; transform: scaleY(1); }
+    .camilly.dormida .cam-pupila { animation: none; }
+    .camilly.dormida .cam-zzz { display: block; animation: cam-zzz 2.4s ease-in-out infinite; }
+    .camilly.dormida .cam-torso { animation-duration: 5s; }
+
+    @keyframes cam-respirar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+    @keyframes cam-cola { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-5deg); } }
+    @keyframes cam-parpadeo { 0%, 91%, 100% { transform: scaleY(0); } 94%, 96% { transform: scaleY(1); } }
+    @keyframes cam-mirar { 0%, 30% { transform: translate(0, 0); } 36%, 58% { transform: translate(-2.6px, 1px); } 64%, 82% { transform: translate(2.2px, -1.4px); } 88%, 100% { transform: translate(0, 0); } }
+    @keyframes cam-lengua { 0% { transform: scaleX(0); } 35%, 60% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+    @keyframes cam-saltito { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
+    @keyframes cam-temblor { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+    @keyframes cam-zzz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-10px, -14px); opacity: 0; } }
+
+    .cam-bocadillo {
+        position: absolute; right: 150px; bottom: 96px; width: 310px; background: #fff; color: #000;
+        border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 9px 12px 10px; font-size: 14px; line-height: 1.45;
+    }
+    .cam-bocadillo::after {
+        content: ''; position: absolute; right: -14px; bottom: 10px; width: 18px; height: 18px; background: #fff;
+        border-right: 3px solid #000; border-bottom: 3px solid #000; transform: rotate(-45deg) skew(10deg, 10deg);
+    }
+    .cam-cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .cam-nombre {
+        font-family: var(--mono); font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 1px 7px;
+        border: 2px solid #000; background: var(--cam-cuerpo); color: #000; transition: background 1.2s ease;
+    }
+    .cam-plegar { all: unset; cursor: pointer; font-weight: 900; font-size: 16px; line-height: 1; padding: 0 4px; }
+    .cam-plegar:hover { background: var(--amarillo); }
+    .cam-texto code { font-family: var(--mono); font-size: 12.5px; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0 4px; color: #1f5fbf; }
+    .camilly.plegada .cam-bocadillo { display: none; }
+    .cam-aviso {
+        display: none; position: absolute; right: 18px; top: 4px; width: 22px; height: 22px; border-radius: 50%;
+        background: var(--rosa); border: 2px solid #000; font-weight: 900; font-size: 14px; text-align: center; line-height: 18px;
+    }
+    .camilly.plegada.con-aviso .cam-aviso { display: block; }
+    #pTrabajo { padding-bottom: 150px; }
+    @media (prefers-reduced-motion: reduce) { .camilly * { animation: none !important; } }
+
     /* Aviso flotante */
     .toast {
-        position: fixed; right: 16px; bottom: 16px; z-index: 60; max-width: 380px; background: var(--lima);
+        position: fixed; left: 16px; bottom: 16px; z-index: 60; max-width: 380px; background: var(--lima);
         border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 10px 14px; font-weight: 800; font-size: 14px;
     }
 </style>
@@ -374,12 +441,79 @@
     </section>
 </main>
 
+<!-- ==================== CAMILLY, LA CAMALEONA AYUDANTE ==================== -->
+<div id="camilly" class="camilly oculto" aria-live="polite">
+    <div class="cam-bocadillo">
+        <div class="cam-cabecera">
+            <span class="cam-nombre">Camilly</span>
+            <button class="cam-plegar" type="button" onclick="plegarCamilly(true)" title="Esconder el bocadillo">–</button>
+        </div>
+        <div class="cam-texto" id="camTexto"></div>
+    </div>
+    <span class="cam-aviso">!</span>
+    <button class="cam-boton" type="button" onclick="plegarCamilly(!CAMILLY.plegada)" title="Camilly: pulsa para ver u ocultar sus consejos">
+        <svg viewBox="0 0 160 120" aria-hidden="true">
+            <g transform="translate(160 0) scale(-1 1)">
+                <!-- Rama -->
+                <rect x="4" y="101" width="152" height="9" rx="4.5" fill="#7c4a1e" stroke="#000" stroke-width="2"/>
+                <!-- Cola enroscada -->
+                <g class="cam-cola">
+                    <path d="M44 80 C 22 82, 14 100, 30 104 C 44 107, 48 92, 37 90 C 30 89, 29 97, 35 97" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round"/>
+                    <path class="cam-s-cuerpo" d="M44 80 C 22 82, 14 100, 30 104 C 44 107, 48 92, 37 90 C 30 89, 29 97, 35 97" fill="none" stroke-width="7.5" stroke-linecap="round"/>
+                </g>
+                <!-- Patas de atrás (lado lejano) -->
+                <path d="M66 86 L 68 101" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+                <path class="cam-s-oscuro" d="M66 86 L 68 101" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M90 86 L 94 101" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+                <path class="cam-s-oscuro" d="M90 86 L 94 101" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- Cuerpo -->
+                <g class="cam-torso">
+                    <path class="cam-c-cuerpo" d="M40 80 C 40 54, 66 42, 96 48 C 112 51, 120 63, 116 76 C 112 90, 56 96, 40 80 Z" stroke="#000" stroke-width="2.5"/>
+                    <path class="cam-s-claro" d="M52 85 C 72 92, 100 90, 111 80" fill="none" stroke-width="5" stroke-linecap="round"/>
+                    <circle class="cam-c-acento" cx="62" cy="65" r="5" stroke="#000" stroke-width="1.2"/>
+                    <circle class="cam-c-acento" cx="78" cy="58" r="4" stroke="#000" stroke-width="1.2"/>
+                    <circle class="cam-c-acento" cx="93" cy="64" r="4.5" stroke="#000" stroke-width="1.2"/>
+                    <circle class="cam-c-acento" cx="73" cy="76" r="3.4" stroke="#000" stroke-width="1.2"/>
+                    <path class="cam-s-oscuro" d="M48 62 L54 54 L58 60 L64 50 L69 57 L75 47 L80 55 L86 46 L90 53" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                </g>
+                <!-- Patas de delante (lado cercano) -->
+                <path d="M56 86 L 50 101" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+                <path class="cam-s-cuerpo" d="M56 86 L 50 101" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M100 84 L 106 101" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+                <path class="cam-s-cuerpo" d="M100 84 L 106 101" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- Cabeza -->
+                <g class="cam-cabeza">
+                    <path class="cam-c-oscuro" d="M100 52 C 104 38, 114 30, 124 34 C 120 40, 120 46, 118 50 Z" stroke="#000" stroke-width="2"/>
+                    <path class="cam-c-cuerpo" d="M98 52 C 106 40, 132 40, 144 54 C 150 62, 147 72, 136 75 C 124 78, 108 76, 100 70 C 96 64, 95 58, 98 52 Z" stroke="#000" stroke-width="2.5"/>
+                    <ellipse cx="119" cy="66" rx="5" ry="3" fill="#ff8fab" opacity="0.6"/>
+                    <path d="M118 71 C 128 73, 138 70, 145 63" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Lengua (sale al acertar) -->
+                    <g class="cam-lengua">
+                        <path d="M144 64 L 178 59" stroke="#000" stroke-width="5.5" stroke-linecap="round"/>
+                        <path d="M144 64 L 178 59" stroke="#ff6b8b" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="180" cy="59" r="4.8" fill="#ff6b8b" stroke="#000" stroke-width="1.6"/>
+                    </g>
+                    <!-- Ojo de camaleón (torreta) -->
+                    <circle class="cam-c-acento" cx="127" cy="54" r="11.5" stroke="#000" stroke-width="2.5"/>
+                    <circle cx="127" cy="54" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/>
+                    <g class="cam-pupila">
+                        <circle cx="127" cy="54" r="3.4" fill="#111"/>
+                        <circle cx="128.4" cy="52.6" r="1.1" fill="#fff"/>
+                    </g>
+                    <circle class="cam-parpado cam-c-cuerpo" cx="127" cy="54" r="11.5" stroke="#000" stroke-width="2.5"/>
+                </g>
+            </g>
+            <g class="cam-zzz"><text x="22" y="30">z</text><text x="12" y="18">Z</text></g>
+        </svg>
+    </button>
+</div>
+
 <script>
 /* =============================================================================
    VERSIÓN: cada versión se llama como un color con nombre de CSS, en orden alfabético
    (1 AliceBlue, 2 AntiqueWhite, 3 Aqua, 4 Aquamarine, 5 Azure, 6 Beige, 7 Bisque…)
    ============================================================================= */
-const VERSION = { numero: 4, color: 'Aquamarine' };
+const VERSION = { numero: 5, color: 'Azure' };
 (function pintarVersion() {
     const el = document.getElementById('etiquetaVersion');
     el.textContent = VERSION.color;
@@ -2285,17 +2419,17 @@ const PASOS_TUTORIAL = [
 const NIVELES = [
     {
         id: 0, nombre: 'Tutorial', titulo: 'Tus primeras etiquetas', icono: '🥚', tutorial: true, inspector: 'completo',
-        mapas: [{ id: 'wikipedia', hueco: 3 }]
+        mapas: [{ id: 'wikipedia', hueco: 3, ref: 2 }]
     },
     {
         id: 1, nombre: 'Nivel 1', titulo: 'Texto camuflado', icono: '📰', inspector: 'completo',
-        mapas: [{ id: 'periodico', hueco: 3 }, { id: 'wikipedia', hueco: 5 }],
+        mapas: [{ id: 'periodico', hueco: 3, ref: 2 }, { id: 'wikipedia', hueco: 5, ref: 4 }],
         mision: 'Cuela una noticia en El Heraldo o un párrafo en la Wikipedia sin que se note.',
         explicacion: 'Haz clic en una noticia o en un párrafo de la web: el inspector te dirá qué etiquetas y qué CSS usa. Después escribe el tuyo con tu propio texto.'
     },
     {
         id: 2, nombre: 'Nivel 2', titulo: 'La caja con foto', icono: '🖼️', inspector: 'completo',
-        mapas: [{ id: 'dentista', hueco: 4 }, { id: 'veterinaria', hueco: 4 }],
+        mapas: [{ id: 'dentista', hueco: 4, ref: 3 }, { id: 'veterinaria', hueco: 4, ref: 2 }],
         mision: 'Añade una tarjeta de servicio nueva, con su foto.',
         explicacion: 'Una tarjeta es una caja <div> con fondo, borde, esquinas redondeadas y relleno (padding). La foto va con <img src="nombre.svg" alt="…">, que no se cierra.',
         imagenes: { dentista: ['blanqueo.svg', 'revision.svg', 'urgencias.svg'], veterinaria: ['gato.svg', 'conejo.svg', 'tortuga.svg'] },
@@ -2309,7 +2443,7 @@ const NIVELES = [
     },
     {
         id: 3, nombre: 'Nivel 3', titulo: 'Bordes y listas', icono: '📋', inspector: 'propiedades',
-        mapas: [{ id: 'aulavirtual', hueco: 4 }, { id: 'gimnasio', hueco: 4 }],
+        mapas: [{ id: 'aulavirtual', hueco: 4, ref: 2 }, { id: 'gimnasio', hueco: 4, ref: 2 }],
         mision: 'Añade un tema al Moodle o una tarifa al gimnasio.',
         explicacion: 'Aquí te delata el borde: solo está a la izquierda y es más grueso (border-left). En el Moodle el contenido va en una lista: <ul> con un <li> por cada línea.',
         requisitoTexto: 'Tu bloque necesita un borde izquierdo grueso (border-left).',
@@ -2320,7 +2454,7 @@ const NIVELES = [
     },
     {
         id: 4, nombre: 'Nivel 4', titulo: 'Dos columnas', icono: '↔️', inspector: 'propiedades',
-        mapas: [{ id: 'restaurante', hueco: 4 }, { id: 'tienda', hueco: 3 }],
+        mapas: [{ id: 'restaurante', hueco: 4, ref: 2 }, { id: 'tienda', hueco: 3, ref: 2 }],
         mision: 'Añade un plato a la carta o un producto a la tienda, con el precio a la derecha.',
         explicacion: 'Para poner dos cosas en fila: display: flex en la caja de fuera, y justify-content: space-between para mandar cada una a un extremo.',
         requisitoTexto: 'Tu bloque tiene que usar display: flex.',
@@ -2328,13 +2462,13 @@ const NIVELES = [
     },
     {
         id: 5, nombre: 'Nivel 5', titulo: 'El impostor', icono: '🔄', inspector: 'etiquetas',
-        mapas: [{ id: 'dracula', sustituir: 3 }, { id: 'inmobiliaria', sustituir: 2 }],
+        mapas: [{ id: 'dracula', sustituir: 3, ref: 2 }, { id: 'inmobiliaria', sustituir: 2, ref: 1 }],
         mision: 'Sustituye la tarjeta marcada en rosa por una tuya.',
         explicacion: 'Un buen impostor no añade: sustituye. Tu tarjeta ocupará el sitio exacto de la marcada. El inspector ya solo te dice qué etiquetas hay: el CSS lo pones tú.'
     },
     {
         id: 6, nombre: 'Jefe final', titulo: 'El mapa secreto', icono: '👑', jefe: true, notaMinima: 70, sinPaleta: true,
-        mapas: [{ id: 'examen_agenda', hueco: 4 }],
+        mapas: [{ id: 'examen_agenda', hueco: 4, ref: 2 }],
         mision: 'La agenda de un congreso. Sin colores para copiar y sin pistas: todo a ojo.',
         explicacion: 'Junta todo lo aprendido. Aquí no hay inspector. Cuando llegues a 70 puntos, levanta la mano: el profe vendrá a que le expliques tu código.'
     }
@@ -2648,6 +2782,7 @@ function cargarPartida(event) {
 function mostrarPantalla(id) {
     ['pEntrada', 'pRuta', 'pTrabajo'].forEach(p => $(p).classList.toggle('oculto', p !== id));
     $('btnVolverRuta').classList.toggle('oculto', id !== 'pTrabajo');
+    $('camilly').classList.toggle('oculto', id !== 'pTrabajo');
     window.scrollTo(0, 0);
 }
 
@@ -2775,6 +2910,7 @@ function renderTrabajo() {
     renderExtra();
     actualizarSintaxis();
     if (enCaza) renderCaza(); else renderVista();
+    actualizarCamilly(true);
 }
 
 function htmlSelectorWeb(n) {
@@ -3259,6 +3395,8 @@ $('editor').addEventListener('input', () => {
         renderVista();
         renderExtra();
         guardarBorrador();
+        estado.mensaje = null;
+        actualizarCamilly();
     }, 300);
 });
 
@@ -3774,8 +3912,305 @@ $('viewport').addEventListener('click', (e) => {
     objetivo.classList.add('fallo');
     setTimeout(() => objetivo.classList.remove('fallo'), 450);
     if (estado.vidas <= 0) terminarCaza(false);
-    else $('panelInfo').innerHTML = htmlJuego();
+    else { $('panelInfo').innerHTML = htmlJuego(); actualizarCamilly(); }
 });
+
+
+/* =============================================================================
+   CAMILLY: LA CAMALEONA AYUDANTE (sin IA: reglas que miran tu código y el bloque de al lado)
+   Dice una sola cosa cada vez, la más importante primero:
+   1) errores de escritura → 2) caja de fuera → 3) lo que va dentro → 4) el texto →
+   5) el requisito del nivel → 6) el CSS → 7) «¡pulsa Comprobar!»
+   ============================================================================= */
+const CAMILLY = { plegada: false, mapaColores: null, temporizadorSueno: null, ultimoTexto: '' };
+
+const FRASES_CAMILLY = {
+    error: ['¡Uy! ', '¡Ay, que se me erizan las escamas! ', 'Ojo: ', '¡Alto ahí! '],
+    paso: ['', 'Vale. ', 'Bien. Ahora: ', 'Siguiente cosita: ', 'Vamos allá: '],
+    css: ['Casi te camuflas. ', 'Ya se te ve menos. ', 'Te veo un poquito… ', 'Afinemos: '],
+    listo: ['¡Creo que ya ni yo te veo! ', '¡Esto pinta muy bien! ', '¡Camuflaje a punto! '],
+    feliz: ['¡Ni yo te encuentro! ', '¡Yuju! ', '¡Eso es camuflarse! ']
+};
+function fraseCamilly(tipo, clave) {
+    const lista = FRASES_CAMILLY[tipo];
+    return lista[parseInt(hashTexto(String(clave)), 16) % lista.length];
+}
+function nombreEtiquetaCamilly(tag) {
+    const t = tag.toLowerCase();
+    if (t === 'img') return 'la foto';
+    if (/^h[1-6]$/.test(t)) return 'el título';
+    return {
+        p: 'el párrafo de texto', ul: 'la lista', ol: 'la lista numerada', li: 'una línea de la lista', span: 'una etiqueta de texto',
+        strong: 'el texto en negrita', b: 'el texto en negrita', div: 'una caja', article: 'la caja del artículo', section: 'la sección', a: 'un enlace'
+    }[t] || 'otra parte';
+}
+
+/* ---------- Colores: Camilly se camufla con la paleta de la web ---------- */
+function infoColor(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+    const s = max === min ? 0 : (l > 0.5 ? (max - min) / (2 - max - min) : (max - min) / (max + min));
+    return { hex, l, s };
+}
+function camuflarCamilly(idMapa) {
+    const el = $('camilly');
+    if (!el || CAMILLY.mapaColores === idMapa) return false;
+    CAMILLY.mapaColores = idMapa;
+    const colores = (MAPAS_WEB[idMapa]?.colores || []).map(c => infoColor(c.hex));
+    if (!colores.length) return false;
+    const porLuz = [...colores].sort((a, b) => a.l - b.l);
+    const presencia = (c) => c.s * (1 - Math.min(1, Math.abs(c.l - 0.45) * 1.7)) + (c.l > 0.12 && c.l < 0.8 ? 0.05 : 0);
+    const porPresencia = [...colores].sort((a, b) => presencia(b) - presencia(a));
+    const cuerpo = porPresencia[0];
+    const acento = porPresencia.find(c => c !== cuerpo && Math.abs(c.l - cuerpo.l) > 0.12) || porLuz[porLuz.length - 1];
+    el.style.setProperty('--cam-cuerpo', cuerpo.hex);
+    el.style.setProperty('--cam-acento', acento.hex);
+    el.style.setProperty('--cam-claro', porLuz[porLuz.length - 1].hex);
+    el.style.setProperty('--cam-oscuro', porLuz[0].hex);
+    return true;
+}
+
+/* ---------- Cuerpo: ánimos, plegar, dormir ---------- */
+function animarCamilly(animo) {
+    const el = $('camilly');
+    el.classList.remove('feliz', 'alerta', 'dormida');
+    if (!animo || animo === 'normal') return;
+    void el.offsetWidth; // reinicia la animación
+    el.classList.add(animo);
+}
+function plegarCamilly(plegar) {
+    CAMILLY.plegada = plegar;
+    $('camilly').classList.toggle('plegada', plegar);
+    if (!plegar) $('camilly').classList.remove('con-aviso');
+    try { localStorage.setItem(PREFIJO_LOCAL + 'camilly_plegada', plegar ? '1' : '0'); } catch (e) { /* nada */ }
+}
+function despertarCamilly() {
+    const el = $('camilly');
+    if (el.classList.contains('dormida')) el.classList.remove('dormida');
+    clearTimeout(CAMILLY.temporizadorSueno);
+    CAMILLY.temporizadorSueno = setTimeout(() => {
+        if ($('camilly').classList.contains('oculto')) return;
+        animarCamilly('dormida');
+        decirCamilly('Zzz… Escribe algo y me despierto. 😴', 'dormida');
+    }, 90000);
+}
+function decirCamilly(texto, animo = 'normal') {
+    const html = esc(texto).replace(/&lt;(\/?[a-z0-9]+)&gt;/gi, '<code>&lt;$1&gt;</code>');
+    if (html === CAMILLY.ultimoTexto) return;
+    CAMILLY.ultimoTexto = html;
+    $('camTexto').innerHTML = html;
+    if (CAMILLY.plegada && animo === 'alerta') $('camilly').classList.add('con-aviso');
+    if (animo !== 'dormida') animarCamilly(animo);
+}
+
+/* ---------- El bloque que Camilly usa de modelo ---------- */
+function bloqueModeloCamilly() {
+    const vp = $('viewport');
+    const intruso = vp.querySelector('[data-intruso-local="true"]');
+    if (estado.modo === 'nivel') {
+        const cfg = cfgMapaNivel();
+        if (cfg.ref) {
+            const ref = vp.querySelector(`[data-replaceable="${cfg.ref}"]`);
+            if (ref) return ref;
+        }
+        const objetivo = vp.querySelector('.objetivo-sustituir');
+        if (objetivo) return objetivo;
+    }
+    // Escondite: el bloque original más cercano al tuyo
+    const punto = intruso ? intruso.parentElement : vp.querySelector('.marcador-vacio');
+    let actual = punto;
+    while (actual && actual !== vp) {
+        const padre = actual.parentElement;
+        if (!padre) break;
+        const hijos = Array.from(padre.children);
+        const posicion = hijos.indexOf(actual);
+        const vecinos = hijos.filter(h => h !== actual && h.hasAttribute('data-replaceable') && !h.hasAttribute('data-intruso-local'));
+        if (vecinos.length) {
+            vecinos.sort((a, b) => (Math.abs(hijos.indexOf(a) - posicion) - Math.abs(hijos.indexOf(b) - posicion)) || (hijos.indexOf(a) - hijos.indexOf(b)));
+            return vecinos[0];
+        }
+        actual = padre;
+    }
+    return vp.querySelector('[data-replaceable]');
+}
+function hijosVisibles(el) {
+    return Array.from(el.children).filter(h => !h.classList.contains('marcador-hueco') && !h.classList.contains('marcador-vacio'));
+}
+
+/* ---------- Pasos ---------- */
+function pasoEstructura(intruso, modelo) {
+    const tagM = modelo.tagName.toLowerCase(), tagI = intruso.tagName.toLowerCase();
+    if (tagM !== tagI) return `Los bloques de al lado son un <${tagM}> por fuera, y el tuyo es un <${tagI}>. Cambia la caja de fuera por <${tagM}>…</${tagM}>.`;
+    const hijosM = hijosVisibles(modelo), hijosI = hijosVisibles(intruso);
+    for (let i = 0; i < hijosM.length; i++) {
+        const t = hijosM[i].tagName.toLowerCase();
+        const ti = hijosI[i] ? hijosI[i].tagName.toLowerCase() : null;
+        if (ti === t) continue;
+        if (ti && !hijosM.some(h => h.tagName.toLowerCase() === ti)) {
+            return `En ese sitio, los de al lado tienen un <${t}> y tú has puesto un <${ti}>. Cámbialo por <${t}>.`;
+        }
+        const donde = i === 0 ? 'lo primero de todo' : `justo después de ${nombreEtiquetaCamilly(hijosM[i - 1].tagName)} (<${hijosM[i - 1].tagName.toLowerCase()}>)`;
+        return `Dentro de tu <${tagI}> falta ${nombreEtiquetaCamilly(t)}: un <${t}>, ${donde}.`.replace(/ de el /g, ' del ');
+    }
+    if (hijosI.length > hijosM.length) {
+        const sobra = hijosI[hijosM.length].tagName.toLowerCase();
+        return `Te sobra un <${sobra}> al final: los bloques de al lado no lo tienen.`;
+    }
+    // Un nivel más adentro (listas, columnas del flex, palabras en azul…)
+    for (let i = 0; i < hijosM.length; i++) {
+        const nietosM = hijosVisibles(hijosM[i]);
+        if (!nietosM.length) continue;
+        const nietosI = hijosVisibles(hijosI[i]);
+        for (const nieto of nietosM) {
+            const t = nieto.tagName.toLowerCase();
+            if (!nietosI.some(n => n.tagName.toLowerCase() === t)) {
+                const padre = hijosM[i].tagName.toLowerCase();
+                return `Dentro de ${nombreEtiquetaCamilly(padre)} (<${padre}>) los de al lado tienen un <${t}>, y a ti te falta.`.replace(/ de el /g, ' del ');
+            }
+        }
+    }
+    return null;
+}
+function pasoTextoVacio(intruso) {
+    const vacio = [intruso, ...intruso.querySelectorAll('*')].find(el =>
+        el.tagName !== 'IMG' && !el.querySelector('img') && !el.textContent.trim());
+    if (!vacio) return null;
+    const t = vacio.tagName.toLowerCase();
+    return `Tu <${t}> está vacío. Escribe dentro ${nombreEtiquetaCamilly(t) === 'el título' ? 'el título' : 'el texto'} del recuadro 📝.`;
+}
+function pasoCSS(intruso, modelo, detalle) {
+    const ci = getComputedStyle(intruso), cm = getComputedStyle(modelo);
+    const zona = (prop) => {
+        if (/border-radius/.test(prop)) return 'las esquinas';
+        if (/border/.test(prop)) return 'el borde';
+        if (/padding|margin/.test(prop)) return 'los espacios';
+        if (/font-size/.test(prop)) return 'el tamaño de la letra';
+        if (/color|background/.test(prop)) return 'los colores';
+        if (/foto/.test(prop)) return 'la foto';
+        return 'el tamaño del bloque';
+    };
+    const decir = (prop, tuyo, suyo, consejo) => {
+        if (detalle === 'completo') return `${consejo || `Mira ${zona(prop)}`}: los de al lado tienen «${prop.split(' (')[0]}: ${suyo}» y tú ${tuyo}.`;
+        if (detalle === 'propiedades') return `${consejo || `Mira ${zona(prop)}`}: revisa ${prop.split(' ')[0]}. Busca el valor con el inspector.`;
+        return `Algo no cuadra en ${zona(prop)}. Haz clic en un bloque de al lado y compáralo con el tuyo.`;
+    };
+    // 1. Fila con flex
+    if (cm.display.includes('flex') && !ci.display.includes('flex')) {
+        return decir('display', ci.display, 'flex', 'Los de al lado ponen las cosas en fila');
+    }
+    if (cm.display.includes('flex') && cm.justifyContent !== ci.justifyContent && cm.justifyContent === 'space-between') {
+        return decir('justify-content', ci.justifyContent, 'space-between', 'Manda cada parte a un extremo');
+    }
+    // 2. Foto
+    const fotoI = intruso.querySelector('img'), fotoM = modelo.querySelector('img');
+    if (fotoI && fotoM) {
+        const hI = fotoI.getBoundingClientRect().height, hM = fotoM.getBoundingClientRect().height;
+        if (hM && Math.abs(hI - hM) / hM > 0.15) return detalle === 'completo'
+            ? `La foto de al lado mide ${Math.round(hM)}px de alto y la tuya ${Math.round(hI)}px: ponle height en su style.`
+            : decir('height de la foto', '', '', 'Tu foto no mide lo mismo de alto');
+        const wI = fotoI.getBoundingClientRect().width, wM = fotoM.getBoundingClientRect().width;
+        if (wM && Math.abs(wI - wM) / wM > 0.15) return detalle === 'completo'
+            ? `La foto de al lado ocupa todo el ancho de la tarjeta y la tuya no: ponle width: 100%.`
+            : decir('width de la foto', '', '', 'Tu foto no ocupa lo mismo de ancho');
+    }
+    // 3. Título en mayúsculas o negrita
+    const titI = obtenerElementoTitulo(intruso), titM = obtenerElementoTitulo(modelo);
+    const ctI = getComputedStyle(titI), ctM = getComputedStyle(titM);
+    if (ctM.textTransform !== ctI.textTransform && ctM.textTransform === 'uppercase') return decir('text-transform', ctI.textTransform, 'uppercase', 'El título va en MAYÚSCULAS');
+    // 4. El resto, en el orden de la tabla
+    const diferencias = compararConVecino(intruso, modelo);
+    if (diferencias.length) {
+        const d = diferencias[0];
+        return decir(d.prop, d.tuyo, d.suyo);
+    }
+    return null;
+}
+
+/* ---------- ¿Qué digo ahora? ---------- */
+function consejoCamilly() {
+    if (estado.modo === 'cazar') {
+        if (estado.finCaza) return estado.finCaza.ganada
+            ? { texto: fraseCamilly('feliz', 'caza') + '¡Lo has cazado! Tienes ojo de camaleón.', animo: 'feliz' }
+            : { texto: 'Esta vez te la han colado. Fíjate en qué bloque era: ¿qué lo delataba?', animo: 'normal' };
+        if (estado.cazando) return { texto: `Mira los bordes, los espacios y el tamaño de letra: el intruso suele delatarse ahí. Te quedan ${estado.vidas} ${estado.vidas === 1 ? 'vida' : 'vidas'}.`, animo: 'normal' };
+        return { texto: 'Sube el archivo .html de un compañero y vamos a buscar su camaleón. ¡Yo de esto sé un rato!', animo: 'normal' };
+    }
+    const n = estado.modo === 'nivel' ? NIVELES[estado.nivelId] : null;
+    if (n && n.jefe) return { texto: 'En el jefe final me quedo calladita: esto lo tienes que sacar tú. ¡Confío en ti!', animo: 'normal' };
+
+    const codigo = $('editor').value.trim();
+
+    // Tutorial: acompaña los pasos
+    if (n && n.tutorial && !progreso.tutorialCompleto) {
+        const error = codigo && (validarHTMLMalFormado(codigo) || revisarCSS(codigo));
+        if (error) return { texto: fraseCamilly('error', error) + error, animo: 'alerta' };
+        const p = PASOS_TUTORIAL[progreso.tutorialPaso];
+        return { texto: `Paso ${progreso.tutorialPaso + 1}: ${p.tarea} Si te atascas, copia la forma del ejemplo de arriba (tecleándola, ¡que así se aprende!).`, animo: 'normal' };
+    }
+    if (estado.modo === 'esconder' && !estado.huecoJuego) {
+        return { texto: 'Primero elige dónde esconderte: pulsa uno de los ⊕ morados de la web. Yo me escondería entre bloques que se parezcan mucho.', animo: 'normal' };
+    }
+    if (!codigo) {
+        const modelo = bloqueModeloCamilly();
+        const tag = modelo ? modelo.tagName.toLowerCase() : 'div';
+        return { texto: `Empieza por la caja de fuera: los bloques de al lado son un <${tag}>. Escribe <${tag}> y la cierro yo. Después haz clic en un bloque de la web para ver cómo está hecho por dentro.`, animo: 'normal' };
+    }
+    // 1. Errores de escritura
+    const error = revisarPaginaEntera(codigo) || validarHTMLMalFormado(codigo) || revisarCSS(codigo) || revisarFotos(codigo);
+    if (error) return { texto: fraseCamilly('error', error) + error, animo: 'alerta' };
+    const raices = contarRaices(codigo);
+    if (raices > 1) return { texto: `${fraseCamilly('error', 'raices')}Tienes ${raices} trozos sueltos. Un camaleón es un solo bloque: mételo todo dentro de una caja.`, animo: 'alerta' };
+
+    const vp = $('viewport');
+    const intruso = vp.querySelector('[data-intruso-local="true"]');
+    const modelo = bloqueModeloCamilly();
+    if (!intruso || !modelo) return { texto: 'No encuentro tu bloque en la web. ¿Tiene alguna etiqueta?', animo: 'alerta' };
+
+    // 2–3. Estructura
+    const estructura = pasoEstructura(intruso, modelo);
+    if (estructura) return { texto: fraseCamilly('paso', estructura) + estructura, animo: 'normal' };
+    // 4. Texto
+    const vacio = pasoTextoVacio(intruso);
+    if (vacio) return { texto: fraseCamilly('paso', vacio) + vacio, animo: 'normal' };
+    if (n) {
+        const propio = revisarContenidoPropio(intruso);
+        if (propio) return { texto: `${propio} Puedes copiar el del recuadro 📝.`, animo: 'normal' };
+        // 5. Requisito del nivel
+        if (n.requisito) {
+            const req = n.requisito(intruso);
+            if (req) return { texto: req, animo: 'normal' };
+        }
+    }
+    // 6. CSS
+    const detalle = detalleInspector() || 'completo';
+    const css = pasoCSS(intruso, modelo, detalle);
+    if (css) return { texto: fraseCamilly('css', css) + css, animo: 'normal' };
+    // 7. Listo
+    return { texto: fraseCamilly('listo', codigo.length) + 'Pulsa ▶ Comprobar y vemos qué dice el evaluador.', animo: 'normal' };
+}
+
+function actualizarCamilly(trasComprobar = false) {
+    const el = $('camilly');
+    if (!el || el.classList.contains('oculto')) return;
+    despertarCamilly();
+    const recienCamuflada = camuflarCamilly(estado.mapaId);
+    if (trasComprobar && estado.mensaje) {
+        const t = estado.mensaje.texto.replace(/^\S+\s/, '');
+        if (estado.mensaje.tipo === 'ok') { decirCamilly(fraseCamilly('feliz', t) + t, 'feliz'); return; }
+        if (estado.mensaje.tipo === 'error') { decirCamilly(t, 'alerta'); return; }
+        const r = estado.resultado;
+        if (r && r.delatores && r.delatores.length) {
+            const siguiente = consejoCamilly();
+            decirCamilly(`El evaluador todavía te ve en «${r.delatores[0]}». ${siguiente.texto}`, 'normal');
+            return;
+        }
+    }
+    const c = consejoCamilly();
+    decirCamilly((recienCamuflada ? '¡Web nueva! Me camuflo… ✨ ' : '') + c.texto, c.animo);
+}
+(function prepararCamilly() {
+    try { if (localStorage.getItem(PREFIJO_LOCAL + 'camilly_plegada') === '1') plegarCamilly(true); } catch (e) { /* nada */ }
+})();
 
 /* =============================================================================
    ARRANQUE
