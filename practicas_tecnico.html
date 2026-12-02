@@ -236,7 +236,8 @@ function encPanel(L,E,lv){
       h+='<div class="step"><div class="mt"><span>'+s.q+IA+'</span><span class="chip c">'+s.crit+'</span></div>';
       if(s.auto)h+='<div class="small" style="margin-top:4px">⏳ Se comprueba solo cuando lo hagas. Vale <b>'+s.pts+' puntos</b>.</div>';
       else if(s.chk)h+='<div class="chk">'+W.dev.map(function(d){return '<label><input type="checkbox" data-cb="'+s.id+'" value="'+d.id+'">'+esc(d.id)+'</label>'}).join("")+'</div><button class="btn ok sm" data-chk="'+lv+':'+s.id+'">Comprobar</button>';
-      else h+='<div class="ansrow"><input type="text" id="a_'+s.id+'" placeholder="Tu respuesta" autocomplete="off"><button class="btn ok" data-chk="'+lv+':'+s.id+'">Comprobar</button></div>';
+      else{var F=FMT[lv+":"+s.id]||["",""];h+=(F[0]?'<div class="small" style="margin-top:4px">✍️ <b>Cómo responder:</b> '+F[0]+'</div>':'')+'<div class="ansrow"><input type="text" id="a_'+s.id+'" placeholder="'+esc(F[1]||"Tu respuesta")+'" autocomplete="off"><button class="btn ok" data-chk="'+lv+':'+s.id+'">Comprobar</button></div>'}
+      if(x.msg)h+='<div class="warnbox" style="border-color:#b91c1c;background:#fee2e2">❌ '+esc(x.msg)+'</div>';
       h+='<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">';
       var nh=x.hints||0;for(var j=0;j<nh;j++)h+='<div class="warnbox" style="width:100%">💡 '+s.h[j]+'</div>';
       if(nh<s.h.length)h+='<button class="btn sm" data-hint="'+lv+':'+s.id+'">💡 Pista '+(nh+1)+' (−3)</button>';
@@ -254,24 +255,50 @@ function wirePanel(){
 function stepOf(E,id){return allSteps(E).filter(function(s){return s.id===id})[0]}
 function normAns(s){return norm(s).replace(/\/+$/,"").replace(/^["']|["']$/g,"").replace(/\s*(gb|€|euros?|ºc|°c|º|°|grados)$/,"").trim()}
 function grant(L,s){var x=L.m[s.id]||(L.m[s.id]={});if(x.ok)return;x.ok=true;x.t=Date.now();x.pts=Math.max(PEN.min,s.pts-PEN.wrong*(x.wrong||0)-PEN.hint*(x.hints||0));toast("✅ ¡Conseguido! +"+x.pts)}
+var NUMW={uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10};
+function num(v){var t=norm(v),m=/-?\d+(?:[.,]\d+)?/.exec(t);if(m)return parseFloat(m[0].replace(",","."));for(var k in NUMW)if(new RegExp("\\b"+k+"\\b").test(t))return NUMW[k];return NaN}
+function flat(v){return norm(v).replace(/[^a-z0-9._]/g,"")}
+function hhmm(v){var m=/(\d{1,2})\s*(?::|\.|,|h|y|\s)\s*(\d{2})/.exec(norm(v));return m?pad(+m[1])+":"+m[2]:null}
+/* Formato que se espera en cada pregunta: [texto de ayuda, ejemplo para la caja] */
+var FMT={
+ "1:ls":["Escribe solo un número.","Ej.: 3"],
+ "1:cat":["Copia la palabra tal cual, con sus números pegados.","Ej.: tuerca42"],
+ "1:hid":["El nombre del archivo, con el punto del principio.","Ej.: .secreto"],
+ "1:ssd":["El nombre del cliente.","Ej.: Marta"],
+ "1:price":["Solo el número de euros (sin céntimos).","Ej.: 45"],
+ "1:down":["La hora con dos puntos, como sale en el registro.","Ej.: 14:05"],
+ "2:cpu":["Marca y modelo, como sale en la BIOS. Vale también solo el modelo.","Ej.: Intel Core i5-10400"],
+ "2:ram":["El número de GB. La BIOS lo da en MB: divide entre 1024 y redondea al número entero.","Ej.: 8"],
+ "2:ssd":["El número de GB del disco que pone SSD.","Ej.: 500"]
+};
+/* Corrección flexible: true = bien · texto = mal, con explicación · false = mal */
+var JUDGE={
+ "1:ls":function(v,w){var n=num(v),ex=4+w.extra.length,files=ex+2;if(isNaN(n))return {f:"Escribe un número. (No te he quitado puntos)."};if(n===ex)return true;if(n===files||n===ex+1)return "Has contado también los archivos. Solo cuentan las carpetas: las que salen en azul y acaban en /.";return false},
+ "1:cat":function(v,w){return flat(v).indexOf(w.word)>=0},
+ "1:hid":function(v,w){var f=flat(v);if(f===w.hidden||f===w.hidden.slice(1)||f.indexOf(w.hidden)>=0)return true;if(f==="."||f===".."||f==="./"||f==="../")return "«.» y «..» no son archivos: son la carpeta actual y la de arriba. Busca otro nombre que empiece por punto.";return false},
+ "1:ssd":function(v,w){var t=norm(v);if(new RegExp("(^|[^a-z])"+w.ssd+"([^a-z]|$)").test(t))return true;var o=w.cli.filter(function(c){return c.n!==w.ssd&&new RegExp("(^|[^a-z])"+c.n+"([^a-z]|$)").test(t)})[0];if(o)return "Ese cliente pidió otra cosa. Lee la línea «Pedido» de cada archivo.";return false},
+ "1:price":function(v,w){var n=num(v);if(isNaN(n))return {f:"Escribe un número. (No te he quitado puntos)."};if(Math.round(n)===w.price)return true;if(Math.round(n)===30+w.price%25)return "Ese es el precio de la RAM, no el del SSD.";return false},
+ "1:down":function(v,w){var t=hhmm(v);if(t===w.down)return true;if(t===w.decoy)return "Esa es la caída de 2025. Necesitas el registro de 2026.";if(t)return "Esa hora no es la de la línea que pone WAN DOWN.";return {f:"No encuentro una hora en tu respuesta. Escríbela con dos puntos, por ejemplo 14:05. (No te he quitado puntos)."}},
+ "2:cpu":function(v,w){var a=flat(v).replace(/[._]/g,""),mdl=flat(w.cpu).replace(/[._]/g,"").replace(/^(intelcore|amdryzen)/,""),code=mdl.replace(/^[a-z]\d/,"").replace(/^\d/,"");
+   if(a.indexOf(mdl)>=0||(code.length>=4&&a.indexOf(code)>=0))return true;if(/^(intel|amd|intelcore|amdryzen|ryzen|core)$/.test(a))return "Falta el modelo: los números y letras que van detrás de la marca.";return false},
+ "2:ram":function(v,w){var n=num(v);if(isNaN(n))return {f:"Escribe un número de GB, por ejemplo 8. (No te he quitado puntos)."};if(n===w.ram||n===w.ram*1024||Math.round(n)===w.ram||Math.abs(n-w.ram*1.024)<0.06)return true;var mod=w.mods[0];if(n===mod&&w.ram!==mod)return "Eso es lo que tiene un solo módulo. Mira la memoria total (o suma todas las ranuras).";return false},
+ "2:ssd":function(v,w){var n=num(v),t=norm(v);if(isNaN(n))return {f:"Escribe un número. (No te he quitado puntos)."};if(n===w.ssdG||(w.ssdG===1000&&n===1&&/tb/.test(t)))return true;if(w.hasHdd&&(n===w.hddG||(w.hddG>=1000&&n===w.hddG/1000&&/tb/.test(t))))return "Ese es el disco duro (HDD), no el SSD. Mira bien qué pone al final de cada línea.";return false}
+};
 function check(lv,id){
-  var L=lv===1?ST.l1:ST.l2,E=lv===1?ENC1:ENC2,s=stepOf(E,id),x=L.m[id]||(L.m[id]={}),v,good,nv;
-  if(s.chk){v=Array.prototype.filter.call(document.querySelectorAll('[data-cb="'+id+'"]'),function(c){return c.checked}).map(function(c){return c.value}).sort().join(",");if(!v){toast("Marca al menos uno.");return}nv=v;good=s.ans(W)}
-  else{v=$("a_"+id).value.trim();if(!v){toast("Escribe algo primero.");return}good=s.ans(W).map(normAns);nv=normAns(v);
-    if(id==="ip"||id==="gw")nv=nv.replace(/\/\d+$/,"");
-    if(id==="down"){nv=nv.replace(/^(\d{1,2})[.h,](\d{2})$/,"$1:$2");if(/^\d:\d\d$/.test(nv))nv="0"+nv}
-    if(id==="ram"&&+nv===W.ram*1024)nv=String(W.ram);
-    if(id==="ssd"&&lv===2&&W.ssdG===1000&&/^1 ?tb$/.test(nv))nv="1000";
-    if(id==="cpu"){var a=nv.replace(/[^a-z0-9]/g,""),b=normAns(W.cpu).replace(/[^a-z0-9]/g,""),mdl=b.replace(/^(intelcore|amdryzen)/,"");if(a.indexOf(mdl)>=0&&a.length<=b.length+4)nv=good[0]}}
+  var L=lv===1?ST.l1:ST.l2,E=lv===1?ENC1:ENC2,s=stepOf(E,id),x=L.m[id]||(L.m[id]={}),v,r;
+  if(s.chk){v=Array.prototype.filter.call(document.querySelectorAll('[data-cb="'+id+'"]'),function(c){return c.checked}).map(function(c){return c.value}).sort().join(",");if(!v){toast("Marca al menos uno.");return}r=v===s.ans(W)[0]}
+  else{v=$("a_"+id).value.trim();if(!v){toast("Escribe algo primero.");return}
+    var J=JUDGE[lv+":"+id];r=J?J(v,W):s.ans(W).map(normAns).indexOf(normAns(v))>=0}
   ST.log.push([Date.now(),"ans",lv,id,v]);
-  if(good.indexOf(nv)>=0){x.ans=v;x.used=(s.ev||[]).every(evHit);grant(L,s);save();render()}
-  else{x.wrong=(x.wrong||0)+1;save();render();toast("❌ No es correcto (−3).")}
+  if(r&&r.f){x.msg=r.f;save();render();var i3=$("a_"+id);if(i3){i3.value=v;i3.focus()}return}
+  if(r===true){x.ans=v;x.msg="";x.used=(s.ev||[]).every(evHit);grant(L,s);save();render()}
+  else{x.wrong=(x.wrong||0)+1;x.msg=typeof r==="string"?r:"";save();render();toast("❌ No es correcto (−3).");var i2=$("a_"+id);if(i2){i2.value=v;i2.focus()}}
 }
 function evHit(e){var ev=ST.l1.ev;if(e==="catssd")return !!ev["cat:"+HOME+"/Clientes/cliente_"+W.ssd+".txt"];if(e==="pingall")return W.dev.every(function(d){return ev["ping:"+d.ip]});return !!ev[e]}
 
 /* ================= NIVEL 1 ================= */
 function render1(){
-  var h='<div class="card"><h2>⌨️ Nivel 1 · Terminal</h2><p class="small" style="margin:0">Esto es un ordenador con Linux, como MAX, pero <b>simulado</b>: no puedes romper nada. Escribe los comandos en la terminal negra y las respuestas a la izquierda. Cada fallo y cada pista te quitan 3 puntos.</p></div><div class="two"><div>';
+  var h='<div class="card"><h2>⌨️ Nivel 1 · Terminal</h2><p class="small" style="margin:0">Esto es un ordenador con Linux, como MAX, pero <b>simulado</b>: no puedes romper nada. Escribe los comandos en la terminal negra y las respuestas a la izquierda. Cada fallo y cada pista te quitan 3 puntos.</p>  <details style="margin-top:8px"'+(score(1)?'':' open')+'><summary><b>📘 Antes de empezar: cómo funciona una terminal</b></summary><ul class="small" style="margin:6px 0">  <li>Escribes una <b>orden</b> (un comando) y pulsas <b>Enter</b>. El ordenador contesta debajo.</li>  <li>A la izquierda del cursor ves dónde estás: <code>~</code> es tu <b>carpeta personal</b> (/home/tecnico). Si pone <code>~/Clientes</code>, estás dentro de Clientes.</li>  <li>Las <b>carpetas</b> salen en azul y acaban en <code>/</code>. Lo demás son <b>archivos</b>.</li>  <li>Hay que escribir los nombres <b>exactos</b>: <code>Clientes</code> no es lo mismo que <code>clientes</code>. Pulsa <b>Tab</b> y se completan solos.</li>  <li>Si te pierdes, <code>cd ~</code> te devuelve a tu carpeta personal.</li></ul></details></div><div class="two"><div>';
   h+=encPanel(ST.l1,ENC1,1);
   if(done(1))h+='<div class="okbox"><b>🎉 ¡Nivel 1 terminado!</b> Nota: '+String(nota(1)).replace(".",",")+'. Has usado '+ST.l1.ncmd+' comandos.<br><button class="btn go" id="go2" style="margin-top:6px">Ir al nivel 2 ▶</button></div>';
   else if(unlocked(2))h+='<div class="okbox"><b>🔓 Ya tienes un 5:</b> el nivel 2 está abierto. Puedes seguir aquí para subir nota o pasar al siguiente.<br><button class="btn go" id="go2" style="margin-top:6px">Ir al nivel 2 ▶</button></div>';
@@ -362,7 +389,7 @@ var BS=null;
 function today(){var d=new Date();return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
 function savedCfg(){return ST.l2.saved||{date:W.bdate,boot:["ssd","net","usb"],pw:false}}
 function render2(){
-  var h='<div class="card"><h2>🔧 Nivel 2 · BIOS</h2><p class="small" style="margin:0">La BIOS es el programa que arranca el ordenador antes que el sistema operativo. Dentro de ella <b>no funciona el ratón</b>, como en una de verdad: haz clic en la pantalla negra y usa el teclado. Si alguna tecla no te funciona, pulsa su nombre en la barra de abajo de la BIOS.</p></div><div class="two"><div>';
+  var h='<div class="card"><h2>🔧 Nivel 2 · BIOS</h2><p class="small" style="margin:0">La BIOS es el programa que arranca el ordenador antes que el sistema operativo. Dentro de ella <b>no funciona el ratón</b>, como en una de verdad: haz clic en la pantalla negra y usa el teclado. Si alguna tecla no te funciona, pulsa su nombre en la barra de abajo de la BIOS.</p>  <details style="margin-top:8px"'+(score(2)?'':' open')+'><summary><b>📘 Antes de empezar: lo que necesitas saber</b></summary><ul class="small" style="margin:6px 0">  <li><b>Entrar:</b> pulsa ⏻ Encender, haz clic en la pantalla negra y pulsa <b>Supr</b> (la tecla de borrar hacia delante, encima de las flechas) o <b>F2</b> mientras sale el logo. Tienes 5 segundos.</li>  <li><b>Moverte:</b> ← → cambian de pestaña (arriba), ↑ ↓ suben y bajan por las opciones, <b>Enter</b> entra en una opción y <b>Esc</b> vuelve atrás.</li>  <li><b>MB y GB:</b> la BIOS da la memoria en MB. 1 GB = 1024 MB, así que 8192 MB = 8 GB.</li>  <li><b>SSD y HDD:</b> los dos son discos. El SSD es el rápido y sin piezas que se mueven; el HDD es el disco duro de toda la vida.</li>  <li><b>Guardar:</b> los cambios no valen hasta que guardas con <b>F10</b> (o en la pestaña Salir) y confirmas con Enter.</li></ul></details></div><div class="two"><div>';
   h+=encPanel(ST.l2,ENC2,2);
   if(done(2))h+='<div class="okbox"><b>🎉 ¡Nivel 2 terminado!</b> Nota: '+String(nota(2)).replace(".",",")+'. Descarga el .json. Los niveles 3 y 4 se abren el jueves.</div>';
   h+='<details class="card"><summary><b>📖 Teclas de la BIOS</b></summary><table class="cheat"><tr><td><b>Supr</b> o <b>F2</b></td><td>Entrar en la BIOS (al encender)</td></tr><tr><td><b>← →</b></td><td>Cambiar de pestaña</td></tr><tr><td><b>↑ ↓</b></td><td>Moverse por las opciones</td></tr><tr><td><b>Enter</b></td><td>Elegir / cambiar / entrar en un submenú</td></tr><tr><td><b>Esc</b></td><td>Volver atrás</td></tr><tr><td><b>+ / −</b></td><td>Subir / bajar en el orden de arranque</td></tr><tr><td><b>F10</b></td><td>Guardar cambios y reiniciar</td></tr></table></details>';
@@ -496,5 +523,5 @@ $("pGo").onclick=function(){if(hash("pt-profe|"+norm($("pCode").value))!==PROFE)
 $("pCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("pGo").click()});
 $("bClear").onclick=function(){if(confirm("Se borra TODO tu progreso de este navegador. ¿Seguro?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 (function(){var old=load();if(old&&old.student){$("nm").value=old.student;$("bStart").disabled=false;$("bStart").textContent="▶ Seguir como "+old.student}})();
-window.__t={get ST(){return ST},get W(){return W},get BS(){return BS},exportObj:exportObj,today:today};
+window.__t={JUDGE:JUDGE,get ST(){return ST},get W(){return W},get BS(){return BS},exportObj:exportObj,today:today};
 })();</script></body></html>
