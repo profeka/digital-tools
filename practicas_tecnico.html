@@ -87,8 +87,10 @@ code{font-family:ui-monospace,Consolas,monospace;background:#e7e5e4;border:2px s
 #start .card{max-width:470px;width:92%;margin:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:60;font-weight:700}
 #toast.show{opacity:1}
+.ver{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:999px;padding:1px 12px 1px 4px;font-weight:800;font-size:14px;background:#fff}
+.ver i{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}
 </style></head><body>
-<header><h1>🧰 Prácticas de técnico</h1><span class="who" id="who"></span><b>Puntos: <span id="ptot">0</span></b>
+<header><h1>🧰 Prácticas de técnico</h1><span class="who" id="who"></span><span class="ver" title="Versión de la herramienta"><i style="background:aliceblue"></i>aliceblue</span><b>Nota: <span id="ptot">0</span></b>
 <button class="btn sm" id="bJson">💾 Descargar .json</button><button class="btn sm" id="bLoad">📂 Cargar</button><button class="btn sm danger" id="bClear">🗑️ Borrar</button><button class="btn sm" id="bProfe" title="Solo para el profe">🔑</button></header>
 <div id="profe" class="card hidden" style="max-width:520px;margin:12px auto"><b>🔑 Abrir un nivel (solo profe)</b><div class="ansrow"><input type="text" id="pCode" placeholder="Código del profe" autocomplete="off"><select id="pLv" style="font:inherit;border:3px solid #111;border-radius:6px"></select><button class="btn ok" id="pGo">Abrir</button></div><div class="small" id="pMsg"></div></div>
 <div id="start"><div class="card"><h2>🧰 Prácticas de técnico</h2>
@@ -148,6 +150,7 @@ function mkWorld(seed){
   w.temp=36+Math.floor(r()*26);w.fan=900+Math.floor(r()*900);
   w.bdate=pad(1+Math.floor(r()*28))+"/"+pad(1+Math.floor(r()*12))+"/2025";
   w.usb=pick(["Kingston DataTraveler","SanDisk Ultra","Verbatim Store'n'Go"],r);
+  var r2=rng(hash("wk|"+seed));w.wkey=pick(["taller","chispa","voltio","enchufe","router"],r2)+(1000+Math.floor(r2()*9000));
   return w;
 }
 function mkFS(w){
@@ -157,7 +160,7 @@ function mkFS(w){
   var home={
     "notas.txt":f("Bienvenido/a al taller.\nPalabra clave del día: "+w.word+"\nRecuerda: en Linux, las mayúsculas y las minúsculas son distintas."),
     "Documentos":d({"manual_bios.txt":f("Para entrar en la BIOS pulsa Supr o F2 justo al encender."),"presupuesto.txt":f("PRESUPUESTO DEL TALLER\nSSD 1 TB .......... "+w.price+" €\nRAM 16 GB ......... "+(30+w.price%25)+" €\nPasta térmica ..... 7 €\nMano de obra ...... 20 €/hora"),"inventario.txt":f(inv)}),
-    "Descargas":d({"driver_impresora.zip":{f:1,bin:1},"foto_placa.png":{f:1,bin:1}}),
+    "Descargas":d({"driver_impresora.zip":{f:1,bin:1},"foto_placa.png":{f:1,bin:1},".viejo":d({"copias":d({"wifi_taller.txt":f("Clave WiFi del taller: "+w.wkey+"\n(¡No se la deis a nadie!)")})})}),
     "Clientes":d(cli),
     "Logs":d({"2025":d({"router.log":f(log(w.decoy,"2025"))}),"2026":d({"router.log":f(log(w.down,"2026"))})})
   };
@@ -195,9 +198,10 @@ var ENC2=[
 ];
 
 /* ================= ESTADO ================= */
-var ST=null,W=null,FS=null,VIEW=1;
+var ST=null,W=null,FS=null,VIEW=1,LW=null,H4=null,H5=null,FS4=null;
+var VERNAME="aliceblue";/* versiones por colores CSS en orden alfabético: aliceblue, antiquewhite, aqua, aquamarine, azure, beige, bisque, black… */
 function blank(name){return {tool:TOOL,version:VER,student:name.trim(),seed:norm(name),started:Date.now(),
-  l1:{m:{},cwd:HOME,hist:[],ev:{},ncmd:0},l2:{m:{},saved:null,ev:{},boots:0},log:[]}}
+  l1:{m:{},cwd:HOME,hist:[],ev:{},ncmd:0},l2:{m:{},saved:null,ev:{},boots:0},l3:{m:{}},l4:{m:{},t:{cwd:HOME,hist:[],ev:{},ncmd:0}},l5:{m:{}},log:[]}}
 function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){if(!ST)return;ST.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){toast("⚠️ No se ha podido guardar: descarga el .json.")}}
 function allSteps(E){var a=[];E.forEach(function(e){e.steps.forEach(function(s){a.push(s)})});return a}
@@ -207,11 +211,13 @@ function lvlDone(L,E){return E.every(function(e){return encDone(L,e)})}
 var LEVELS=[
  {n:1,t:"Terminal",ic:"⌨️",d:"Muévete por Linux con comandos",max:100},
  {n:2,t:"BIOS",ic:"🔧",d:"Revisa y configura un PC por dentro",max:100},
- {n:3,t:"Licencias",ic:"📜",d:"¿Se puede copiar? ¿Se puede vender?",max:100,lock:"Se abre el jueves"},
- {n:4,t:"Casa conectada",ic:"🏠",d:"Asegura los aparatos de una casa",max:100,lock:"Se abre el jueves"},
- {n:5,t:"Reto extra",ic:"⭐",d:"Versión difícil para subir nota",max:100,lock:"Al terminar el nivel 4"}];
-function score(n){return n===1?lvlScore(ST.l1,ENC1):n===2?lvlScore(ST.l2,ENC2):0}
-function done(n){return n===1?lvlDone(ST.l1,ENC1):n===2?lvlDone(ST.l2,ENC2):false}
+ {n:3,t:"Licencias",ic:"📜",d:"¿Se puede copiar? ¿Se puede vender?",max:100},
+ {n:4,t:"Casa conectada",ic:"🏠",d:"Asegura los aparatos de una casa",max:100},
+ {n:5,t:"Reto extra",ic:"⭐",d:"Retos difíciles: hasta +1 en la nota",max:100}];
+function LE(n){return [null,[ST.l1,ENC1],[ST.l2,ENC2],[ST.l3,ENC3],[ST.l4,ENC4],[ST.l5,ENC5]][n]}
+function score(n){var z=LE(n);return lvlScore(z[0],z[1])}
+function done(n){var z=LE(n);return lvlDone(z[0],z[1])}
+function notaFinal(){var s4=0;for(var i=1;i<=4;i++)s4+=score(i);return Math.min(10,Math.round(s4/4+score(5)/10)/10)}
 var PROFE=751093029,PASS=50;
 function unlocked(n){var L=LEVELS[n-1];if(L.lock)return false;return n===1||score(n-1)>=PASS||!!(ST.unlock&&ST.unlock[n])}
 function nota(n){return Math.round(score(n))/10}
@@ -219,7 +225,7 @@ function drawMap(){
   var h="";LEVELS.forEach(function(L){var u=unlocked(L.n),dn=u&&done(L.n);
     var st=!u?"🔒 "+(L.lock||"Saca un 5 en el nivel "+(L.n-1)):(dn?"✅ ":"▶ ")+"Nota "+String(nota(L.n)).replace(".",",")+" / 10"+(ST.unlock&&ST.unlock[L.n]?" 🔑":"");
     h+='<button class="lv'+(!u?" lock":dn?" done":" on")+(VIEW===L.n?" sel":"")+'" data-lv="'+L.n+'"'+(u?"":" disabled")+'><span class="n">NIVEL '+L.n+'</span><span class="t">'+L.ic+" "+L.t+'</span><span class="d">'+L.d+'</span><span class="s">'+st+'</span></button>'});
-  $("map").innerHTML=h;$("ptot").textContent=score(1)+score(2);
+  $("map").innerHTML=h;$("ptot").textContent=String(notaFinal()).replace(".",",");
   Array.prototype.forEach.call(document.querySelectorAll("[data-lv]"),function(b){b.onclick=function(){VIEW=+b.getAttribute("data-lv");render()}});
 }
 
@@ -232,10 +238,10 @@ function encPanel(L,E,lv){
     h+='<div class="enc'+(dn?" done":"")+'"><h3><span>'+(dn?"✅ ":"📋 ")+'Encargo '+(ei+1)+' · '+esc(e.t)+'</span>'+(dn?'<span class="chip g">'+e.steps.reduce(function(a,s){return a+((L.m[s.id]||{}).pts||0)},0)+' pts</span>':'')+'</h3>';
     if(!dn)h+='<div class="encintro">'+e.intro+'</div>';
     e.steps.forEach(function(s){var x=L.m[s.id]||{};
-      if(x.ok){h+='<div class="step"><div class="mt"><span>✅ '+(s.auto?esc(stripTags(s.q).split(/[.:]/)[0]):'<code>'+esc(x.ans)+'</code>')+'</span><span><span class="chip g">'+x.pts+' pts</span> <span class="chip c">'+s.crit+'</span></span></div></div>';return}
-      h+='<div class="step"><div class="mt"><span>'+s.q+IA+'</span><span class="chip c">'+s.crit+'</span></div>';
+      if(x.ok){h+='<div class="step"><div class="mt"><span>✅ '+(s.auto?esc(stripTags(s.q).split(/[.:]/)[0]):s.chk?esc(stripTags(s.qf?s.qf():s.q).replace(/\s+/g," ").slice(0,70))+"…":'<code>'+esc(x.ans)+'</code>')+'</span><span><span class="chip g">'+x.pts+' pts</span> <span class="chip c">'+s.crit+'</span></span></div></div>';return}
+      h+='<div class="step"><div class="mt"><span>'+(s.qf?s.qf():s.q)+IA+'</span><span class="chip c">'+s.crit+'</span></div>';
       if(s.auto)h+='<div class="small" style="margin-top:4px">⏳ Se comprueba solo cuando lo hagas. Vale <b>'+s.pts+' puntos</b>.</div>';
-      else if(s.chk)h+='<div class="chk">'+W.dev.map(function(d){return '<label><input type="checkbox" data-cb="'+s.id+'" value="'+d.id+'">'+esc(d.id)+'</label>'}).join("")+'</div><button class="btn ok sm" data-chk="'+lv+':'+s.id+'">Comprobar</button>';
+      else if(s.chk){var op=s.opts?s.opts():W.dev.map(function(d){return [d.id,d.id]});h+=(s.fmt?'<div class="small" style="margin-top:4px">✍️ <b>Cómo responder:</b> '+s.fmt+'</div>':'')+'<div class="chk">'+op.map(function(o){return '<label><input type="'+(s.single?"radio":"checkbox")+'" name="cb_'+s.id+'" data-cb="'+s.id+'" value="'+o[0]+'">'+esc(o[1])+'</label>'}).join("")+'</div><button class="btn ok sm" data-chk="'+lv+':'+s.id+'">Comprobar</button>'}
       else{var F=FMT[lv+":"+s.id]||["",""];h+=(F[0]?'<div class="small" style="margin-top:4px">✍️ <b>Cómo responder:</b> '+F[0]+'</div>':'')+'<div class="ansrow"><input type="text" id="a_'+s.id+'" placeholder="'+esc(F[1]||"Tu respuesta")+'" autocomplete="off"><button class="btn ok" data-chk="'+lv+':'+s.id+'">Comprobar</button></div>'}
       if(x.msg)h+='<div class="warnbox" style="border-color:#b91c1c;background:#fee2e2">❌ '+esc(x.msg)+'</div>';
       h+='<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">';
@@ -250,7 +256,7 @@ function encPanel(L,E,lv){
 }
 function wirePanel(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-chk]"),function(b){var p=b.getAttribute("data-chk").split(":"),inp=$("a_"+p[1]);b.onclick=function(){check(+p[0],p[1])};if(inp)inp.addEventListener("keydown",function(e){if(e.key==="Enter")check(+p[0],p[1])})});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-hint]"),function(b){b.onclick=function(){var p=b.getAttribute("data-hint").split(":"),L=p[0]==="1"?ST.l1:ST.l2,x=L.m[p[1]]||(L.m[p[1]]={});x.hints=(x.hints||0)+1;ST.log.push([Date.now(),"hint",p[0],p[1]]);save();render();toast("💡 Pista abierta (−3)")}});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hint]"),function(b){b.onclick=function(){var p=b.getAttribute("data-hint").split(":"),L=LE(+p[0])[0],x=L.m[p[1]]||(L.m[p[1]]={});x.hints=(x.hints||0)+1;ST.log.push([Date.now(),"hint",p[0],p[1]]);save();render();toast("💡 Pista abierta (−3)")}});
 }
 function stepOf(E,id){return allSteps(E).filter(function(s){return s.id===id})[0]}
 function normAns(s){return norm(s).replace(/\/+$/,"").replace(/^["']|["']$/g,"").replace(/\s*(gb|€|euros?|ºc|°c|º|°|grados)$/,"").trim()}
@@ -269,10 +275,20 @@ var FMT={
  "1:down":["La hora con dos puntos, como sale en el registro.","Ej.: 14:05"],
  "2:cpu":["Marca y modelo, como sale en la BIOS. Vale también solo el modelo.","Ej.: Intel Core i5-10400"],
  "2:ram":["El número de GB. La BIOS lo da en MB: divide entre 1024 y redondea al número entero.","Ej.: 8"],
- "2:ssd":["El número de GB del disco que pone SSD.","Ej.: 500"]
+ "2:ssd":["El número de GB del disco que pone SSD.","Ej.: 500"],
+ "3:g2":["Título, autor y licencia.","Ej.: «Canción» de Ana López (CC BY)"],
+ "4:h1":["La IP con sus 4 números y puntos, sin la /24.","Ej.: 192.168.1.50"],
+ "4:h3":["La IP del intruso, con sus 4 números y puntos.","Ej.: 192.168.1.77"],
+ "5:r1":["La clave tal cual aparece en el archivo.","Ej.: clave123"],
+ "5:r2":["Responde sí o no y explica por qué en una frase.","Ej.: Sí/No, porque…"]
 };
 /* Corrección flexible: true = bien · texto = mal, con explicación · false = mal */
 var JUDGE={
+ "3:g2":function(v,w){var x=LW.res.filter(function(y){return y.t==="by"})[0],t=norm(v),nm=norm(x.a).split(" ");var au=nm.some(function(p){return p.length>2&&t.indexOf(p)>=0});var li=/cc[\s-]*by(?![\s-]*(nc|nd|sa))|creative commons.*(atribuci|reconocimiento|by)/.test(t);var bad=/cc[\s-]*by[\s-]*(nc|nd|sa)/.test(t);if(au&&li&&!bad)return true;if(bad)return "La licencia de ese recurso es CC BY a secas.";if(!au)return "Falta el nombre del autor.";return "Falta la licencia (CC BY)."},
+ "4:h1":function(v){return flat(v).indexOf(H4.ip)>=0},
+ "4:h3":function(v){var t=flat(v);if(t.indexOf(H4.intr.ip)>=0)return true;if(t.indexOf(norm(H4.intr.host).replace(/[^a-z0-9._]/g,""))>=0)return {f:"Ese es su nombre: escribe su IP. (No te he quitado puntos)."};if(H4.dev.some(function(d){return t.indexOf(d.ip)>=0&&t.length<=d.ip.length+2}))return "Ese aparato está en el inventario: es de la familia.";return false},
+ "5:r1":function(v,w){return flat(v).indexOf(w.wkey)>=0},
+ "5:r2":function(v){var t=norm(v);var no=/(^|[^a-z])no([^a-z]|$)/.test(t),why=/(comerc|anunci|dinero|gana|nc|cobr|monetiz|lucro|beneficio)/.test(t);if(no&&why)return true;if(no)return "Bien, pero explica por qué: ¿qué significa NC?";if(/(^|[^a-z])si([^a-z]|$)/.test(t))return "Fíjate en las letras de la licencia: ¿qué significa NC? ¿Un canal con anuncios gana dinero?";return {f:"Empieza respondiendo sí o no. (No te he quitado puntos)."}},
  "1:ls":function(v,w){var n=num(v),ex=4+w.extra.length,files=ex+2;if(isNaN(n))return {f:"Escribe un número. (No te he quitado puntos)."};if(n===ex)return true;if(n===files||n===ex+1)return "Has contado también los archivos. Solo cuentan las carpetas: las que salen en azul y acaban en /.";return false},
  "1:cat":function(v,w){return flat(v).indexOf(w.word)>=0},
  "1:hid":function(v,w){var f=flat(v);if(f===w.hidden||f===w.hidden.slice(1)||f.indexOf(w.hidden)>=0)return true;if(f==="."||f===".."||f==="./"||f==="../")return "«.» y «..» no son archivos: son la carpeta actual y la de arriba. Busca otro nombre que empiece por punto.";return false},
@@ -285,16 +301,16 @@ var JUDGE={
  "2:ssd":function(v,w){var n=num(v),t=norm(v);if(isNaN(n))return {f:"Escribe un número. (No te he quitado puntos)."};if(n===w.ssdG||(w.ssdG===1000&&n===1&&/tb/.test(t)))return true;if(w.hasHdd&&(n===w.hddG||(w.hddG>=1000&&n===w.hddG/1000&&/tb/.test(t))))return "Ese es el disco duro (HDD), no el SSD. Mira bien qué pone al final de cada línea.";return false}
 };
 function check(lv,id){
-  var L=lv===1?ST.l1:ST.l2,E=lv===1?ENC1:ENC2,s=stepOf(E,id),x=L.m[id]||(L.m[id]={}),v,r;
+  var L=LE(lv)[0],E=LE(lv)[1],s=stepOf(E,id),x=L.m[id]||(L.m[id]={}),v,r;
   if(s.chk){v=Array.prototype.filter.call(document.querySelectorAll('[data-cb="'+id+'"]'),function(c){return c.checked}).map(function(c){return c.value}).sort().join(",");if(!v){toast("Marca al menos uno.");return}r=v===s.ans(W)[0]}
   else{v=$("a_"+id).value.trim();if(!v){toast("Escribe algo primero.");return}
     var J=JUDGE[lv+":"+id];r=J?J(v,W):s.ans(W).map(normAns).indexOf(normAns(v))>=0}
   ST.log.push([Date.now(),"ans",lv,id,v]);
   if(r&&r.f){x.msg=r.f;save();render();var i3=$("a_"+id);if(i3){i3.value=v;i3.focus()}return}
-  if(r===true){x.ans=v;x.msg="";x.used=(s.ev||[]).every(evHit);grant(L,s);save();render()}
+  if(r===true){x.ans=v;x.msg="";x.used=(s.ev||[]).every(function(e){return evHit(e,lv)});grant(L,s);save();render()}
   else{x.wrong=(x.wrong||0)+1;x.msg=typeof r==="string"?r:"";save();render();toast("❌ No es correcto (−3).");var i2=$("a_"+id);if(i2){i2.value=v;i2.focus()}}
 }
-function evHit(e){var ev=ST.l1.ev;if(e==="catssd")return !!ev["cat:"+HOME+"/Clientes/cliente_"+W.ssd+".txt"];if(e==="pingall")return W.dev.every(function(d){return ev["ping:"+d.ip]});return !!ev[e]}
+function evHit(e,lv){if(lv===4){var e4=ST.l4.t.ev;if(e==="pingall")return H4.dev.every(function(d){return d.self||e4["ping:"+d.ip]});return !!e4[e]}if(e==="catwifi")return !!ST.l1.ev["cat:"+HOME+"/Descargas/.viejo/copias/wifi_taller.txt"];var ev=ST.l1.ev;if(e==="catssd")return !!ev["cat:"+HOME+"/Clientes/cliente_"+W.ssd+".txt"];if(e==="pingall")return W.dev.every(function(d){return ev["ping:"+d.ip]});return !!ev[e]}
 
 /* ================= NIVEL 1 ================= */
 function render1(){
@@ -304,35 +320,36 @@ function render1(){
   else if(unlocked(2))h+='<div class="okbox"><b>🔓 Ya tienes un 5:</b> el nivel 2 está abierto. Puedes seguir aquí para subir nota o pasar al siguiente.<br><button class="btn go" id="go2" style="margin-top:6px">Ir al nivel 2 ▶</button></div>';
   h+='<details class="card"><summary><b>📖 Chuleta de comandos</b></summary><table class="cheat"><tr><td><code>pwd</code></td><td>¿En qué carpeta estoy?</td></tr><tr><td><code>ls</code></td><td>Lista lo que hay en la carpeta</td></tr><tr><td><code>ls -a</code></td><td>Lista también los ocultos</td></tr><tr><td><code>cd Carpeta</code></td><td>Entra en una carpeta</td></tr><tr><td><code>cd ..</code></td><td>Sube a la carpeta de arriba</td></tr><tr><td><code>cd ~</code></td><td>Vuelve a tu carpeta personal</td></tr><tr><td><code>cat archivo</code></td><td>Enseña lo que hay dentro de un archivo</td></tr><tr><td><code>ip a</code></td><td>Tus direcciones de red (tu IP)</td></tr><tr><td><code>ip route</code></td><td>Tu puerta de enlace</td></tr><tr><td><code>ping IP</code></td><td>¿Me contesta ese aparato?</td></tr><tr><td><code>clear</code></td><td>Limpia la pantalla</td></tr><tr><td><code>help</code></td><td>Lista de comandos</td></tr><tr><td><b>Tab</b></td><td>Completa el nombre que estás escribiendo</td></tr><tr><td><b>↑ ↓</b></td><td>Repite comandos anteriores</td></tr></table></details>';
   h+='</div><div class="term"><div class="termh"><span>tecnico@taller-03 — Terminal</span><span>simulada</span></div><div id="tout"></div></div></div>';
-  $("body").innerHTML=h;initTerm();wirePanel();
+  useTerm("l1",ST.l1,FS,W,"taller-03");$("body").innerHTML=h;initTerm();wirePanel();
   if($("go2"))$("go2").onclick=function(){VIEW=2;render();window.scrollTo(0,0)};
 }
 
 /* ================= TERMINAL ================= */
-var HI=-1,TBUF=[];
-function node(path){var parts=path.split("/").filter(Boolean),n=FS;for(var i=0;i<parts.length;i++){if(!n.d||!n.k[parts[i]])return null;n=n.k[parts[i]]}return n}
-function resolve(p){var cwd=ST.l1.cwd;if(!p||p==="~")return HOME;if(p.indexOf("~/")===0)p=HOME+p.slice(1);
+var HI=-1,TBUF=[],TB={},T=null,TFS=null,NET=null,THOST="taller-03",TKEY="";
+function useTerm(key,st,fs,net,host){if(TKEY)TB[TKEY]=TBUF;TKEY=key;T=st;TFS=fs;NET=net;THOST=host;TBUF=TB[key]||[];if(!node(T.cwd))T.cwd=HOME}
+function node(path){var parts=path.split("/").filter(Boolean),n=TFS;for(var i=0;i<parts.length;i++){if(!n.d||!n.k[parts[i]])return null;n=n.k[parts[i]]}return n}
+function resolve(p){var cwd=T.cwd;if(!p||p==="~")return HOME;if(p.indexOf("~/")===0)p=HOME+p.slice(1);
   var base=p.charAt(0)==="/"?[]:cwd.split("/").filter(Boolean);p.split("/").forEach(function(s){if(!s||s===".")return;if(s==="..")base.pop();else base.push(s)});return "/"+base.join("/")}
 function short(p){return p===HOME?"~":p.indexOf(HOME+"/")===0?"~"+p.slice(HOME.length):p}
-function prompt(){return '<span class="pr">tecnico@taller-03</span>:<span class="pp">'+esc(short(ST.l1.cwd))+'</span>$ '}
+function prompt(){return '<span class="pr">tecnico@'+THOST+'</span>:<span class="pp">'+esc(short(T.cwd))+'</span>$ '}
 function out(html){TBUF.push(html);if(TBUF.length>400)TBUF.shift();var t=$("tout");if(!t||!$("tline"))return;var d=document.createElement("div");d.className="tl";d.innerHTML=html;t.insertBefore(d,$("tline"));t.scrollTop=1e9}
 function initTerm(){
   var t=$("tout");t.innerHTML=(TBUF.length?TBUF.map(function(x){return '<div class="tl">'+x+'</div>'}).join(""):'<div class="tl dim">Terminal simulada de Linux. Escribe <b>help</b> para ver los comandos.</div>')+'<div class="tl" id="tline"></div>';
-  setLine();t.scrollTop=1e9;HI=ST.l1.hist.length;
+  setLine();t.scrollTop=1e9;HI=T.hist.length;
   t.onclick=function(){if(window.getSelection&&String(window.getSelection()))return;var i=$("tin");if(i)i.focus()};
 }
 function setLine(){$("tline").innerHTML=prompt()+'<input id="tin" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Comando">';var inp=$("tin");
   inp.addEventListener("keydown",function(e){
     if(e.key==="Enter"){var v=inp.value;inp.value="";run(v);return}
-    if(e.key==="ArrowUp"){if(HI>0){HI--;inp.value=ST.l1.hist[HI]||""}e.preventDefault();return}
-    if(e.key==="ArrowDown"){if(HI<ST.l1.hist.length){HI++;inp.value=ST.l1.hist[HI]||""}e.preventDefault();return}
+    if(e.key==="ArrowUp"){if(HI>0){HI--;inp.value=T.hist[HI]||""}e.preventDefault();return}
+    if(e.key==="ArrowDown"){if(HI<T.hist.length){HI++;inp.value=T.hist[HI]||""}e.preventDefault();return}
     if(e.key==="Tab"){e.preventDefault();complete(inp);return}
     if(e.key==="l"&&e.ctrlKey){e.preventDefault();clearT()}})}
 function clearT(){TBUF=[];var t=$("tout"),l=$("tline");t.innerHTML="";t.appendChild(l);$("tin").focus()}
 function complete(inp){
   var v=inp.value,m=/^(.*\s)?(\S*)$/.exec(v),pre=m[1]||"",word=m[2]||"";
   if(!pre){var cmds=Object.keys(CMD).filter(function(c){return c.indexOf(word)===0});if(cmds.length===1)inp.value=cmds[0]+" ";return}
-  if(/^ping\s/.test(pre)){var dv=W.dev.map(function(d){return d.id}).filter(function(d){return d.indexOf(word)===0});if(dv.length===1){inp.value=pre+dv[0];return}}
+  if(/^ping\s/.test(pre)){var dv=NET.dev.map(function(d){return d.id}).filter(function(d){return d.indexOf(word)===0});if(dv.length===1){inp.value=pre+dv[0];return}}
   var slash=word.lastIndexOf("/"),dirp=slash>=0?word.slice(0,slash+1):"",part=slash>=0?word.slice(slash+1):word;
   var dn=node(resolve(dirp||"."));if(!dn||!dn.d)return;
   var c=Object.keys(dn.k).filter(function(k){return k.indexOf(part)===0&&(part.charAt(0)==="."||k.charAt(0)!==".")});
@@ -341,9 +358,9 @@ function complete(inp){
 }
 function run(v){
   out(prompt()+esc(v));var s=v.trim();if(!s)return;
-  ST.l1.hist.push(s);if(ST.l1.hist.length>300)ST.l1.hist.shift();HI=ST.l1.hist.length;ST.l1.ncmd++;
+  T.hist.push(s);if(T.hist.length>300)T.hist.shift();HI=T.hist.length;T.ncmd++;
   var a=s.split(/\s+/),c=a[0],fn=CMD[c];
-  if(fn)fn(a.slice(1),ST.l1.ev);
+  if(fn)fn(a.slice(1),T.ev);
   else if(/^cd\.\.$/.test(c))out('<span class="err">orden no encontrada: '+esc(c)+'</span>  <span class="dim">¿Querías decir <b>cd ..</b>? En Linux hace falta el espacio.</span>');
   else if(/^(dir|ipconfig|cls|type)$/i.test(c))out('<span class="err">orden no encontrada: '+esc(c)+'</span>  <span class="dim">Eso es de Windows. En Linux: <b>'+({dir:"ls",ipconfig:"ip a",cls:"clear",type:"cat"})[c.toLowerCase()]+'</b></span>');
   else if(CMD[c.toLowerCase()])out('<span class="err">orden no encontrada: '+esc(c)+'</span>  <span class="dim">En Linux importan las mayúsculas: prueba <b>'+esc(c.toLowerCase())+'</b></span>');
@@ -351,35 +368,39 @@ function run(v){
   save();
 }
 function lsOut(n,all){var k=Object.keys(n.k).sort(function(a,b){return a.replace(/^\./,"").localeCompare(b.replace(/^\./,""))});if(!all)k=k.filter(function(x){return x.charAt(0)!=="."});var l=(all?['<span class="dir">./</span>','<span class="dir">../</span>']:[]).concat(k.map(function(x){return n.k[x].d?'<span class="dir">'+esc(x)+'/</span>':esc(x)}));return l.join("   ")||'<span class="dim">(carpeta vacía)</span>'}
-function findCase(p){var path=resolve(p),parts=path.split("/").filter(Boolean),n=FS,real=[];for(var i=0;i<parts.length;i++){if(!n.d)return null;var k=Object.keys(n.k).filter(function(x){return x.toLowerCase()===parts[i].toLowerCase()})[0];if(!k)return null;real.push(k);n=n.k[k]}var r="/"+real.join("/");return r===path?null:short(r)}
+function findCase(p){var path=resolve(p),parts=path.split("/").filter(Boolean),n=TFS,real=[];for(var i=0;i<parts.length;i++){if(!n.d)return null;var k=Object.keys(n.k).filter(function(x){return x.toLowerCase()===parts[i].toLowerCase()})[0];if(!k)return null;real.push(k);n=n.k[k]}var r="/"+real.join("/");return r===path?null:short(r)}
 var CMD={
- help:function(){out('Comandos: <b>pwd</b> · <b>ls</b> [-a] [carpeta] · <b>cd</b> carpeta · <b>cat</b> archivo · <b>ip a</b> · <b>ip route</b> · <b>ping</b> IP · <b>clear</b> · <b>whoami</b> · <b>history</b>\n<span class="dim">Tab completa nombres. ↑ ↓ repiten comandos.</span>')},
- pwd:function(a,ev){out(esc(ST.l1.cwd));ev.pwd=1},
+ help:function(){out('Comandos: '+(NET&&NET.intr?'<b>escanear</b> · ':'')+'<b>pwd</b> · <b>ls</b> [-a] [carpeta] · <b>cd</b> carpeta · <b>cat</b> archivo · <b>ip a</b> · <b>ip route</b> · <b>ping</b> IP · <b>clear</b> · <b>whoami</b> · <b>history</b>\n<span class="dim">Tab completa nombres. ↑ ↓ repiten comandos.</span>')},
+ escanear:function(a,ev){if(!NET.intr){out('<span class="err">escanear: este ordenador no tiene esa herramienta</span>');return}
+   var cfg=ST.l4.h,rows=NET.dev.filter(function(d){return d.ok||(cfg&&cfg.d[d.id]&&cfg.d[d.id].on)}).map(function(d){return [d.ip,d.mac,d.self?"portatil-garcia (este equipo)":d.id]});
+   var kicked=cfg&&cfg.wifi;if(!kicked)rows.push([NET.intr.ip,NET.intr.mac,NET.intr.host]);rows.sort(function(x,y){return +x[0].split(".")[3]-+y[0].split(".")[3]});
+   out("Escaneando 192.168."+NET.net+".0/24…\n\n"+("IP                ").slice(0,18)+("MAC                  ").slice(0,20)+"NOMBRE\n"+rows.map(function(r){return (r[0]+"                  ").slice(0,18)+(r[1]+"                    ").slice(0,20)+esc(r[2])}).join("\n")+"\n\n"+rows.length+" aparatos conectados."+(kicked?'\n<span class="dim">('+esc(NET.intr.host)+' ya no está: se le cambió la clave de la WiFi)</span>':''));ev.scan=1},
+ pwd:function(a,ev){out(esc(T.cwd));ev.pwd=1},
  whoami:function(){out("tecnico")},
  echo:function(a){out(esc(a.join(" ")))},
- history:function(){out(ST.l1.hist.map(function(h,i){return ("   "+(i+1)).slice(-4)+"  "+esc(h)}).join("\n"))},
+ history:function(){out(T.hist.map(function(h,i){return ("   "+(i+1)).slice(-4)+"  "+esc(h)}).join("\n"))},
  clear:function(){clearT()},
  ls:function(a,ev){var all=false,p=null;a.forEach(function(x){if(/^-[a-z]*a/.test(x))all=true;else if(x.charAt(0)!=="-")p=x});
    var path=resolve(p||"."),n=node(path);if(!n){out('<span class="err">ls: no se puede acceder a \''+esc(p)+'\': No existe el archivo o el directorio</span>'+(findCase(p)?'  <span class="dim">¿Quizás <b>'+esc(findCase(p))+'</b>?</span>':''));return}
    if(!n.d){out(esc(p));return}out(lsOut(n,all));ev[(all?"lsa:":"ls:")+path]=1;if(all)ev["ls:"+path]=1},
  cd:function(a){var p=a[0],path=resolve(p),n=node(path);if(!n){out('<span class="err">cd: '+esc(p)+': No existe el archivo o el directorio</span>'+(findCase(p)?'  <span class="dim">¿Quizás <b>'+esc(findCase(p))+'</b>? Ojo con las mayúsculas.</span>':''));return}
    if(!n.d){out('<span class="err">cd: '+esc(p)+': No es un directorio</span>  <span class="dim">Para leer un archivo usa <b>cat</b>.</span>');return}
-   ST.l1.cwd=path;setLine();$("tin").focus()},
+   T.cwd=path;setLine();$("tin").focus()},
  cat:function(a,ev){if(!a.length){out('<span class="err">cat: falta el nombre del archivo</span>');return}
    a.forEach(function(p){var path=resolve(p),n=node(path);if(!n){out('<span class="err">cat: '+esc(p)+': No existe el archivo o el directorio</span>'+(findCase(p)?'  <span class="dim">¿Quizás <b>'+esc(findCase(p))+'</b>?</span>':''));return}
      if(n.d){out('<span class="err">cat: '+esc(p)+': Es un directorio</span>  <span class="dim">Para entrar usa <b>cd</b>.</span>');return}
      if(n.bin){out('<span class="dim">(archivo binario: no es texto, cat no lo puede enseñar)</span>');return}
      out(esc(n.c));ev["cat:"+path]=1})},
  ip:function(a,ev){var s=(a[0]||"").toLowerCase();
-   if(s==="a"||s==="addr"||s==="address"){out('1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n2: enp3s0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc fq_codel state UP\n    link/ether '+W.mac+' brd ff:ff:ff:ff:ff:ff\n    inet '+W.ip+'/24 brd 192.168.'+W.net+'.255 scope global dynamic enp3s0\n    inet6 fe80::3e52:82ff:fe1a:2b3c/64 scope link');ev.ipa=1}
-   else if(s==="route"||s==="r"){out('default via '+W.gw+' dev enp3s0 proto dhcp metric 100\n192.168.'+W.net+'.0/24 dev enp3s0 proto kernel scope link src '+W.ip);ev.iproute=1}
+   if(s==="a"||s==="addr"||s==="address"){out('1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n2: enp3s0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc fq_codel state UP\n    link/ether '+NET.mac+' brd ff:ff:ff:ff:ff:ff\n    inet '+NET.ip+'/24 brd 192.168.'+NET.net+'.255 scope global dynamic enp3s0\n    inet6 fe80::3e52:82ff:fe1a:2b3c/64 scope link');ev.ipa=1}
+   else if(s==="route"||s==="r"){out('default via '+NET.gw+' dev enp3s0 proto dhcp metric 100\n192.168.'+NET.net+'.0/24 dev enp3s0 proto kernel scope link src '+NET.ip);ev.iproute=1}
    else out('<span class="err">Uso: ip a  |  ip route</span>')},
- ping:function(a,ev){var h=a.filter(function(x){return x.charAt(0)!=="-"})[0];if(!h){out('<span class="err">ping: falta la dirección. Ejemplo: ping '+W.gw+'</span>');return}
-   var ip=h,dv=W.dev.filter(function(d){return d.id===h.toLowerCase()})[0];if(dv)ip=dv.ip;else if(/^(www\.)?google\.com$/.test(h))ip="142.250.184.14";else if(h==="localhost")ip="127.0.0.1";
+ ping:function(a,ev){var h=a.filter(function(x){return x.charAt(0)!=="-"})[0];if(!h){out('<span class="err">ping: falta la dirección. Ejemplo: ping '+NET.gw+'</span>');return}
+   var ip=h,dv=NET.dev.filter(function(d){return d.id===h.toLowerCase()})[0];if(dv)ip=dv.ip;else if(/^(www\.)?google\.com$/.test(h))ip="142.250.184.14";else if(h==="localhost")ip="127.0.0.1";
    if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){out('<span class="err">ping: '+esc(h)+': Nombre o servicio desconocido</span>');return}
-   var d2=W.dev.filter(function(d){return d.ip===ip})[0];ev["ping:"+ip]=1;
-   var good=d2?d2.ok:[W.ip,"127.0.0.1","8.8.8.8","1.1.1.1","142.250.184.14"].indexOf(ip)>=0,r=rng(hash(ip+ST.seed)),lines=["PING "+esc(h)+" ("+ip+") 56(84) bytes of data."];
-   for(var i=1;i<=4;i++){if(good){var ms=(/^192|^127/.test(ip)?0.3+r()*2:9+r()*12).toFixed(1);lines.push("64 bytes from "+ip+": icmp_seq="+i+" ttl=64 time="+ms+" ms")}else lines.push('<span class="err">From '+W.ip+' icmp_seq='+i+' Destination Host Unreachable</span>')}
+   var d2=NET.dev.filter(function(d){return d.ip===ip})[0];ev["ping:"+ip]=1;if(d2&&NET===H4&&ST.l4.h&&ST.l4.h.d[d2.id]&&ST.l4.h.d[d2.id].on)d2={ok:true};
+   var good=d2?d2.ok:[NET.ip,"127.0.0.1","8.8.8.8","1.1.1.1","142.250.184.14"].indexOf(ip)>=0,r=rng(hash(ip+ST.seed)),lines=["PING "+esc(h)+" ("+ip+") 56(84) bytes of data."];
+   for(var i=1;i<=4;i++){if(good){var ms=(/^192|^127/.test(ip)?0.3+r()*2:9+r()*12).toFixed(1);lines.push("64 bytes from "+ip+": icmp_seq="+i+" ttl=64 time="+ms+" ms")}else lines.push('<span class="err">From '+NET.ip+' icmp_seq='+i+' Destination Host Unreachable</span>')}
    lines.push("","--- "+esc(h)+" ping statistics ---",good?'4 packets transmitted, 4 received, <span class="ok2">0% packet loss</span>':'4 packets transmitted, 0 received, <span class="err">100% packet loss</span>');
    var inp=$("tin");if(inp)inp.disabled=true;var k=0;(function step(){out(lines[k]);k++;if(k<lines.length)setTimeout(step,k<5?220:30);else{var i2=$("tin");if(i2){i2.disabled=false;i2.focus()}}})()}
 };
@@ -391,10 +412,12 @@ function savedCfg(){return ST.l2.saved||{date:W.bdate,boot:["ssd","net","usb"],p
 function render2(){
   var h='<div class="card"><h2>🔧 Nivel 2 · BIOS</h2><p class="small" style="margin:0">La BIOS es el programa que arranca el ordenador antes que el sistema operativo. Dentro de ella <b>no funciona el ratón</b>, como en una de verdad: haz clic en la pantalla negra y usa el teclado. Si alguna tecla no te funciona, pulsa su nombre en la barra de abajo de la BIOS.</p>  <details style="margin-top:8px"'+(score(2)?'':' open')+'><summary><b>📘 Antes de empezar: lo que necesitas saber</b></summary><ul class="small" style="margin:6px 0">  <li><b>Entrar:</b> pulsa ⏻ Encender, haz clic en la pantalla negra y pulsa <b>Supr</b> (la tecla de borrar hacia delante, encima de las flechas) o <b>F2</b> mientras sale el logo. Tienes 5 segundos.</li>  <li><b>Moverte:</b> ← → cambian de pestaña (arriba), ↑ ↓ suben y bajan por las opciones, <b>Enter</b> entra en una opción y <b>Esc</b> vuelve atrás.</li>  <li><b>MB y GB:</b> la BIOS da la memoria en MB. 1 GB = 1024 MB, así que 8192 MB = 8 GB.</li>  <li><b>SSD y HDD:</b> los dos son discos. El SSD es el rápido y sin piezas que se mueven; el HDD es el disco duro de toda la vida.</li>  <li><b>Guardar:</b> los cambios no valen hasta que guardas con <b>F10</b> (o en la pestaña Salir) y confirmas con Enter.</li></ul></details></div><div class="two"><div>';
   h+=encPanel(ST.l2,ENC2,2);
-  if(done(2))h+='<div class="okbox"><b>🎉 ¡Nivel 2 terminado!</b> Nota: '+String(nota(2)).replace(".",",")+'. Descarga el .json. Los niveles 3 y 4 se abren el jueves.</div>';
+  if(done(2))h+='<div class="okbox"><b>🎉 ¡Nivel 2 terminado!</b> Nota: '+String(nota(2)).replace(".",",")+'. Descarga el .json de vez en cuando.<br><button class="btn go" id="goN" style="margin-top:6px">Ir al nivel 3 ▶</button></div>';
+  else if(unlocked(3))h+='<div class="okbox"><b>🔓 Ya tienes un 5:</b> el nivel 3 está abierto.<br><button class="btn go" id="goN" style="margin-top:6px">Ir al nivel 3 ▶</button></div>';
   h+='<details class="card"><summary><b>📖 Teclas de la BIOS</b></summary><table class="cheat"><tr><td><b>Supr</b> o <b>F2</b></td><td>Entrar en la BIOS (al encender)</td></tr><tr><td><b>← →</b></td><td>Cambiar de pestaña</td></tr><tr><td><b>↑ ↓</b></td><td>Moverse por las opciones</td></tr><tr><td><b>Enter</b></td><td>Elegir / cambiar / entrar en un submenú</td></tr><tr><td><b>Esc</b></td><td>Volver atrás</td></tr><tr><td><b>+ / −</b></td><td>Subir / bajar en el orden de arranque</td></tr><tr><td><b>F10</b></td><td>Guardar cambios y reiniciar</td></tr></table></details>';
   h+='</div><div class="pc"><div class="pch"><span>🖥️ Ordenador del cliente</span><span><button class="btn sm" id="pwr">⏻ Encender</button> <button class="btn sm" id="rst">🔄 Reiniciar</button></span></div><div id="scr" tabindex="0"></div></div></div>';
   $("body").innerHTML=h;wirePanel();
+  if($("goN"))$("goN").onclick=function(){VIEW=3;render();window.scrollTo(0,0)};
   $("pwr").onclick=boot;$("rst").onclick=boot;
   $("scr").addEventListener("keydown",bkey);
   if(!BS)BS={mode:"off"};drawScr();
@@ -493,24 +516,213 @@ document.addEventListener("keydown",function(e){
 },true);
 setInterval(function(){if(BS&&BS.mode==="bios"&&!BS.dlg&&BS.tab===0&&!BS.sub){var d=new Date();BS.clock=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());drawScr()}},1000);
 
+/* ================= NIVEL 3: LICENCIAS ================= */
+var PTYPES={
+ gpl:{lic:"Libre · GPL",ic:"🟢",txt:"Puedes instalarlo en todos los ordenadores que quieras, copiarlo y regalarlo, y tienes su código para cambiarlo. Incluso puedes venderlo, siempre que lo que entregues siga siendo libre y lleve su código.",ok:["inst","vender","mod","regalar"]},
+ free:{lic:"Freeware (gratis)",ic:"🟡",txt:"Es gratis: se puede instalar en todos los ordenadores que quieras y pasárselo a otras personas, siempre gratis. No se puede vender. Su código no está disponible, así que no se puede modificar.",ok:["inst","regalar"]},
+ prop1:{lic:"Propietario · licencia para 1 equipo",ic:"🔴",txt:"El cliente ha comprado una licencia para UN solo ordenador. Está prohibido instalarlo en más equipos, copiarlo, regalarlo, revenderlo o modificarlo.",ok:[]},
+ prop10:{lic:"Propietario · licencia para 10 equipos",ic:"🟠",txt:"El cliente ha comprado una licencia de empresa para 10 ordenadores. Puede instalarlo en esos 10, pero está prohibido regalar copias, revenderlo o modificarlo.",ok:["inst"]}};
+var ACTS=[["inst","Instalarlo en los 10 ordenadores de su oficina"],["vender","Venderle copias a otra empresa"],["mod","Modificarlo para adaptarlo a su trabajo"],["regalar","Darle una copia gratis a un amigo"],["nada","Nada de lo anterior"]];
+var PNAMES=["OfiLibre","PintaMás","VidMix","ZipZap","NotaRápida","EscudoAV","FotoEstudio","CalcPlus","MapaMental","TeclaFácil"];
+var RTYPES={cc0:{lic:"CC0 · dominio público",use:true},by:{lic:"CC BY",use:true},bysa:{lic:"CC BY-SA",use:true},bync:{lic:"CC BY-NC",use:false},bynd:{lic:"CC BY-ND",use:false},copy:{lic:"© Todos los derechos reservados",use:false}};
+var MUS=["Amanecer en la ciudad","Ritmo de taller","Bucle eléctrico","Café y lluvia","Luces de neón","Paseo en bici"],FOT=["Placa base de cerca","Atardecer en la sierra","Teclado retro","Ciudad de noche","Cables de colores","Taller vacío"];
+var AUTH=["Marta Ruiz","Leo Sanz","Aitana Gil","Bruno Vela","Irene Mora","Samuel Díaz","Nora Peña","Pablo Ortiz"];
+function mkLic(seed){var r=rng(hash("lic|"+seed)),L={};
+  var ty=shuffle(Object.keys(PTYPES),r).slice(0,3),nm=shuffle(PNAMES,r);L.progs=ty.map(function(t,i){return {t:t,n:nm[i]}});
+  var rt=shuffle(Object.keys(RTYPES),r),mu=shuffle(MUS,r),fo=shuffle(FOT,r),au=shuffle(AUTH,r);
+  L.res=rt.map(function(t,i){var m=i%2===0;return {id:"r"+i,t:t,k:m?"🎵 Música":"🖼️ Foto",title:m?mu[i]:fo[i],a:au[i]}});
+  return L}
+function progAns(p){var ok=PTYPES[p.t].ok;return ok.length?ok.slice().sort().join(","):"nada"}
+var LICHELP='<details class="card" open><summary><b>📘 Chuleta de licencias</b></summary><table class="cheat">'+
+ '<tr><td><b>© Todos los derechos reservados</b></td><td>No se puede usar sin pedir permiso al autor.</td></tr>'+
+ '<tr><td><b>CC0 · dominio público</b></td><td>Se puede usar para lo que quieras, sin pedir permiso ni citar.</td></tr>'+
+ '<tr><td><b>CC</b> (Creative Commons)</td><td>El autor deja usarlo gratis con condiciones. Cada letra es una condición:</td></tr>'+
+ '<tr><td>&nbsp;&nbsp;<b>BY</b></td><td>Hay que decir quién es el autor (dar crédito).</td></tr>'+
+ '<tr><td>&nbsp;&nbsp;<b>NC</b></td><td>No comercial: no se puede usar para ganar dinero (anuncios, ventas…).</td></tr>'+
+ '<tr><td>&nbsp;&nbsp;<b>ND</b></td><td>Sin obras derivadas: no se puede cambiar, ni recortar, ni mezclar.</td></tr>'+
+ '<tr><td>&nbsp;&nbsp;<b>SA</b></td><td>Compartir igual: lo que hagas con él tiene que llevar la misma licencia.</td></tr>'+
+ '<tr><td><b>Software libre</b></td><td>Se puede usar, copiar, estudiar, cambiar y redistribuir. Libre no siempre significa gratis.</td></tr>'+
+ '<tr><td><b>Freeware</b></td><td>Gratis, pero sin el código y con sus propias condiciones.</td></tr>'+
+ '<tr><td><b>Propietario</b></td><td>Pagas por usarlo en las condiciones que diga la licencia; casi todo lo demás está prohibido.</td></tr></table></details>';
+function progStep(i){return {id:"p"+(i+1),crit:"4.1",pts:15,chk:true,
+  qf:function(){var p=LW.progs[i];return "Un cliente quiere usar <b>"+esc(p.n)+"</b> ("+PTYPES[p.t].lic+"). Lee su licencia en la mesa de trabajo. <b>¿Qué puede hacer con él?</b>"},
+  fmt:"Marca todo lo que permite la licencia. Si no permite nada, marca «Nada de lo anterior».",
+  opts:function(){return ACTS},ans:function(){return [progAns(LW.progs[i])]},
+  h:["Lee la ficha del programa en la mesa de trabajo: ahí pone lo que se puede y lo que no.","Instalar en varios equipos, vender, modificar y regalar son cosas distintas: mira cada una por separado."]}}
+var ENC3=[
+ {id:"F",t:"Programas para los clientes",intro:"Antes de instalarle un programa a un cliente, un buen técnico mira la licencia: hay cosas que no se pueden hacer aunque sean técnicamente posibles.",steps:[progStep(0),progStep(1),progStep(2)]},
+ {id:"G",t:"El vídeo del taller",intro:"El taller va a subir a YouTube un vídeo promocional, <b>con anuncios</b> (o sea, para ganar dinero). En el montaje se van a <b>recortar y mezclar</b> las canciones y las fotos. Mira la mesa de trabajo y la chuleta.",steps:[
+  {id:"g1",crit:"4.1",pts:20,chk:true,q:"<b>¿Qué recursos se pueden usar en el vídeo?</b>",fmt:"Marca todos los que se puedan usar (para ganar dinero y modificándolos).",
+   opts:function(){return LW.res.map(function(x){return [x.id,x.k.split(" ")[0]+" «"+x.title+"»"]})},ans:function(){return [LW.res.filter(function(x){return RTYPES[x.t].use}).map(function(x){return x.id}).sort().join(",")]},
+   h:["Con anuncios = uso comercial: NC no vale. Si lo recortas o mezclas = lo modificas: ND no vale.","Tampoco vale lo que tiene todos los derechos reservados. Quedan tres."]},
+  {id:"g2",crit:"2.3",pts:20,qf:function(){var x=LW.res.filter(function(y){return y.t==="by"})[0];return "Vais a usar «"+esc(x.title)+"», que es <b>CC BY</b>. <b>Escribe el crédito que tiene que aparecer en el vídeo.</b>"},
+   h:["BY significa que hay que decir quién es el autor.","Pon el título, el nombre del autor y la licencia, por ejemplo: «Título» de Nombre Apellido (CC BY)."]},
+  {id:"g3",crit:"2.3",pts:15,chk:true,single:true,qf:function(){var x=LW.res.filter(function(y){return y.t==="bysa"})[0];return "Si en el vídeo usáis «"+esc(x.title)+"», que es <b>CC BY-SA</b>, <b>¿con qué licencia tiene que publicarse el vídeo?</b>"},fmt:"Elige una.",
+   opts:function(){return [["bysa","Con CC BY-SA, la misma"],["libre","Con la que queramos"],["copy","Con © todos los derechos reservados"],["bync","Con CC BY-NC"]]},ans:function(){return ["bysa"]},
+   h:["Mira qué significa SA en la chuleta.","SA = compartir igual."]}]}
+];
+function licDesk(){
+  var h='<div class="card" style="position:sticky;top:10px"><h3>🗂️ Mesa de trabajo</h3><div class="small" style="margin-bottom:6px"><b>Programas de los clientes</b></div>';
+  LW.progs.forEach(function(p){var T=PTYPES[p.t];h+='<div class="enc" style="padding:8px 10px;margin-bottom:8px;box-shadow:3px 3px 0 #111"><b>💿 '+esc(p.n)+'</b> <span class="chip">'+T.ic+" "+esc(T.lic)+'</span><div class="small" style="margin-top:4px">📄 '+esc(T.txt)+'</div></div>'});
+  h+='<div class="small" style="margin:10px 0 6px"><b>Recursos para el vídeo</b></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  LW.res.forEach(function(x){h+='<div class="enc" style="padding:6px 8px;margin:0;box-shadow:3px 3px 0 #111"><div class="small">'+x.k+'</div><b>«'+esc(x.title)+'»</b><div class="small">de '+esc(x.a)+'</div><span class="chip" style="background:#fef9c3;margin-top:4px">'+esc(RTYPES[x.t].lic)+'</span></div>'});
+  return h+'</div></div>';
+}
+function render3(){
+  var h='<div class="card"><h2>📜 Nivel 3 · Licencias</h2><p class="small" style="margin:0">Un programa, una canción o una foto tienen dueño. La <b>licencia</b> dice qué se puede hacer con ellos. A la derecha tienes la <b>mesa de trabajo</b> con todo lo que necesitas; debajo de las preguntas, la <b>chuleta</b>.</p></div><div class="two"><div>';
+  h+=encPanel(ST.l3,ENC3,3);
+  if(done(3))h+='<div class="okbox"><b>🎉 ¡Nivel 3 terminado!</b> Nota: '+String(nota(3)).replace(".",",")+'.<br><button class="btn go" id="goN" style="margin-top:6px">Ir al nivel 4 ▶</button></div>';
+  else if(unlocked(4))h+='<div class="okbox"><b>🔓 Ya tienes un 5:</b> el nivel 4 está abierto.<br><button class="btn go" id="goN" style="margin-top:6px">Ir al nivel 4 ▶</button></div>';
+  h+=LICHELP+'</div><div>'+licDesk()+'</div></div>';
+  $("body").innerHTML=h;wirePanel();if($("goN"))$("goN").onclick=function(){VIEW=4;render();window.scrollTo(0,0)};
+}
+
+/* ================= NIVEL 4: CASA CONECTADA ================= */
+var INTRU=["Galaxy-A14","iPhone-de-Javi","PC-VECINO","Redmi-Note-12","Tablet-Lenovo"];
+function mkHouse(seed,v){var r=rng(hash(v+"|"+seed)),H={v:v};
+  H.net=20+Math.floor(r()*70);H.host=100+Math.floor(r()*90);H.ip="192.168."+H.net+"."+H.host;H.gw="192.168."+H.net+".1";
+  H.mac="5c:aa:fd:"+[0,0,0].map(function(){return ("0"+Math.floor(r()*256).toString(16)).slice(-2)}).join(":");
+  var spec=v==="casa"?[
+   {id:"router",n:"Router",ic:"📡",room:"Salón",kind:"router",pw:"admin",fw:[2.1,2.4]},
+   {id:"tele",n:"Tele inteligente",ic:"📺",room:"Salón",kind:"iot",fw:[3.0,3.2]},
+   {id:"altavoz",n:"Altavoz inteligente",ic:"🔊",room:"Cocina",kind:"iot",fw:[5.1,r()<.5?5.3:5.1]},
+   {id:"camara",n:"Cámara de la entrada",ic:"📷",room:"Entrada",kind:"iot",pw:"12345",fw:[1.0,1.3],remote:true},
+   {id:"enchufe",n:"Enchufe inteligente",ic:"🔌",room:"Dormitorio",kind:"iot",fw:[0.9,r()<.5?1.1:0.9]},
+   {id:"movil",n:"Móvil de Lucía",ic:"📱",room:"Dormitorio",kind:"pc"},
+   {id:"portatil",n:"Este portátil",ic:"💻",room:"Estudio",kind:"pc",self:true}]:[
+   {id:"router",n:"Router",ic:"📡",room:"Pasillo",kind:"router",pw:"1234",fw:[1.8,2.0]},
+   {id:"tablet",n:"Tablet de la abuela",ic:"📲",room:"Salón",kind:"pc",fw:[11.0,12.0]},
+   {id:"tele",n:"Tele inteligente",ic:"📺",room:"Salón",kind:"iot",fw:[2.2,2.2],remote:true},
+   {id:"timbre",n:"Timbre con cámara",ic:"🔔",room:"Entrada",kind:"iot",pw:"0000",fw:[0.7,1.0],remote:true},
+   {id:"bombilla",n:"Bombilla inteligente",ic:"💡",room:"Cocina",kind:"iot",fw:[1.1,1.4]},
+   {id:"portatil",n:"Portátil del abuelo",ic:"💻",room:"Despacho",kind:"pc"}];
+  var used={1:1};used[H.host]=1;
+  spec.forEach(function(d){if(d.id==="router"){d.ip=H.gw}else if(d.self){d.ip=H.ip}else{var x;do{x=2+Math.floor(r()*96)}while(used[x]);used[x]=1;d.ip="192.168."+H.net+"."+x}d.ok=true;d.mac=[0,0,0,0,0,0].map(function(){return ("0"+Math.floor(r()*256).toString(16)).slice(-2)}).join(":")});
+  H.dev=spec;
+  if(v==="casa"){var cand=shuffle(["tele","altavoz","enchufe","movil"],r).slice(0,1+Math.floor(r()*2));spec.forEach(function(d){if(cand.indexOf(d.id)>=0)d.ok=false})}
+  var x2;do{x2=2+Math.floor(r()*96)}while(used[x2]);H.intr={host:pick(INTRU,r),ip:"192.168."+H.net+"."+x2,mac:"a4:"+[0,0,0,0,0].map(function(){return ("0"+Math.floor(r()*256).toString(16)).slice(-2)}).join(":")};
+  return H}
+function mkHouseFS(H){var f=function(c){return {f:1,c:c}},d=function(o){return {d:1,k:o}};
+  var inv="APARATOS DE LA CASA (lista que nos ha dado la familia)\n\n"+H.dev.filter(function(x){return !x.self}).map(function(x){return (x.id+"            ").slice(0,12)+(x.ip+"        ").slice(0,17)+x.n}).join("\n")+"\n\nTruco: puedes hacer ping con la IP o con el nombre (ping tele).";
+  return d({"home":d({"tecnico":d({"inventario.txt":f(inv),"nota_familia.txt":f("Hola. Desde hace unas semanas internet va lentísimo por las noches\ny la cámara de la entrada se mueve sola. ¿Nos ayudas?\n— Familia García")})})})}
+function houseCfg(L,H){if(!L.h){L.h={wifi:false,d:{}};H.dev.forEach(function(d){L.h.d[d.id]={pw:false,fw:false,chk:false,net:"principal",remote:!!d.remote,on:false}})}return L.h}
+function online(H,cfg,d){return d.ok||cfg.d[d.id].on}
+function issues(H,cfg){var a=[];H.dev.forEach(function(d){var c=cfg.d[d.id];
+  if(d.pw)a.push({g:"pw",t:"Cambiar la contraseña de fábrica: "+d.n,ok:c.pw});
+  if(d.fw&&d.fw[0]<d.fw[1])a.push({g:"fw",t:"Actualizar: "+d.n,ok:c.fw});
+  if(d.kind==="iot")a.push({g:"net",t:d.n+" → red de invitados",ok:c.net==="invitados"});
+  if(d.kind==="pc")a.push({g:"net",t:d.n+" → red principal",ok:c.net==="principal"});
+  if(d.remote)a.push({g:"net",t:"Quitar el acceso desde internet: "+d.n,ok:!c.remote})});
+  a.push({g:"net",t:"Cambiar la clave de la WiFi para echar al intruso",ok:cfg.wifi});return a}
+function strong(p,bad){return p.length>=8&&/[a-zA-Z]/.test(p)&&/\d/.test(p)&&!/admin|1234|0000|password|contrase/i.test(p)&&p!==bad}
+var HOUSEHELP='<details class="card"'+'><summary><b>📘 Antes de empezar: lo que necesitas saber</b></summary><ul class="small" style="margin:6px 0">'+
+ '<li><b>Contraseña de fábrica:</b> la que trae el aparato al comprarlo (admin, 1234…). Es la misma en miles de aparatos y está en internet: hay que cambiarla siempre.</li>'+
+ '<li><b>Contraseña segura:</b> mínimo 8 caracteres, con letras y números, y que no sea admin, 1234, password…</li>'+
+ '<li><b>Firmware:</b> el programa interno del aparato. Las actualizaciones arreglan fallos de seguridad.</li>'+
+ '<li><b>Red de invitados:</b> una segunda WiFi del router. Los aparatos inteligentes (tele, altavoz, cámara, enchufe…) van ahí: si alguien los ataca, no llega a los ordenadores y móviles de la familia, que van en la red principal.</li>'+
+ '<li><b>Acceso desde internet:</b> permite manejar el aparato desde fuera de casa. Si no hace falta, se desactiva.</li>'+
+ '<li><b>Intruso:</b> un aparato que no es de la familia y usa la WiFi. Para echarlo, se cambia la clave de la WiFi.</li></ul></details>';
+var HUI={};/* estado de pantalla del panel: edición de contraseñas, instalaciones */
+function housePanel(L,H,key,showList){
+  var cfg=houseCfg(L,H),is=issues(H,cfg),dn=is.filter(function(x){return x.ok}).length,pc=Math.round(dn/is.length*100);
+  var h='<div class="card" id="house_'+key+'"><h3 style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><span>🏠 '+(H.v==="casa"?"Panel de la casa de la familia García":"Panel de la casa de los abuelos")+'</span><span>🛡️ Seguridad: '+pc+' %</span></h3><div style="height:16px;border:3px solid #111;border-radius:6px;overflow:hidden;background:#fff;margin-bottom:10px"><div style="height:100%;width:'+pc+'%;background:'+(pc===100?"#A3E635":pc>60?"#facc15":"#fb923c")+'"></div></div>';
+  if(showList)h+='<div class="small" style="margin-bottom:8px">'+(pc===100?'✅ ¡La casa está segura!':'Te quedan <b>'+(is.length-dn)+'</b> cosas por arreglar.')+'</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">';
+  H.dev.forEach(function(d){var c=cfg.d[d.id],on=online(H,cfg,d),u=HUI[key+d.id]||{};
+    h+='<div class="enc" style="margin:0;padding:10px"><b>'+d.ic+' '+esc(d.n)+'</b><div class="small">'+esc(d.room)+' · '+d.ip+'</div>';
+    if(!on){h+='<div class="small" style="margin:6px 0;color:#b91c1c;font-weight:700">⚫ Apagado</div><button class="btn sm" data-hx="'+key+':on:'+d.id+'">Encenderlo</button></div>';return}
+    if(d.pw){h+='<div class="small" style="margin-top:6px">🔑 Contraseña: '+(c.pw?'<b style="color:#15803d">✅ cambiada</b>':'<code>'+esc(d.pw)+'</code> <b style="color:#b91c1c">⚠ de fábrica</b>')+'</div>';
+      if(!c.pw){if(u.pw)h+='<div class="ansrow"><input type="text" id="hp_'+key+d.id+'" placeholder="Nueva contraseña" autocomplete="off"><button class="btn ok sm" data-hx="'+key+':pwok:'+d.id+'">Guardar</button></div>'+(u.msg?'<div class="small" style="color:#b91c1c;font-weight:700">'+esc(u.msg)+'</div>':'');else h+='<button class="btn sm" data-hx="'+key+':pw:'+d.id+'">Cambiar</button>'}}
+    if(d.fw){var up=d.fw[0]<d.fw[1],cur=c.fw?d.fw[1]:d.fw[0];h+='<div class="small" style="margin-top:6px">⚙️ Firmware v'+cur.toFixed(1)+' ';
+      if(u.inst)h+='<b>⏳ Instalando…</b></div>';
+      else if(!c.chk)h+='</div><button class="btn sm" data-hx="'+key+':chk:'+d.id+'">Buscar actualizaciones</button>';
+      else if(up&&!c.fw)h+='<b style="color:#b91c1c">· hay una versión nueva: v'+d.fw[1].toFixed(1)+'</b></div><button class="btn sm" data-hx="'+key+':fw:'+d.id+'">Instalar</button>';
+      else h+='<b style="color:#15803d">✅ al día</b></div>'}
+    if(d.kind!=="router")h+='<div class="small" style="margin-top:6px">📶 Red: <select data-hn="'+key+':'+d.id+'" style="font:inherit;font-size:14px;border:2px solid #111;border-radius:5px"><option value="principal"'+(c.net==="principal"?" selected":"")+'>Principal</option><option value="invitados"'+(c.net==="invitados"?" selected":"")+'>Invitados</option></select></div>';
+    if(d.remote!==undefined)h+='<div class="small" style="margin-top:6px">🌍 Acceso desde internet: <b style="color:'+(c.remote?"#b91c1c":"#15803d")+'">'+(c.remote?"Activado":"Desactivado")+'</b> <button class="btn sm" data-hx="'+key+':rem:'+d.id+'">'+(c.remote?"Desactivar":"Activar")+'</button></div>';
+    if(d.kind==="router"){h+='<div class="small" style="margin-top:6px">📶 Clave de la WiFi: '+(cfg.wifi?'<b style="color:#15803d">✅ cambiada</b>':'<b>la de la pegatina</b>')+'</div>';
+      if(!cfg.wifi){if(u.wf)h+='<div class="ansrow"><input type="text" id="hw_'+key+'" placeholder="Nueva clave WiFi" autocomplete="off"><button class="btn ok sm" data-hx="'+key+':wfok:router">Guardar</button></div>'+(u.msg2?'<div class="small" style="color:#b91c1c;font-weight:700">'+esc(u.msg2)+'</div>':'');else h+='<button class="btn sm" data-hx="'+key+':wf:router">Cambiar clave WiFi</button>'}}
+    h+='</div>'});
+  return h+'</div></div>';
+}
+function wireHouse(L,H,key,after){
+  var cfg=houseCfg(L,H);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hx^="'+key+':"]'),function(b){b.onclick=function(){
+    var p=b.getAttribute("data-hx").split(":"),a=p[1],id=p[2],c=cfg.d[id],d=H.dev.filter(function(x){return x.id===id})[0],u=HUI[key+id]=HUI[key+id]||{};
+    if(a==="on"){c.on=true}
+    else if(a==="pw"){u.pw=true;u.msg=""}
+    else if(a==="pwok"){var v=$("hp_"+key+id).value;if(!strong(v,d.pw)){u.msg="Poco segura: mínimo 8 caracteres, con letras y números, y nada de admin, 1234…";render();return}c.pw=true;u.pw=false;u.msg="";toast("🔑 Contraseña cambiada")}
+    else if(a==="chk"){c.chk=true}
+    else if(a==="fw"){u.inst=true;render();setTimeout(function(){u.inst=false;c.fw=true;ST.log.push([Date.now(),"fw",key,id]);save();after();render();toast("⚙️ Actualizado")},1200);return}
+    else if(a==="rem"){c.remote=!c.remote}
+    else if(a==="wf"){u.wf=true;u.msg2=""}
+    else if(a==="wfok"){var w=$("hw_"+key).value;if(!strong(w,"")){u.msg2="Poco segura: mínimo 8 caracteres, con letras y números.";render();return}cfg.wifi=true;u.wf=false;toast("📶 Clave cambiada: el intruso se ha quedado fuera")}
+    ST.log.push([Date.now(),"house",key,a,id]);save();after();render()}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hn^="'+key+':"]'),function(sel){sel.onchange=function(){var id=sel.getAttribute("data-hn").split(":")[1];cfg.d[id].net=sel.value;ST.log.push([Date.now(),"net",key,id,sel.value]);save();after();render()}});
+  Array.prototype.forEach.call(document.querySelectorAll('[id^="hp_'+key+'"],[id="hw_'+key+'"]'),function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=i.parentNode.querySelector("button");if(b)b.click()}})});
+}
+function auto4(){var cfg=houseCfg(ST.l4,H4),is=issues(H4,cfg);["pw","fw","net"].forEach(function(g,i){var all=is.filter(function(x){return x.g===g});if(all.length&&all.every(function(x){return x.ok}))grant(ST.l4,stepOf(ENC4,["i1","i2","i3"][i]))})}
+function auto5(){var cfg=houseCfg(ST.l5,H5),is=issues(H5,cfg);if(is.every(function(x){return x.ok}))grant(ST.l5,stepOf(ENC5,"r3"))}
+var ENC4=[
+ {id:"H",t:"¿Quién está en la red?",intro:"La familia García dice que internet va lentísimo por las noches. Te dejan su portátil: usa la terminal para investigar la red de la casa (la lista de aparatos está en <code>inventario.txt</code>).",steps:[
+  {id:"h1",crit:"1.1",pts:15,q:"<b>¿Qué IP tiene este portátil?</b>",h:["Es el mismo comando que en la tarea de redes: <code>ip a</code>.","Mira la línea <code>inet</code> de <code>enp3s0</code>, no la de 127.0.0.1. Sin la /24."],ev:["ipa"]},
+  {id:"h2",crit:"1.1",pts:20,chk:true,q:"Haz <code>ping</code> a cada aparato del inventario. <b>¿Cuáles NO contestan?</b>",fmt:"Marca todos los que no contesten: puede ser uno o varios.",
+   opts:function(){return H4.dev.filter(function(d){return !d.self}).map(function(d){return [d.id,d.ic+" "+d.id]})},ans:function(){return [H4.dev.filter(function(d){return !d.ok}).map(function(d){return d.id}).sort().join(",")]},
+   h:["Lee el inventario con <code>cat inventario.txt</code> y haz <code>ping</code> a cada uno (por ejemplo <code>ping tele</code>).","Los que fallan dicen «Destination Host Unreachable» y «100% packet loss»."],ev:["pingall"]},
+  {id:"h3",crit:"3.3",pts:15,q:"Hay un aparato conectado a la WiFi que <b>no es de la familia</b>. Usa el comando <code>escanear</code>, que lista todo lo que hay conectado, y compáralo con el inventario. <b>¿Qué IP tiene el intruso?</b>",h:["Escribe <code>escanear</code> y mira qué nombre no aparece en el inventario.","El intruso es el que tiene un nombre que la familia no reconoce."],ev:["scan"]}]},
+ {id:"I",t:"Asegurar la casa",intro:"Ahora arregla la casa en el <b>panel de abajo</b>. Estos encargos se comprueban solos. El medidor de seguridad te dice cuánto te falta.",steps:[
+  {id:"i1",crit:"3.2",pts:15,auto:true,q:"<b>Cambia todas las contraseñas de fábrica</b> por contraseñas seguras.",h:["Mira qué aparatos tienen ⚠ de fábrica: el router y la cámara.","Mínimo 8 caracteres, con letras y números."]},
+  {id:"i2",crit:"3.2",pts:15,auto:true,q:"<b>Actualiza el firmware</b> de todos los aparatos que lo necesiten.",h:["En cada aparato pulsa «Buscar actualizaciones». Si alguno está apagado, enciéndelo.","No todos necesitan actualizarse: solo los que tienen una versión nueva."]},
+  {id:"i3",crit:"3.3",pts:20,auto:true,q:"<b>Separa la red y echa al intruso:</b> aparatos inteligentes a la red de invitados, móvil y portátil en la principal, sin acceso desde internet si no hace falta, y cambia la clave de la WiFi.",h:["Lee «Red de invitados» en el 📘 de arriba: ¿qué aparatos van en cada red?","La cámara tiene el acceso desde internet activado. Y la clave de la WiFi se cambia en el router."]}]}
+];
+function render4(){
+  var cfg=houseCfg(ST.l4,H4);
+  var h='<div class="card"><h2>🏠 Nivel 4 · Casa conectada</h2><p class="small" style="margin:0">Una casa con muchos aparatos conectados: router, tele, altavoz, cámara… Primero investiga la red con la terminal y después asegúrala desde el panel.</p>'+HOUSEHELP.replace("<details","<details"+(score(4)?"":" open"))+'</div><div class="two"><div>';
+  h+=encPanel(ST.l4,ENC4,4);
+  if(done(4))h+='<div class="okbox"><b>🎉 ¡Nivel 4 terminado!</b> Nota: '+String(nota(4)).replace(".",",")+'. Ya puedes ir a por el <b>reto extra</b>.</div>';
+  h+='</div><div class="term"><div class="termh"><span>tecnico@portatil-garcia — Terminal</span><span>simulada</span></div><div id="tout"></div></div></div>';
+  h+=housePanel(ST.l4,H4,"c",true);
+  useTerm("l4",ST.l4.t,FS4,H4,"portatil-garcia");$("body").innerHTML=h;initTerm();wirePanel();wireHouse(ST.l4,H4,"c",auto4);
+}
+
+/* ================= NIVEL 5: RETO EXTRA ================= */
+var ENC5=[
+ {id:"R",t:"Reto extra",intro:"Aquí ya no hay instrucciones paso a paso: tienes que averiguarlo tú. Cada reto suma a tu nota final (hasta 1 punto más).",steps:[
+  {id:"r1",crit:"1.2",pts:30,q:"Alguien guardó la <b>clave de la WiFi del taller</b> en una carpeta oculta, dentro de alguna de tus carpetas del taller. <b>¿Cuál es la clave?</b>",h:["Las carpetas ocultas solo se ven con <code>ls -a</code>. Mira dentro de cada carpeta.","Está dentro de <code>Descargas</code>."],ev:["catwifi"]},
+  {id:"r2",crit:"4.1",pts:30,q:"Tu amiga quiere poner en su canal de YouTube, <b>que tiene anuncios</b>, una canción con licencia <b>CC BY-NC</b>. <b>¿Puede? Explica por qué.</b>",h:["Mira qué significa cada letra en la chuleta del nivel 3.","NC = no comercial. ¿Tener anuncios es comercial?"]},
+  {id:"r3",crit:"3.3",pts:40,auto:true,q:"<b>Deja la casa de los abuelos 100 % segura.</b> Esta vez nadie te dice qué está mal: revisa cada aparato.",h:["Revisa en cada aparato: contraseña, firmware, red y acceso desde internet. Y no te olvides de la WiFi.","La tablet y el portátil son de personas: van en la red principal. El resto, a invitados."]}]}
+];
+function render5(){
+  var h='<div class="card"><h2>⭐ Nivel 5 · Reto extra</h2><p class="small" style="margin:0">Retos más difíciles para subir nota. Para el primero usa la terminal del taller (la del nivel 1).</p></div><div class="two"><div>';
+  h+=encPanel(ST.l5,ENC5,5);
+  if(done(5))h+='<div class="okbox"><b>🏆 ¡Certificado de técnico completo!</b> Descarga el .json y entrégalo.</div>';
+  h+='</div><div class="term"><div class="termh"><span>tecnico@taller-03 — Terminal</span><span>simulada</span></div><div id="tout"></div></div></div>';
+  h+=housePanel(ST.l5,H5,"a",true);
+  useTerm("l1",ST.l1,FS,W,"taller-03");$("body").innerHTML=h;initTerm();wirePanel();wireHouse(ST.l5,H5,"a",auto5);
+}
+
 function renderLock(n){var L=LEVELS[n-1];$("body").innerHTML='<div class="card"><h2>'+L.ic+' Nivel '+n+' · '+L.t+'</h2><div class="lockbox">🔒 <b>'+esc(L.lock)+'.</b> '+esc(L.d)+'.</div></div>'}
-function render(){if(!ST)return;if(!unlocked(VIEW))VIEW=1;drawMap();if(VIEW===1)render1();else if(VIEW===2)render2();else renderLock(VIEW)}
+function render(){if(!ST)return;if(!unlocked(VIEW))VIEW=1;drawMap();[0,render1,render2,render3,render4,render5][VIEW]()}
 
 /* ================= EXPORTAR ================= */
 function items(){var it=[];
-  [[1,ST.l1,ENC1],[2,ST.l2,ENC2]].forEach(function(z){allSteps(z[2]).forEach(function(s){var x=z[1].m[s.id]||{};
-    it.push({nivel:z[0],id:(z[0]===1?"term_":"bios_")+s.id,criterio:s.crit,puntos:x.ok?x.pts:0,max:s.pts,hecho:!!x.ok,fallos:x.wrong||0,pistas:x.hints||0,usoComando:z[0]===1&&x.ok?!!x.used:null,respuesta:x.ans||""})})});
+  [[1,ST.l1,ENC1],[2,ST.l2,ENC2],[3,ST.l3,ENC3],[4,ST.l4,ENC4],[5,ST.l5,ENC5]].forEach(function(z){allSteps(z[2]).forEach(function(s){var x=z[1].m[s.id]||{};
+    it.push({nivel:z[0],id:["","term_","bios_","lic_","casa_","reto_"][z[0]]+s.id,criterio:s.crit,puntos:x.ok?x.pts:0,max:s.pts,hecho:!!x.ok,fallos:x.wrong||0,pistas:x.hints||0,usoComando:(z[0]===1||z[0]===4||z[0]===5)&&x.ok&&s.ev?!!x.used:null,respuesta:x.ans||""})})});
   return it}
 function exportObj(){var o=JSON.parse(JSON.stringify(ST));o.exported=Date.now();o.items=items();
   o.resumen={nivel1:{puntos:score(1),max:100,nota:nota(1),terminado:done(1),comandos:ST.l1.ncmd},nivel2:{puntos:score(2),max:100,nota:nota(2),terminado:done(2),arranques:ST.l2.boots,abiertoPorProfe:!!(ST.unlock&&ST.unlock[2])}};
-  var cr={};o.items.forEach(function(i){var c=cr[i.criterio]||(cr[i.criterio]={puntos:0,max:0});c.puntos+=i.puntos;c.max+=i.max});Object.keys(cr).forEach(function(k){var c=cr[k],its=o.items.filter(function(i){return i.criterio===k});c.pct=Math.round(c.puntos/c.max*100);c.hechos=its.filter(function(i){return i.hecho}).length;c.total=its.length});o.criterios=cr;return o}
+  [3,4,5].forEach(function(n){o.resumen["nivel"+n]={puntos:score(n),max:100,nota:nota(n),terminado:done(n),abiertoPorProfe:!!(ST.unlock&&ST.unlock[n])}});
+  o.resumen.notaFinal=notaFinal();o.versionHerramienta=VERNAME;
+  if(ST.l4.h)o.resumen.nivel4.seguridadCasa=Math.round(issues(H4,ST.l4.h).filter(function(x){return x.ok}).length/issues(H4,ST.l4.h).length*100);
+  if(ST.l5.h)o.resumen.nivel5.seguridadAbuelos=Math.round(issues(H5,ST.l5.h).filter(function(x){return x.ok}).length/issues(H5,ST.l5.h).length*100);
+  var cr={};o.items.forEach(function(i){if(i.nivel===5&&!i.hecho)return;var c=cr[i.criterio]||(cr[i.criterio]={puntos:0,max:0});c.puntos+=i.puntos;c.max+=i.max});Object.keys(cr).forEach(function(k){var c=cr[k],its=o.items.filter(function(i){return i.criterio===k&&!(i.nivel===5&&!i.hecho)});c.pct=Math.round(c.puntos/c.max*100);c.hechos=its.filter(function(i){return i.hecho}).length;c.total=its.length});o.criterios=cr;return o}
 var DL=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
 $("bJson").onclick=function(){if(!ST)return;save();var o=exportObj(),fn="Practicas_tecnico_"+norm(ST.student).replace(/ /g,"_")+".json";
   if(DL){DL.save({filename:fn,data:JSON.stringify(o)}).catch(function(){});toast("💾 Descargado");return}
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast("💾 Descargado")};
 
 /* ================= INICIO ================= */
-function begin(){W=mkWorld(ST.seed);FS=mkFS(W);if(!node(ST.l1.cwd))ST.l1.cwd=HOME;TBUF=[];BS=null;$("who").textContent="👤 "+ST.student;$("start").classList.add("hidden");VIEW=unlocked(2)&&score(1)>=100?2:1;save();render()}
+function begin(){if(!ST.l3)ST.l3={m:{}};if(!ST.l4)ST.l4={m:{},t:{cwd:HOME,hist:[],ev:{},ncmd:0}};if(!ST.l5)ST.l5={m:{}};W=mkWorld(ST.seed);FS=mkFS(W);LW=mkLic(ST.seed);H4=mkHouse(ST.seed,"casa");H5=mkHouse(ST.seed,"abuelos");FS4=mkHouseFS(H4);TB={};TKEY="";TBUF=[];BS=null;$("who").textContent="👤 "+ST.student;$("start").classList.add("hidden");VIEW=1;for(var k=5;k>1;k--)if(unlocked(k)){VIEW=k;break}save();render()}
 function restore(o){if(!o||o.tool!==TOOL||o.version!==VER||!o.student||!o.l1||!o.l2)throw new Error("Ese archivo no es de esta tarea o es de otra versión.");ST=o;["items","resumen","criterios","exported"].forEach(function(k){delete ST[k]});begin()}
 $("nm").addEventListener("input",function(){var v=this.value.trim();$("bStart").disabled=v.length<5||v.indexOf(" ")<0});
 $("nm").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("bStart").disabled)$("bStart").click()});
@@ -523,5 +735,5 @@ $("pGo").onclick=function(){if(hash("pt-profe|"+norm($("pCode").value))!==PROFE)
 $("pCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("pGo").click()});
 $("bClear").onclick=function(){if(confirm("Se borra TODO tu progreso de este navegador. ¿Seguro?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 (function(){var old=load();if(old&&old.student){$("nm").value=old.student;$("bStart").disabled=false;$("bStart").textContent="▶ Seguir como "+old.student}})();
-window.__t={JUDGE:JUDGE,get ST(){return ST},get W(){return W},get BS(){return BS},exportObj:exportObj,today:today};
+window.__t={get LW(){return LW},get H4(){return H4},get H5(){return H5},issues:issues,JUDGE:JUDGE,get ST(){return ST},get W(){return W},get BS(){return BS},exportObj:exportObj,today:today};
 })();</script></body></html>
