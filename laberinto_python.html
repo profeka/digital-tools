@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="version" content="beige">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laberinto Python · Ciencias de la Computación</title>
+<style>
+  :root { --ink:#000; --paper:#fefce8; --y:#fde047; --p:#f472b6; --c:#67e8f9; --l:#a3e635; --r:#fda4af; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; background:var(--paper);
+         background-image: radial-gradient(#000 1px, transparent 1px); background-size: 24px 24px; color:var(--ink); }
+  .mono { font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace; }
+  header { background:var(--y); border-bottom:4px solid var(--ink); padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-size:20px; text-transform:uppercase; letter-spacing:-.5px; }
+  header small { display:block; font-weight:700; font-size:12px; }
+  .card { background:#fff; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); border-radius:14px; padding:14px; }
+  .btn { border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink); border-radius:10px; background:#fff; font-weight:800; padding:8px 12px; cursor:pointer; font-size:13px; font-family:inherit; }
+  .btn:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink); }
+  .btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .btn[disabled] { opacity:.45; cursor:not-allowed; }
+  .btn.go { background:var(--l); } .btn.step { background:var(--c); } .btn.reset { background:var(--r); } .btn.alt { background:var(--y); } .btn.pink { background:var(--p); }
+  input[type=text], select { border:2.5px solid var(--ink); border-radius:10px; padding:7px 10px; font-weight:800; font-family:inherit; font-size:14px; background:#fff; }
+  main { max-width:1200px; margin:0 auto; padding:14px; display:grid; gap:16px; grid-template-columns: 1fr; }
+  @media (min-width: 940px) { main { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .span2 { grid-column: 1 / -1; } }
+  .levels { display:flex; flex-wrap:wrap; gap:8px; }
+  .lvl { border:2.5px solid var(--ink); border-radius:10px; padding:6px 10px; font-weight:800; font-size:13px; background:#fff; cursor:pointer; box-shadow:3px 3px 0 var(--ink); text-align:center; min-width:92px; font-family:inherit; }
+  .lvl.cur { background:var(--y); } .lvl.lock { opacity:.4; cursor:not-allowed; } .lvl .st { display:block; font-size:12px; letter-spacing:1px; }
+  h2 { margin:0 0 6px; font-size:16px; text-transform:uppercase; }
+  .brief { font-size:13px; font-weight:600; line-height:1.45; }
+  .brief code, .api code { background:var(--y); border:1.5px solid var(--ink); border-radius:5px; padding:0 4px; font-weight:800; }
+  .api { font-size:12.5px; line-height:1.9; }
+  #boardWrap { display:flex; justify-content:center; }
+  #board { width:100%; max-width:520px; aspect-ratio:1/1; }
+  .editor { display:flex; border:3px solid var(--ink); border-radius:10px; background:#fff; overflow:hidden; height:330px; box-shadow:4px 4px 0 var(--ink); }
+  #gutter { background:#fef3c7; border-right:2.5px solid var(--ink); padding:10px 6px; overflow:hidden; text-align:right; font-size:14px; line-height:21px; user-select:none; min-width:38px; }
+  #gutter div { padding:0 4px; } #gutter div.act { background:var(--p); font-weight:900; } #gutter div.err { background:#f43f5e; color:#fff; font-weight:900; }
+  #code { flex:1; border:0; outline:0; resize:none; padding:10px; font-size:14px; line-height:21px; font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace; white-space:pre; overflow:auto; tab-size:4; background:#fff; font-weight:700; }
+  #console { min-height:84px; max-height:180px; overflow:auto; background:#0f172a; color:#d9f99d; border:3px solid var(--ink); border-radius:10px; padding:10px; font-size:13px; line-height:1.5; white-space:pre-wrap; }
+  #console .e { color:#fda4af; font-weight:800; } #console .ok { color:#a3e635; font-weight:800; } #console .i { color:#7dd3fc; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill { border:2px solid var(--ink); border-radius:999px; padding:2px 10px; font-weight:800; font-size:12px; background:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; } th, td { border:2px solid var(--ink); padding:5px 7px; text-align:left; } th { background:var(--y); }
+  .hidden { display:none !important; }
+  dialog { border:4px solid var(--ink); border-radius:14px; box-shadow:8px 8px 0 var(--ink); max-width:640px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🧭 Laberinto Python</h1>
+    <small>10 niveles · Escribe el programa, pulsa ejecutar y mira cómo se mueve</small>
+  </div>
+  <div class="row">
+    <label for="codigo" style="font-weight:800;font-size:13px">Tu nombre en clave:</label>
+    <input type="text" id="codigo" placeholder="Ej.: Lovelace 1843" autocomplete="off" style="width:200px">
+    <span class="pill mono" id="semilla">semilla —</span>
+    <span class="pill mono" id="version" title="Versión de la herramienta">v · beige</span>
+    <button class="btn" id="btnCarnet">💾 Carnet</button>
+  </div>
+</header>
+
+<main>
+  <section class="card span2">
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="tituloNivel">Nivel</h2>
+    <div class="brief" id="brief"></div>
+    <div id="boardWrap" style="margin-top:10px"><div id="board"></div></div>
+    <div class="row" style="margin-top:8px; font-size:12px; font-weight:800">
+      <span class="pill" id="pillKey" style="background:#bae6fd">🔑 Llaves: 0</span>
+      <span class="pill" id="pillSteps">Pasos: 0</span>
+      <span class="pill" id="pillLines">Líneas: 0</span>
+      <span class="pill" id="pillBudget">Objetivo: —</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Tu programa</h2>
+    <div class="editor"><div id="gutter" class="mono"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn go" id="btnRun">▶ Ejecutar</button>
+      <button class="btn step" id="btnStep">⏭ Paso a paso</button>
+      <button class="btn reset" id="btnReset">⟲ Reiniciar</button>
+      <label style="font-size:12px;font-weight:800">Velocidad
+        <select id="speed"><option value="600">Lenta</option><option value="280" selected>Normal</option><option value="90">Rápida</option><option value="0">Instantánea</option></select>
+      </label>
+    </div>
+    <div id="console" class="mono" style="margin-top:10px"></div>
+    <div class="api" style="margin-top:10px" id="api"></div>
+  </section>
+
+</main>
+
+<dialog id="dlgCarnet">
+  <h2>💾 Tu carnet</h2>
+  <p style="font-size:13px;font-weight:600">Tu progreso se guarda solo en este navegador. Para entregarlo (o seguir en otro ordenador) descarga el carnet y súbelo a Moodle. Puedes cargar un carnet anterior para continuar.</p>
+  <div class="row"><button class="btn go" id="btnDown">⬇ Descargar carnet</button>
+  <label class="btn alt">📂 Cargar carnet<input type="file" id="fileCarnet" accept=".json" style="display:none"></label>
+  <button class="btn reset" id="btnCloseDlg">Cerrar</button></div>
+</dialog>
+
+<script>
+/* =====================================================================
+   1. UTILIDADES
+   ===================================================================== */
+const DIRS = ['norte','este','sur','oeste'];
+const V = { norte:[0,-1], este:[1,0], sur:[0,1], oeste:[-1,0] };
+const ANG = { norte:0, este:90, sur:180, oeste:270 };
+function mulberry32(a){ return function(){ let t = a += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function normName(n){ return String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); }
+function seedFromName(n){ const t = normName(n); let h = 0x811c9dc5; for (let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return 100000 + (h % 900000); }
+const ck = (x,y) => x + ',' + y;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* =====================================================================
+   2. MUNDO: estado y reglas
+   mundo = { ancho, alto, salida, orientacion, meta, muros:[[x,y]], llaves:[[x,y]], puertas:[[x,y]] }
+   estado: { x, y, dir, llaves:[bool], puertas:[bool], inv:int }
+   ===================================================================== */
+function nuevoEstado(m){ return { x:m.salida[0], y:m.salida[1], dir:m.orientacion, llaves:(m.llaves||[]).map(()=>false), puertas:(m.puertas||[]).map(()=>false), inv:0 }; }
+function copiaEstado(s){ return { x:s.x, y:s.y, dir:s.dir, llaves:[...s.llaves], puertas:[...s.puertas], inv:s.inv }; }
+function idxEn(arr, x, y){ if (!arr) return -1; for (let i=0;i<arr.length;i++) if (arr[i][0]===x && arr[i][1]===y) return i; return -1; }
+function motivoBloqueo(m, s, x, y){
+  if (x<0 || y<0 || x>=m.ancho || y>=m.alto) return 'borde';
+  if (idxEn(m.muros, x, y) >= 0) return 'muro';
+  const ip = idxEn(m.puertas, x, y); if (ip >= 0 && !s.puertas[ip]) return 'puerta';
+  if (idxEn(m.llaves, x, y) >= 0) return 'pedestal';
+  return null;
+}
+function delante(s){ const v = V[s.dir]; return [s.x+v[0], s.y+v[1]]; }
+
+/* =====================================================================
+   3. GENERADOR DE NIVELES (todos con solución garantizada)
+   ===================================================================== */
+function actsFromCells(){ /* placeholder para claridad */ }
+function recorrido(start, dir, acts, W, H){
+  let x=start[0], y=start[1], d=dir; const cells=[[x,y]];
+  for (const a of acts){
+    if (a==='D') d = DIRS[(DIRS.indexOf(d)+1)%4];
+    else if (a==='I') d = DIRS[(DIRS.indexOf(d)+3)%4];
+    else if (a==='A'){ x+=V[d][0]; y+=V[d][1]; if (x<0||y<0||x>=W||y>=H) return null; cells.push([x,y]); }
+  }
+  const idx = new Map(); let rep = false;
+  cells.forEach((c,i)=>{ const k=ck(c[0],c[1]); if (idx.has(k)) rep = true; else idx.set(k,i); });
+  if (rep) return null;
+  for (let i=0;i<cells.length;i++) for (const dn of DIRS){
+    const k = ck(cells[i][0]+V[dn][0], cells[i][1]+V[dn][1]);
+    if (idx.has(k) && Math.abs(idx.get(k)-i) > 1) return null; // sin atajos
+  }
+  return { cells, endDir:d };
+}
+function construirMundo(W,H,start,dir,cells,rng,llaves,puertas){
+  const onPath = new Set(cells.map(c=>ck(c[0],c[1])));
+  const peds = new Set((llaves||[]).map(c=>ck(c[0],c[1])));
+  const muros = [];
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){
+    const k = ck(x,y); if (onPath.has(k) || peds.has(k)) continue;
+    muros.push([x,y]); // todo lo que no es camino es muro: el mapa es un pasillo claro
+  }
+  return { ancho:W, alto:H, salida:start, orientacion:dir, meta:cells[cells.length-1], muros, llaves:llaves||[], puertas:puertas||[] };
+}
+function dirEntre(a,b){ const dx=b[0]-a[0], dy=b[1]-a[1]; return dx===1?'este':dx===-1?'oeste':dy===1?'sur':'norte'; }
+function accionesConInteraccion(dir0, cells, inter){
+  let dir = dir0; const acts = [];
+  const mirar = (t) => { const diff = (DIRS.indexOf(t)-DIRS.indexOf(dir)+4)%4; if (diff===1) acts.push('D'); else if (diff===3) acts.push('I'); else if (diff===2) acts.push('D','D'); dir = t; };
+  for (let i=0;i<cells.length;i++){
+    if (inter[i]) for (const c of inter[i]){ mirar(dirEntre(cells[i], c)); acts.push('E'); }
+    if (i < cells.length-1){ mirar(dirEntre(cells[i], cells[i+1])); acts.push('A'); }
+  }
+  return acts;
+}
+function aTexto(acts){
+  const L = []; let i = 0;
+  while (i < acts.length){
+    if (acts[i]==='A'){ let n=0; while (i<acts.length && acts[i]==='A'){ n++; i++; } L.push(n===1 ? 'avanzar()' : `avanzar(${n})`); }
+    else if (acts[i]==='D'){ L.push('girar_derecha()'); i++; }
+    else if (acts[i]==='I'){ L.push('girar_izquierda()'); i++; }
+    else if (acts[i]==='E'){ L.push('interactuar()'); i++; }
+    else i++;
+  }
+  return L.join('\n');
+}
+function lineasDeCodigo(src){ return src.split('\n').filter(l => l.trim() && !l.trim().startsWith('#')).length; }
+const ri = (rng,a,b) => a + Math.floor(rng()*(b-a+1));
+
+function genNivel1(rng){
+  const W=8,H=8;
+  for (let a=0;a<1500;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const nseg = ri(rng,4,6); const acts=[];
+    if (rng()<0.5) acts.push(rng()<0.5?'D':'I');
+    for (let s=0;s<nseg;s++){ if (s>0) acts.push(rng()<0.5?'D':'I'); for (let k=ri(rng,2,4);k>0;k--) acts.push('A'); }
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const pasos = r.cells.length-1; if (pasos<12 || pasos>17) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng);
+    const ref = aTexto(acts);
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+2 };
+  }
+  throw new Error('No se pudo generar el nivel 1');
+}
+function genNivel2(rng){
+  const W=8,H=8;
+  for (let a=0;a<3000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const nseg = ri(rng,4,5); const acts=[];
+    if (rng()<0.5) acts.push(rng()<0.5?'D':'I');
+    for (let s=0;s<nseg;s++){ if (s>0) acts.push(rng()<0.5?'D':'I'); for (let k=ri(rng,2,4);k>0;k--) acts.push('A'); }
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const n = r.cells.length; if (n-1<13 || n-1>18) continue;
+    const di = ri(rng, Math.ceil(n*0.5), n-3);
+    const door = r.cells[di];
+    const cands = [];
+    const onPath = new Set(r.cells.map(c=>ck(c[0],c[1])));
+    for (let i=1;i<=di-1;i++) for (const dn of DIRS){
+      const nx=r.cells[i][0]+V[dn][0], ny=r.cells[i][1]+V[dn][1];
+      if (nx<0||ny<0||nx>=W||ny>=H||onPath.has(ck(nx,ny))) continue;
+      cands.push({i, cell:[nx,ny]});
+    }
+    if (!cands.length) continue;
+    const pick = cands[Math.floor(rng()*cands.length)];
+    const inter = {}; inter[pick.i] = [pick.cell]; inter[di-1] = (inter[di-1]||[]).concat([door]);
+    const accs = accionesConInteraccion(dir, r.cells, inter);
+    const m = construirMundo(W,H,start,dir,r.cells,rng,[pick.cell],[door]);
+    const ref = aTexto(accs);
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+2 };
+  }
+  throw new Error('No se pudo generar el nivel 2');
+}
+function genNivel3(rng){
+  const W=8,H=8;
+  for (let a=0;a<3000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const izq = rng()<0.5; const bloque = izq ? ['A','I','A','D'] : ['A','D','A','I'];
+    const n = ri(rng,5,6), p = ri(rng,0,2), s = ri(rng,1,3);
+    const acts = []; for (let i=0;i<p;i++) acts.push('A'); for (let i=0;i<n;i++) acts.push(...bloque); for (let i=0;i<s;i++) acts.push('A');
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng);
+    const g1 = izq ? 'girar_izquierda()' : 'girar_derecha()', g2 = izq ? 'girar_derecha()' : 'girar_izquierda()';
+    const ref = (p>0 ? (p===1?'avanzar()':`avanzar(${p})`)+'\n' : '') + `for i in range(${n}):\n    avanzar()\n    ${g1}\n    avanzar()\n    ${g2}\n` + (s===1?'avanzar()':`avanzar(${s})`);
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1, repeticiones:n };
+  }
+  throw new Error('No se pudo generar el nivel 3');
+}
+function genNivel4(rng){
+  const W=8,H=8;
+  for (let a=0;a<4000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const prefijos = [[], ['A'], ['A','A','D'], ['A','D'], ['A','A','I'], ['A','I']];
+    const pre = prefijos[ri(rng,0,prefijos.length-1)];
+    const modulo = ['D','E','I','E','A','A'];
+    const acts = [...pre, ...modulo, ...modulo, ...modulo, 'A'];
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    // posiciones de las llaves (a la derecha de cada casilla de espera) y de las puertas
+    // se recalcula recorriendo: la casilla de espera es la celda en la que se está al empezar cada módulo
+    let x=start[0], y=start[1], d=dir; const llaves=[], puertas=[]; let ok=true;
+    const aplicar = (ac)=>{ if (ac==='D') d=DIRS[(DIRS.indexOf(d)+1)%4]; else if (ac==='I') d=DIRS[(DIRS.indexOf(d)+3)%4]; else if (ac==='A'){ x+=V[d][0]; y+=V[d][1]; } };
+    for (const ac of pre) aplicar(ac);
+    for (let k=0;k<3;k++){
+      const dd = DIRS[(DIRS.indexOf(d)+1)%4];
+      const lx = x+V[dd][0], ly = y+V[dd][1];
+      if (lx<0||ly<0||lx>=W||ly>=H) { ok=false; break; }
+      llaves.push([lx,ly]); puertas.push([x+V[d][0], y+V[d][1]]);
+      x += 2*V[d][0]; y += 2*V[d][1];
+    }
+    if (!ok) continue;
+    const onPath = new Set(r.cells.map(c=>ck(c[0],c[1])));
+    if (llaves.some(l=>onPath.has(ck(l[0],l[1])))) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng,llaves,puertas);
+    const preTxt = aTexto(pre);
+    const ref = `def cruzar():\n    girar_derecha()\n    interactuar()\n    girar_izquierda()\n    interactuar()\n    avanzar(2)\n\n` + (preTxt?preTxt+'\n':'') + 'cruzar()\ncruzar()\ncruzar()\navanzar()';
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 4');
+}
+function genNivel5(rng){
+  const W=8,H=8;
+  for (let a=0;a<20000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const nseg = ri(rng,5,7); const acts=[];
+    for (let s=0;s<nseg;s++){ if (s>0) acts.push('D'); for (let k=ri(rng,2,6);k>0;k--) acts.push('A'); }
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const pasos = r.cells.length-1; if (pasos<14) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng);
+    const ref = 'while not en_meta():\n    if hay_pared():\n        girar_derecha()\n    else:\n        avanzar()';
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 5');
+}
+const NIVELES = [
+  { n:1, titulo:'Nivel 1 · Secuencia', gen:genNivel1, nuevo:['avanzar()','avanzar(3)','girar_derecha()','girar_izquierda()'],
+    brief:'Llega a la meta 🏁. Un programa es una <b>lista de órdenes</b> que se ejecutan <b>una detrás de otra</b>, una por línea. Usa <code>avanzar(3)</code> en vez de repetir tres veces <code>avanzar()</code>.',
+    concepto:'usar avanzar(n) con un número mayor que 1', plantilla:'# Escribe tus órdenes, una por línea\navanzar(2)\n' },
+  { n:2, titulo:'Nivel 2 · La puerta', gen:genNivel2, nuevo:['interactuar()'],
+    brief:'Hay una <b>puerta 🚪</b> que bloquea el camino y una <b>llave 🔑</b> en un pedestal junto al pasillo. <code>interactuar()</code> actúa sobre la casilla que tienes <b>delante</b>: si es la llave, la coge; si es la puerta, la abre (solo si llevas la llave).',
+    concepto:'usar avanzar(n) con un número mayor que 1', plantilla:'# Coge la llave, abre la puerta y llega a la meta\n' },
+  { n:3, titulo:'Nivel 3 · Repetir', gen:genNivel3, nuevo:['for i in range(4):'],
+    brief:'Una escalera enorme. Escribirla paso a paso son muchísimas líneas, pero el patrón <b>se repite</b>. Con <code>for i in range(n):</code> todo lo que escribas <b>con sangría (4 espacios)</b> debajo se repite <code>n</code> veces. Ojo: cuenta cuántas veces se repite el patrón.',
+    concepto:'usar un bucle for', plantilla:'# Tip: el patrón de la escalera se repite\nfor i in range(3):\n    avanzar()\n' },
+  { n:4, titulo:'Nivel 4 · Tus propias funciones', gen:genNivel4, nuevo:['def nombre():'],
+    brief:'Tres puertas, tres llaves, y la <b>misma rutina</b> delante de cada una. Con <code>def cruzar():</code> y debajo, con sangría, las órdenes, <b>creas tu propia función</b>. Después la llamas escribiendo <code>cruzar()</code> las veces que haga falta. Primero defínela y luego úsala.',
+    concepto:'definir una función con def y usarla', plantilla:'def cruzar():\n    # Escribe aquí la rutina de una puerta\n    avanzar()\n\n# Aquí van las llamadas\n' },
+  { n:5, titulo:'Nivel 5 · Decidir', gen:genNivel5, nuevo:['while ...:','if ...: / else:','hay_pared()','en_meta()'],
+    brief:'Un pasillo que gira solo a la derecha. Tu programa tiene que <b>decidir</b> qué hacer en cada paso. <code>hay_pared()</code> dice si hay algo delante, <code>en_meta()</code> si ya has llegado. Con <code>while not en_meta():</code> repites hasta llegar, y con <code>if</code> / <code>else</code> eliges qué hacer.',
+    concepto:'usar while junto con if', plantilla:'# Repite hasta llegar y decide en cada paso\nwhile not en_meta():\n    avanzar()\n' }
+];
+
+/* ---------- Niveles 6-10 ---------- */
+function mundoDesdeSuelo(W,H,suelo,salida,dir,meta,llaves,puertas){
+  const ped = new Set((llaves||[]).map(c=>ck(c[0],c[1])));
+  const muros = [];
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){ const k=ck(x,y); if (!suelo.has(k) && !ped.has(k)) muros.push([x,y]); }
+  return { ancho:W, alto:H, salida, orientacion:dir, meta, muros, llaves:llaves||[], puertas:puertas||[] };
+}
+function resolverRef(ref, mundo){ const r = ejecutar(parsear(ref), mundo); return r; }
+
+function genNivel6(rng){
+  const W=8,H=8;
+  for (let a=0;a<4000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const ini = ri(rng,1,2), izq = rng()<0.5, g = izq ? 'I' : 'D';
+    const acts=[]; for (let s=0;s<5;s++){ for (let k=0;k<ini+s;k++) acts.push('A'); if (s<4) acts.push(g); }
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng);
+    const ref = `lado = ${ini}\nfor i in range(5):\n    avanzar(lado)\n    ${izq?'girar_izquierda':'girar_derecha'}()\n    lado += 1`;
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 6');
+}
+function genNivel7(rng){
+  const W=8,H=8;
+  for (let a=0;a<6000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const izq = rng()<0.5, nc = ri(rng,3,4), ns = []; for (let i=0;i<nc;i++) ns.push(ri(rng,1,3));
+    const suma = ns.reduce((p,q)=>p+q,0); if (suma<5 || suma>7 || new Set(ns).size<2) continue;
+    const g1 = izq?'I':'D', g2 = izq?'D':'I', acts=[];
+    ns.forEach(n=>{ for (let k=0;k<n;k++) acts.push('A'); acts.push(g1); for (let k=0;k<n;k++) acts.push('A'); acts.push(g2); });
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng);
+    const t1 = izq?'girar_izquierda':'girar_derecha', t2 = izq?'girar_derecha':'girar_izquierda';
+    const ref = `def escalon(n):\n    avanzar(n)\n    ${t1}()\n    avanzar(n)\n    ${t2}()\n\n` + ns.map(n=>`escalon(${n})`).join('\n');
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 7');
+}
+function genNivel8(rng){
+  const W=8,H=8;
+  for (let a=0;a<6000;a++){
+    const dir = DIRS[ri(rng,0,3)], start=[ri(rng,0,W-1), ri(rng,0,H-1)];
+    const izq = rng()<0.5, L = ri(rng,4,5), filas = 4, t1 = izq?'I':'D', t2 = izq?'D':'I', acts=[];
+    for (let f=0;f<filas;f++){ for (let k=0;k<L;k++) acts.push('A'); if (f<filas-1){ const t = f%2===0?t1:t2; acts.push(t,'A','A',t); } }
+    const r = recorrido(start,dir,acts,W,H); if (!r) continue;
+    const m = construirMundo(W,H,start,dir,r.cells,rng);
+    const a1 = izq?'girar_izquierda':'girar_derecha', a2 = izq?'girar_derecha':'girar_izquierda';
+    const ref = `for fila in range(${filas}):\n    for i in range(${L}):\n        avanzar()\n    if fila % 2 == 0:\n        ${a1}()\n        avanzar(2)\n        ${a1}()\n    else:\n        ${a2}()\n        avanzar(2)\n        ${a2}()`;
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 8');
+}
+/* laberinto en árbol (sin bucles): N×N celdas en las casillas pares de un tablero (2N-1)×(2N-1) */
+function laberintoArbol(rng, N){
+  const W = 2*N-1, suelo = new Set(), vis = new Set();
+  const c0 = [ri(rng,0,N-1), ri(rng,0,N-1)], pila = [c0]; vis.add(ck(c0[0],c0[1])); suelo.add(ck(2*c0[0],2*c0[1]));
+  while (pila.length){
+    const [cx,cy] = pila[pila.length-1];
+    const vec = DIRS.map(d=>[cx+V[d][0], cy+V[d][1]]).filter(([x,y])=> x>=0&&y>=0&&x<N&&y<N && !vis.has(ck(x,y)));
+    if (!vec.length){ pila.pop(); continue; }
+    const [nx,ny] = vec[Math.floor(rng()*vec.length)];
+    suelo.add(ck(cx+nx, cy+ny)); suelo.add(ck(2*nx, 2*ny)); vis.add(ck(nx,ny)); pila.push([nx,ny]);
+  }
+  return { W, suelo };
+}
+function bfsSuelo(suelo, ini, bloqueados){
+  const dist = new Map([[ck(ini[0],ini[1]),0]]), padre = new Map(), q=[ini];
+  while (q.length){
+    const [x,y] = q.shift();
+    for (const d of DIRS){ const nx=x+V[d][0], ny=y+V[d][1], k=ck(nx,ny);
+      if (!suelo.has(k) || dist.has(k) || (bloqueados && bloqueados.has(k))) continue;
+      dist.set(k, dist.get(ck(x,y))+1); padre.set(k, ck(x,y)); q.push([nx,ny]); }
+  }
+  return { dist, padre };
+}
+const deK = k => k.split(',').map(Number);
+function elegirInicioMeta(rng, W, suelo){
+  const celdas = []; for (const k of suelo){ const [x,y]=deK(k); if (x%2===0 && y%2===0) celdas.push([x,y]); }
+  const ini = celdas[Math.floor(rng()*celdas.length)];
+  const { dist, padre } = bfsSuelo(suelo, ini);
+  const lejos = celdas.map(c=>({c, d:dist.get(ck(c[0],c[1]))})).sort((p,q)=>q.d-p.d).slice(0,3);
+  const meta = lejos[Math.floor(rng()*lejos.length)];
+  const camino = []; let k = ck(meta.c[0],meta.c[1]); while (k){ camino.unshift(deK(k)); k = padre.get(k); }
+  return { ini, meta:meta.c, camino };
+}
+function genNivel9(rng){
+  for (let a=0;a<400;a++){
+    const { W, suelo } = laberintoArbol(rng, 5);
+    const { ini, meta, camino } = elegirInicioMeta(rng, W, suelo);
+    if (camino.length < 17) continue;
+    const dir = DIRS[ri(rng,0,3)];
+    const m = mundoDesdeSuelo(W,W,suelo,ini,dir,meta);
+    const ref = 'while not en_meta():\n    girar_derecha()\n    while hay_pared():\n        girar_izquierda()\n    avanzar()';
+    const r = resolverRef(ref, m); if (!r.llego || r.frames.length > 1800) continue;
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 9');
+}
+function genNivel10(rng){
+  for (let a=0;a<600;a++){
+    const { W, suelo } = laberintoArbol(rng, 5);
+    const { ini, meta, camino } = elegirInicioMeta(rng, W, suelo);
+    if (camino.length < 19) continue;
+    const L = camino.length, esConector = c => (c[0]+c[1])%2===1;
+    const pick = (lo,hi) => { const cs = []; for (let i=Math.floor(L*lo); i<=Math.floor(L*hi); i++) if (i>0 && i<L-1 && esConector(camino[i])) cs.push(camino[i]); return cs.length ? cs[Math.floor(rng()*cs.length)] : null; };
+    const p1 = pick(0.2,0.45), p2 = pick(0.6,0.85); if (!p1 || !p2) continue;
+    const puertas = [p1,p2], bl = new Set(puertas.map(c=>ck(c[0],c[1])));
+    const { dist } = bfsSuelo(suelo, ini, bl);
+    const cand = []; for (let y=0;y<W;y++) for (let x=0;x<W;x++){ const k=ck(x,y); if (suelo.has(k)) continue;
+      if (DIRS.some(d=>dist.has(ck(x+V[d][0],y+V[d][1])))) cand.push([x,y]); }
+    if (cand.length < 2) continue;
+    const l1 = cand[Math.floor(rng()*cand.length)]; const resto = cand.filter(c=>Math.abs(c[0]-l1[0])+Math.abs(c[1]-l1[1])>=4); if (!resto.length) continue;
+    const l2 = resto[Math.floor(rng()*resto.length)];
+    const dir = DIRS[ri(rng,0,3)];
+    const m = mundoDesdeSuelo(W,W,suelo,ini,dir,meta,[l1,l2],puertas);
+    const ref = 'while not en_meta():\n    girar_derecha()\n    while hay_pared():\n        if hay_llave() or (hay_puerta() and tengo_llave()):\n            interactuar()\n        else:\n            girar_izquierda()\n    avanzar()';
+    const r = resolverRef(ref, m); if (!r.llego || r.frames.length > 1800) continue;
+    return { mundo:m, ref, presupuesto:lineasDeCodigo(ref)+1 };
+  }
+  throw new Error('No se pudo generar el nivel 10');
+}
+NIVELES.push(
+  { n:6, titulo:'Nivel 6 · Variables', gen:genNivel6, nuevo:['lado = 1','lado += 1'],
+    brief:'Una <b>espiral</b> cuyos tramos van creciendo: cada uno mide una casilla más que el anterior. Una <b>variable</b> es una cajita con nombre que guarda un valor: <code>lado = 1</code>. La puedes usar dentro de una orden, como <code>avanzar(lado)</code>, y cambiarla con <code>lado += 1</code> (le suma 1). Fíjate en cuánto mide el primer tramo y hacia dónde gira.',
+    concepto:'usar una variable dentro de avanzar()', plantilla:'# Una variable guarda un número que puedes cambiar\nlado = 1\nfor i in range(3):\n    avanzar(lado)\n    girar_derecha()\n' },
+  { n:7, titulo:'Nivel 7 · Parámetros', gen:genNivel7, nuevo:['def nombre(n):','nombre(3)'],
+    brief:'Una escalera con <b>escalones de distinto tamaño</b>. En el nivel 4 tu función hacía siempre lo mismo; ahora puede recibir un valor: <code>def escalon(n):</code> declara un <b>parámetro</b> <code>n</code>, y al llamarla con <code>escalon(2)</code> la <code>n</code> vale 2. Así una sola función sirve para todos los tamaños.',
+    concepto:'definir una función con parámetro y llamarla al menos dos veces', plantilla:'def escalon(n):\n    # n es el tamaño del escalón\n    avanzar(n)\n\n# Llama a la función con distintos tamaños\nescalon(2)\n' },
+  { n:8, titulo:'Nivel 8 · Bucles anidados', gen:genNivel8, nuevo:['for dentro de for','a % b'],
+    brief:'Un pasillo en <b>serpiente</b>: varias filas que se recorren de ida y vuelta. Un <code>for</code> puede contener otro <code>for</code> (<b>bucle anidado</b>): el de fuera cuenta las filas y el de dentro, las casillas de cada fila. Para girar a un lado o a otro según la fila te sirve <code>%</code>, que da el resto de dividir: <code>fila % 2 == 0</code> es cierto en las filas 0, 2, 4… (las pares).',
+    concepto:'poner un for dentro de otro for', plantilla:'for fila in range(2):\n    for i in range(3):\n        avanzar()\n    # al final de cada fila, gira\n' },
+  { n:9, titulo:'Nivel 9 · Mano derecha', gen:genNivel9, nuevo:['while dentro de while'],
+    brief:'Un <b>laberinto de verdad</b> con callejones sin salida. Hay un truco clásico para salir de cualquier laberinto sin bucles: <b>ir siempre con la mano derecha pegada a la pared</b>. Traducido: en cada paso gira a la derecha; si hay pared, gira a la izquierda hasta que se pueda avanzar; avanza. «Girar hasta que no haya pared» es un <code>while</code> dentro de otro <code>while</code>.',
+    concepto:'usar un while dentro de otro while', plantilla:'# Regla de la mano derecha\nwhile not en_meta():\n    girar_derecha()\n    # gira a la izquierda mientras haya pared\n    avanzar()\n' },
+  { n:10, titulo:'Nivel 10 · El gran laberinto', gen:genNivel10, nuevo:['hay_llave()','hay_puerta()','and / or'],
+    brief:'El mismo laberinto, pero con <b>puertas 🚪 en el camino</b> y <b>llaves 🔑 en pedestales</b> escondidas en las paredes. Nuevos sensores: <code>hay_llave()</code> (hay una llave delante) y <code>hay_puerta()</code> (hay una puerta cerrada delante). Con <code>and</code> / <code>or</code> combinas condiciones: solo interactúas con una puerta si además <code>tengo_llave()</code>. Si intentas abrir sin llave o interactuar con una pared, el programa se para con un error.',
+    concepto:'combinar condiciones con and / or', plantilla:'# Mano derecha + llaves y puertas\nwhile not en_meta():\n    girar_derecha()\n    while hay_pared():\n        girar_izquierda()\n    avanzar()\n' }
+);
+
+const API_TXT = [
+  ['avanzar()', 'avanza 1 casilla'], ['avanzar(n)', 'avanza n casillas'], ['girar_derecha()', 'gira 90° a la derecha'], ['girar_izquierda()', 'gira 90° a la izquierda'],
+  ['interactuar()', 'coge la llave o abre la puerta que tienes delante'], ['for i in range(n):', 'repite n veces'],
+  ['def nombre():', 'crea tu propia función'], ['while cond:', 'repite mientras se cumpla'], ['if cond: / else:', 'decide'],
+  ['hay_pared()', 'True si delante hay muro, borde, puerta cerrada o pedestal'], ['en_meta()', 'True si estás en la meta'], ['tengo_llave()', 'True si llevas una llave'],
+  ['x = 3  /  x += 1', 'guarda un número en una variable / le suma 1'], ['def nombre(n):', 'función con un parámetro n'], ['a % b', 'resto de dividir a entre b (par: i % 2 == 0)'],
+  ['for dentro de for', 'bucles anidados'], ['hay_llave()', 'True si delante hay un pedestal con llave'], ['hay_puerta()', 'True si delante hay una puerta cerrada'], ['and / or / not', 'combinan condiciones']
+];
+const API_DESDE = [1,1,1,1,2,3,4,5,5,5,5,5,6,7,8,8,10,10,10];
+
+/* =====================================================================
+   4. INTÉRPRETE DE PYTHON (subconjunto)
+   ===================================================================== */
+class ErrPy extends Error { constructor(tipo, msg, linea){ super(msg); this.tipo = tipo; this.linea = linea; } }
+const PALABRAS = new Set(['def','for','in','while','if','elif','else','not','and','or','True','False','pass','return','break','continue']);
+const CONOCIDAS = ['avanzar','girar_derecha','girar_izquierda','interactuar','hay_pared','en_meta','tengo_llave','hay_llave','hay_puerta','range','print'];
+
+function tokenizar(texto, n){
+  const toks = []; let i = 0;
+  while (i < texto.length){
+    const c = texto[i];
+    if (c===' ' || c==='\t'){ i++; continue; }
+    if (c==='#') break;
+    if (/[0-9]/.test(c)){ let j=i; while (j<texto.length && /[0-9]/.test(texto[j])) j++; toks.push({t:'num', v:parseInt(texto.slice(i,j),10)}); i=j; continue; }
+    if (/[A-Za-z_À-ſ]/.test(c)){ let j=i; while (j<texto.length && /[A-Za-z0-9_À-ſ]/.test(texto[j])) j++; toks.push({t:'name', v:texto.slice(i,j)}); i=j; continue; }
+    if (c==='"' || c==="'"){ const j = texto.indexOf(c, i+1); if (j<0) throw new ErrPy('sintaxis','Falta cerrar las comillas',n); toks.push({t:'str', v:texto.slice(i+1,j)}); i=j+1; continue; }
+    const dos = texto.substr(i,2);
+    if (['==','!=','<=','>=','//','+=','-=','*='].includes(dos)){ toks.push({t:'op', v:dos}); i+=2; continue; }
+    if ('+-*%<>=(),:'.includes(c)){ toks.push({t:'op', v:c}); i++; continue; }
+    if (c==='[' || c===']' || c==='{' || c==='}') throw new ErrPy('sintaxis',`El símbolo «${c}» no se usa en este nivel de Python`,n);
+    throw new ErrPy('sintaxis', `Carácter no válido: «${c}»`, n);
+  }
+  return toks;
+}
+
+function parsear(src){
+  const crudas = src.replace(/\r/g,'').split('\n');
+  const L = [];
+  crudas.forEach((txt, idx) => {
+    const n = idx+1;
+    if (!txt.trim() || txt.trim().startsWith('#')) return;
+    let ind = 0; for (const ch of txt){ if (ch===' ') ind++; else if (ch==='\t') ind += 4; else break; }
+    L.push({ n, ind, toks: tokenizar(txt, n) });
+  });
+  const cur = { i:0 };
+  function esperar(ctx, v, msg){ const t = ctx.toks[ctx.p]; if (!t || t.v !== v || t.t==='str') throw new ErrPy('sintaxis', msg || `Se esperaba «${v}»`, ctx.n); ctx.p++; }
+  function es(ctx, v){ const t = ctx.toks[ctx.p]; return t && t.t!=='str' && t.v===v; }
+  function expr(ctx){ return oLog(ctx); }
+  function oLog(ctx){ let l = yLog(ctx); while (es(ctx,'or')){ ctx.p++; l = {k:'bin', op:'or', l, r:yLog(ctx)}; } return l; }
+  function yLog(ctx){ let l = noLog(ctx); while (es(ctx,'and')){ ctx.p++; l = {k:'bin', op:'and', l, r:noLog(ctx)}; } return l; }
+  function noLog(ctx){ if (es(ctx,'not')){ ctx.p++; return {k:'un', op:'not', e:noLog(ctx)}; } return comp(ctx); }
+  function comp(ctx){
+    let l = suma(ctx);
+    const ops = ['==','!=','<=','>=','<','>'];
+    while (ctx.toks[ctx.p] && ctx.toks[ctx.p].t==='op' && ops.includes(ctx.toks[ctx.p].v)){ const op = ctx.toks[ctx.p].v; ctx.p++; l = {k:'bin', op, l, r:suma(ctx)}; }
+    return l;
+  }
+  function suma(ctx){ let l = mul(ctx); while (ctx.toks[ctx.p] && ctx.toks[ctx.p].t==='op' && (ctx.toks[ctx.p].v==='+' || ctx.toks[ctx.p].v==='-')){ const op = ctx.toks[ctx.p].v; ctx.p++; l = {k:'bin', op, l, r:mul(ctx)}; } return l; }
+  function mul(ctx){ let l = unario(ctx); while (ctx.toks[ctx.p] && ctx.toks[ctx.p].t==='op' && ['*','//','%'].includes(ctx.toks[ctx.p].v)){ const op = ctx.toks[ctx.p].v; ctx.p++; l = {k:'bin', op, l, r:unario(ctx)}; } return l; }
+  function unario(ctx){ if (es(ctx,'-')){ ctx.p++; return {k:'un', op:'-', e:unario(ctx)}; } return atomo(ctx); }
+  function atomo(ctx){
+    const t = ctx.toks[ctx.p];
+    if (!t) throw new ErrPy('sintaxis','La línea termina antes de tiempo: falta algo', ctx.n);
+    ctx.p++;
+    if (t.t==='num') return {k:'num', v:t.v};
+    if (t.t==='str') return {k:'str', v:t.v};
+    if (t.t==='name'){
+      if (t.v==='True') return {k:'bool', v:true};
+      if (t.v==='False') return {k:'bool', v:false};
+      if (PALABRAS.has(t.v)) throw new ErrPy('sintaxis', `«${t.v}» no se puede usar aquí`, ctx.n);
+      if (es(ctx,'(')){
+        ctx.p++; const args = [];
+        if (!es(ctx,')')){ for(;;){ args.push(expr(ctx)); if (es(ctx,',')){ ctx.p++; continue; } break; } }
+        if (!es(ctx,')')) throw new ErrPy('sintaxis','Falta cerrar el paréntesis «)»', ctx.n);
+        ctx.p++;
+        return {k:'call', name:t.v, args, n:ctx.n};
+      }
+      return {k:'name', name:t.v, n:ctx.n};
+    }
+    if (t.t==='op' && t.v==='('){ const e = expr(ctx); if (!es(ctx,')')) throw new ErrPy('sintaxis','Falta cerrar el paréntesis «)»', ctx.n); ctx.p++; return e; }
+    throw new ErrPy('sintaxis', `No se esperaba «${t.v}» aquí`, ctx.n);
+  }
+  function finLinea(ctx){ if (ctx.p < ctx.toks.length) throw new ErrPy('sintaxis', `Sobra algo al final de la línea: «${ctx.toks[ctx.p].v}»`, ctx.n); }
+  function bloque(indPadre, n, nombre){
+    if (cur.i >= L.length || L[cur.i].ind <= indPadre) throw new ErrPy('sintaxis', `Después de los dos puntos (:) de «${nombre}» tiene que venir el bloque con sangría (4 espacios)`, n);
+    const ind = L[cur.i].ind; const cuerpo = [];
+    while (cur.i < L.length && L[cur.i].ind >= ind){
+      if (L[cur.i].ind > ind) throw new ErrPy('sintaxis','La sangría de esta línea no coincide con la anterior', L[cur.i].n);
+      cuerpo.push(sentencia(ind));
+    }
+    return cuerpo;
+  }
+  function sentencia(ind){
+    const ln = L[cur.i]; cur.i++;
+    const ctx = { toks: ln.toks, p: 0, n: ln.n };
+    const t0 = ctx.toks[0];
+    if (t0.t==='name' && PALABRAS.has(t0.v)){
+      const kw = t0.v; ctx.p = 1;
+      if (kw==='pass'){ finLinea(ctx); return {k:'pass', n:ln.n}; }
+      if (kw==='break'){ finLinea(ctx); return {k:'break', n:ln.n}; }
+      if (kw==='continue'){ finLinea(ctx); return {k:'continue', n:ln.n}; }
+      if (kw==='return'){ let e=null; if (ctx.p<ctx.toks.length) e = expr(ctx); finLinea(ctx); return {k:'return', e, n:ln.n}; }
+      if (kw==='def'){
+        const nm = ctx.toks[ctx.p]; if (!nm || nm.t!=='name' || PALABRAS.has(nm.v)) throw new ErrPy('sintaxis','Después de «def» va el nombre de la función', ln.n); ctx.p++;
+        esperar(ctx,'(','Falta el paréntesis «(» después del nombre de la función'); const params=[];
+        if (!es(ctx,')')){ for(;;){ const p = ctx.toks[ctx.p]; if (!p || p.t!=='name') throw new ErrPy('sintaxis','Parámetro no válido en def', ln.n); params.push(p.v); ctx.p++; if (es(ctx,',')){ ctx.p++; continue; } break; } }
+        esperar(ctx,')','Falta cerrar el paréntesis «)»'); esperar(ctx,':','Falta «:» al final de la línea del def'); finLinea(ctx);
+        return {k:'def', name:nm.v, params, body:bloque(ind, ln.n, 'def'), n:ln.n};
+      }
+      if (kw==='for'){
+        const v = ctx.toks[ctx.p]; if (!v || v.t!=='name' || PALABRAS.has(v.v)) throw new ErrPy('sintaxis','Después de «for» va el nombre de una variable (por ejemplo i)', ln.n); ctx.p++;
+        esperar(ctx,'in','Falta «in»: for i in range(n):');
+        const r = ctx.toks[ctx.p]; if (!r || r.v!=='range') throw new ErrPy('sintaxis','Aquí solo se puede usar range(n)', ln.n); ctx.p++;
+        esperar(ctx,'(','Falta «(» después de range'); const args=[];
+        for(;;){ args.push(expr(ctx)); if (es(ctx,',')){ ctx.p++; continue; } break; }
+        esperar(ctx,')','Falta cerrar el paréntesis «)»'); esperar(ctx,':','Falta «:» al final de la línea del for'); finLinea(ctx);
+        if (args.length>3) throw new ErrPy('sintaxis','range admite como máximo 3 números', ln.n);
+        return {k:'for', v:v.v, args, body:bloque(ind, ln.n, 'for'), n:ln.n};
+      }
+      if (kw==='while'){
+        const c = expr(ctx); esperar(ctx,':','Falta «:» al final de la línea del while'); finLinea(ctx);
+        return {k:'while', c, body:bloque(ind, ln.n, 'while'), n:ln.n};
+      }
+      if (kw==='if'){
+        const ramas = []; let sino = null;
+        let c = expr(ctx); esperar(ctx,':','Falta «:» al final de la línea del if'); finLinea(ctx);
+        ramas.push({c, body:bloque(ind, ln.n, 'if'), n:ln.n});
+        while (cur.i < L.length && L[cur.i].ind === ind && L[cur.i].toks[0].t==='name' && (L[cur.i].toks[0].v==='elif' || L[cur.i].toks[0].v==='else')){
+          const l2 = L[cur.i]; cur.i++; const c2 = { toks:l2.toks, p:1, n:l2.n };
+          if (l2.toks[0].v==='elif'){ const cc = expr(c2); esperar(c2,':','Falta «:» al final de la línea del elif'); finLinea(c2); ramas.push({c:cc, body:bloque(ind, l2.n, 'elif'), n:l2.n}); }
+          else { esperar(c2,':','Falta «:» después de else'); finLinea(c2); sino = bloque(ind, l2.n, 'else'); break; }
+        }
+        return {k:'if', ramas, sino, n:ln.n};
+      }
+      if (kw==='elif' || kw==='else') throw new ErrPy('sintaxis', `«${kw}» solo puede ir justo después de un if`, ln.n);
+      throw new ErrPy('sintaxis', `No se puede empezar una línea con «${kw}»`, ln.n);
+    }
+    // asignación
+    if (t0.t==='name' && ctx.toks[1] && ctx.toks[1].t==='op' && ['=','+=','-=','*='].includes(ctx.toks[1].v)){
+      ctx.p = 2; const e = expr(ctx); finLinea(ctx); return {k:'asig', name:t0.v, op:ctx.toks[1].v, e, n:ln.n};
+    }
+    const e = expr(ctx);
+    if (ctx.p < ctx.toks.length){
+      const x = ctx.toks[ctx.p];
+      if (x.t==='op' && x.v==='=') throw new ErrPy('sintaxis','Para guardar un valor escribe: nombre = valor', ln.n);
+      throw new ErrPy('sintaxis', `Sobra algo al final de la línea: «${x.v}». ¿Falta un paréntesis o una coma?`, ln.n);
+    }
+    if (e.k === 'name' && (CONOCIDAS.includes(e.name) || /^[a-z_]+$/.test(e.name))) throw new ErrPy('sintaxis', `«${e.name}» sola no hace nada: para usar una función escribe ${e.name}() con paréntesis`, ln.n);
+    if (e.k !== 'call') throw new ErrPy('sintaxis', 'Esta línea no hace nada. Las órdenes se escriben como funciones, por ejemplo avanzar()', ln.n);
+    return {k:'expr', e, n:ln.n};
+  }
+  const prog = [];
+  while (cur.i < L.length){
+    if (L[cur.i].ind !== L[0].ind) throw new ErrPy('sintaxis','Esta línea tiene una sangría que no corresponde (¿te sobran espacios?)', L[cur.i].n);
+    prog.push(sentencia(L[0].ind));
+  }
+  return prog;
+}
+
+function sugerir(nombre, extra){
+  const lista = [...CONOCIDAS, ...extra];
+  const d = (a,b)=>{ const m=[...Array(a.length+1)].map((_,i)=>[i]); for(let j=1;j<=b.length;j++) m[0][j]=j; for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return m[a.length][b.length]; };
+  let mejor=null, dm=99; for (const c of lista){ const x = d(nombre.toLowerCase(), c.toLowerCase()); if (x<dm){ dm=x; mejor=c; } }
+  return dm <= Math.max(2, Math.floor(nombre.length/3)) ? mejor : null;
+}
+
+class Salto { constructor(t){ this.t=t; } }
+class Retorno { constructor(v){ this.v=v; } }
+
+function ejecutar(prog, mundo){
+  const st = nuevoEstado(mundo);
+  const frames = [{ ...copiaEstado(st), linea:0, msg:'' }];
+  const salida = [];
+  const funcs = {};
+  const globales = {};
+  let pasos = 0, fin = false, llego = false, error = null;
+  const LIM_FRAMES = 2500, LIM_PASOS = 60000;
+  const frame = (linea, msg) => { frames.push({ ...copiaEstado(st), linea, msg:msg||'' }); if (frames.length > LIM_FRAMES) throw new ErrPy('tiempo','Tu programa hace demasiados movimientos. ¿Hay un bucle infinito?', linea); };
+  function juego(msg, linea, tipo){ const f = { ...copiaEstado(st), linea, msg, fallo:true, tipo }; frames.push(f); throw new ErrPy('juego', msg, linea); }
+
+  function accion(nombre, args, n){
+    if (nombre==='avanzar'){
+      let cuantas = 1;
+      if (args.length>1) throw new ErrPy('juego','avanzar() admite un solo número: avanzar(3)', n);
+      if (args.length===1){ cuantas = args[0]; if (typeof cuantas!=='number') throw new ErrPy('juego','avanzar(n) necesita un número', n); }
+      if (cuantas<0) throw new ErrPy('juego','No se puede avanzar un número negativo de casillas', n);
+      for (let i=0;i<cuantas;i++){
+        const [nx,ny] = delante(st); const why = motivoBloqueo(mundo, st, nx, ny);
+        if (why){
+          const col = (nx>=0&&nx<mundo.ancho&&ny>=0&&ny<mundo.alto) ? String.fromCharCode(65+nx)+(ny+1) : null;
+          const txt = { borde:'💥 Choque: has llegado al borde del mapa', muro:`💥 Choque con un muro${col?' en '+col:''}`, puerta:'🚪 La puerta está cerrada y no puedes pasar', pedestal:'🔑 Ahí hay un pedestal: no se puede pisar' }[why];
+          juego(txt, n, why);
+        }
+        st.x = nx; st.y = ny; frame(n);
+        if (st.x===mundo.meta[0] && st.y===mundo.meta[1]){ llego = true; fin = true; throw new Salto('meta'); }
+      }
+      return null;
+    }
+    if (nombre==='girar_derecha'){ if (args.length) throw new ErrPy('juego','girar_derecha() no lleva nada entre los paréntesis', n); st.dir = DIRS[(DIRS.indexOf(st.dir)+1)%4]; frame(n); return null; }
+    if (nombre==='girar_izquierda'){ if (args.length) throw new ErrPy('juego','girar_izquierda() no lleva nada entre los paréntesis', n); st.dir = DIRS[(DIRS.indexOf(st.dir)+3)%4]; frame(n); return null; }
+    if (nombre==='interactuar'){
+      if (args.length) throw new ErrPy('juego','interactuar() no lleva nada entre los paréntesis', n);
+      const [nx,ny] = delante(st);
+      const il = idxEn(mundo.llaves, nx, ny), ip = idxEn(mundo.puertas, nx, ny);
+      if (il>=0 && !st.llaves[il]){ st.llaves[il] = true; st.inv++; frame(n, '🔑 Has cogido una llave'); return null; }
+      if (ip>=0 && !st.puertas[ip]){
+        if (st.inv>0){ st.puertas[ip] = true; st.inv--; frame(n, '🚪 Has abierto la puerta'); return null; }
+        juego('🔒 La puerta no se abre: necesitas una llave', n, 'sin_llave');
+      }
+      juego('❔ No hay nada delante con lo que interactuar', n, 'nada');
+    }
+    if (nombre==='hay_pared'){ const [nx,ny] = delante(st); return motivoBloqueo(mundo, st, nx, ny) !== null; }
+    if (nombre==='en_meta') return st.x===mundo.meta[0] && st.y===mundo.meta[1];
+    if (nombre==='tengo_llave') return st.inv>0;
+    if (nombre==='hay_llave'){ const [nx,ny] = delante(st); const i = idxEn(mundo.llaves, nx, ny); return i>=0 && !st.llaves[i]; }
+    if (nombre==='hay_puerta'){ const [nx,ny] = delante(st); const i = idxEn(mundo.puertas, nx, ny); return i>=0 && !st.puertas[i]; }
+    if (nombre==='print'){ salida.push(`línea ${n}: ` + args.map(a => typeof a==='boolean' ? (a?'True':'False') : String(a)).join(' ')); return null; }
+    return undefined;
+  }
+
+  function evalE(e, amb){
+    switch (e.k){
+      case 'num': case 'bool': case 'str': return e.v;
+      case 'name': {
+        if (amb.v && Object.prototype.hasOwnProperty.call(amb.v, e.name)) return amb.v[e.name];
+        if (Object.prototype.hasOwnProperty.call(globales, e.name)) return globales[e.name];
+        if (funcs[e.name] || CONOCIDAS.includes(e.name)) throw new ErrPy('nombre', `«${e.name}» es una función: para usarla escribe ${e.name}() con paréntesis`, e.n);
+        const s = sugerir(e.name, Object.keys(funcs));
+        throw new ErrPy('nombre', `El nombre «${e.name}» no existe${s?`. ¿Quisiste decir «${s}»?`:''}`, e.n);
+      }
+      case 'un': { const v = evalE(e.e, amb); return e.op==='not' ? !v : -v; }
+      case 'bin': {
+        if (e.op==='and'){ const a = evalE(e.l, amb); return a ? evalE(e.r, amb) : a; }
+        if (e.op==='or'){ const a = evalE(e.l, amb); return a ? a : evalE(e.r, amb); }
+        const a = evalE(e.l, amb), b = evalE(e.r, amb);
+        switch (e.op){
+          case '+': return (typeof a==='string' || typeof b==='string') ? String(a)+String(b) : a+b;
+          case '-': return a-b; case '*': return a*b;
+          case '//': if (b===0) throw new ErrPy('juego','No se puede dividir entre cero', e.l.n||0); return Math.floor(a/b);
+          case '%': if (b===0) throw new ErrPy('juego','No se puede dividir entre cero', e.l.n||0); return ((a%b)+b)%b;
+          case '==': return a===b; case '!=': return a!==b; case '<': return a<b; case '>': return a>b; case '<=': return a<=b; case '>=': return a>=b;
+        }
+        return null;
+      }
+      case 'call': {
+        const args = e.args.map(a => evalE(a, amb));
+        if (funcs[e.name]){
+          const f = funcs[e.name];
+          if (args.length !== f.params.length) throw new ErrPy('juego', `La función ${e.name} necesita ${f.params.length} valor(es) y le has dado ${args.length}`, e.n);
+          const loc = {}; f.params.forEach((p,i)=>loc[p]=args[i]);
+          try { execB(f.body, { v: loc }); } catch (x){ if (x instanceof Retorno) return x.v; throw x; }
+          return null;
+        }
+        if (e.name==='range') throw new ErrPy('sintaxis','range solo se puede usar dentro de un for', e.n);
+        const r = accion(e.name, args, e.n);
+        if (r !== undefined) return r;
+        const s = sugerir(e.name, Object.keys(funcs));
+        throw new ErrPy('nombre', `La función «${e.name}» no existe${s?`. ¿Quisiste decir «${s}»?`:''}`, e.n);
+      }
+    }
+    return null;
+  }
+  function asignar(amb, nombre, v){ if (amb.v) amb.v[nombre] = v; else globales[nombre] = v; }
+  function execB(body, amb){ for (const s of body) execS(s, amb); }
+  function execS(s, amb){
+    if (++pasos > LIM_PASOS) throw new ErrPy('tiempo','Tu programa tarda demasiado. ¿Hay un bucle infinito (por ejemplo un while que nunca termina)?', s.n);
+    switch (s.k){
+      case 'pass': return;
+      case 'break': throw new Salto('break');
+      case 'continue': throw new Salto('continue');
+      case 'return': throw new Retorno(s.e ? evalE(s.e, amb) : null);
+      case 'expr': evalE(s.e, amb); return;
+      case 'asig': {
+        let v = evalE(s.e, amb);
+        if (s.op !== '='){
+          const ant = (amb.v && Object.prototype.hasOwnProperty.call(amb.v, s.name)) ? amb.v[s.name] : globales[s.name];
+          if (ant === undefined) throw new ErrPy('nombre', `«${s.name}» todavía no tiene valor`, s.n);
+          v = s.op==='+=' ? ant+v : s.op==='-=' ? ant-v : ant*v;
+        }
+        asignar(amb, s.name, v); return;
+      }
+      case 'def': funcs[s.name] = s; return;
+      case 'for': {
+        const a = s.args.map(x => evalE(x, amb));
+        if (a.some(x => typeof x !== 'number')) throw new ErrPy('juego','range necesita números', s.n);
+        let ini=0, fin_=0, paso=1;
+        if (a.length===1) fin_ = a[0]; else { ini = a[0]; fin_ = a[1]; if (a.length===3) paso = a[2]; }
+        if (paso===0) throw new ErrPy('juego','El paso de range no puede ser 0', s.n);
+        for (let i=ini; paso>0 ? i<fin_ : i>fin_; i+=paso){
+          asignar(amb, s.v, i);
+          try { execB(s.body, amb); } catch (x){ if (x instanceof Salto && x.t==='break') break; if (x instanceof Salto && x.t==='continue') continue; throw x; }
+          if (++pasos > LIM_PASOS) throw new ErrPy('tiempo','Tu programa tarda demasiado. ¿Hay un bucle infinito?', s.n);
+        }
+        return;
+      }
+      case 'while': {
+        while (evalE(s.c, amb)){
+          try { execB(s.body, amb); } catch (x){ if (x instanceof Salto && x.t==='break') break; if (x instanceof Salto && x.t==='continue') continue; throw x; }
+          if (++pasos > LIM_PASOS) throw new ErrPy('tiempo','Tu programa tarda demasiado. ¿Hay un bucle infinito (por ejemplo un while que nunca termina)?', s.n);
+        }
+        return;
+      }
+      case 'if': {
+        for (const r of s.ramas) if (evalE(r.c, amb)){ execB(r.body, amb); return; }
+        if (s.sino) execB(s.sino, amb);
+        return;
+      }
+    }
+  }
+
+  try { execB(prog, {}); }
+  catch (x){
+    if (x instanceof Salto && x.t==='meta'){ /* éxito */ }
+    else if (x instanceof ErrPy){ error = x; }
+    else if (x instanceof Retorno || x instanceof Salto){ /* ignorado */ }
+    else throw x;
+  }
+  return { frames, error, llego, salida };
+}
+
+/* analiza el AST para las estrellas */
+function analizar(prog){
+  const r = { usaFor:false, usaWhile:false, usaIf:false, defs:0, defsParam:0, llamadasDef:0, avanzarN:false, varEnAvanzar:false, forAnidado:false, whileAnidado:false, usaLogico:false, nombresDef:new Set() };
+  const walkE = (e) => {
+    if (!e) return;
+    if (e.k==='call'){
+      if (e.name==='avanzar' && e.args.length===1 && e.args[0].k==='num' && e.args[0].v>1) r.avanzarN = true;
+      if (e.name==='avanzar' && e.args.length===1 && e.args[0].k!=='num'){ r.avanzarN = true; r.varEnAvanzar = true; }
+      r.llamadasDef += r.nombresDef.has(e.name)?1:0; e.args.forEach(walkE);
+    }
+    else if (e.k==='bin'){ if (e.op==='and' || e.op==='or') r.usaLogico = true; walkE(e.l); walkE(e.r); } else if (e.k==='un') walkE(e.e);
+  };
+  const walk = (body, ctx) => { for (const s of body){
+    if (s.k==='def'){ r.defs++; if (s.params.length) r.defsParam++; r.nombresDef.add(s.name); }
+  } for (const s of body){
+    if (s.k==='for'){ r.usaFor = true; if (ctx.f) r.forAnidado = true; s.args.forEach(walkE); walk(s.body, {...ctx, f:true}); }
+    else if (s.k==='while'){ r.usaWhile = true; if (ctx.w) r.whileAnidado = true; walkE(s.c); walk(s.body, {...ctx, w:true}); }
+    else if (s.k==='if'){ r.usaIf = true; s.ramas.forEach(x=>{ walkE(x.c); walk(x.body, ctx); }); if (s.sino) walk(s.sino, ctx); }
+    else if (s.k==='def') walk(s.body, ctx);
+    else if (s.k==='expr') walkE(s.e); else if (s.k==='asig') walkE(s.e); else if (s.k==='return') walkE(s.e);
+  } };
+  walk(prog, {});
+  return r;
+}
+function cumpleConcepto(n, a){
+  if (n===1 || n===2) return a.avanzarN;
+  if (n===3) return a.usaFor;
+  if (n===4) return a.defs>0 && a.llamadasDef>=1;
+  if (n===5) return a.usaWhile && a.usaIf;
+  if (n===6) return a.varEnAvanzar;
+  if (n===7) return a.defsParam>0 && a.llamadasDef>=2;
+  if (n===8) return a.forAnidado;
+  if (n===9) return a.whileAnidado;
+  if (n===10) return a.usaLogico;
+  return false;
+}
+
+/* =====================================================================
+   5. DIBUJO DEL TABLERO
+   ===================================================================== */
+function dibujar(mundo, f){
+  const W=mundo.ancho, H=mundo.alto, C=52, pad=26;
+  const w = W*C+pad*2, h = H*C+pad*2;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="background:#f8fafc;border:4px solid #000;border-radius:12px;box-shadow:5px 5px 0 #000">`;
+  s += `<defs><pattern id="pw" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#334155"/><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="3"/></pattern></defs>`;
+  for (let x=0;x<W;x++) s += `<text x="${pad+x*C+C/2}" y="${pad-9}" text-anchor="middle" font-size="12" font-weight="800" font-family="monospace">${String.fromCharCode(65+x)}</text>`;
+  for (let y=0;y<H;y++) s += `<text x="${pad-12}" y="${pad+y*C+C/2+4}" text-anchor="middle" font-size="12" font-weight="800" font-family="monospace">${y+1}</text>`;
+  for (let y=0;y<H;y++) for (let x=0;x<W;x++){
+    const px=pad+x*C, py=pad+y*C;
+    if (idxEn(mundo.muros,x,y)>=0){ s += `<rect x="${px+2}" y="${py+2}" width="${C-4}" height="${C-4}" rx="6" fill="url(#pw)" stroke="#000" stroke-width="2.5"/>`; }
+    else s += `<rect x="${px+1}" y="${py+1}" width="${C-2}" height="${C-2}" rx="6" fill="#fff" stroke="#000" stroke-width="1.4"/>`;
+    if (x===mundo.salida[0] && y===mundo.salida[1]) s += `<rect x="${px+5}" y="${py+5}" width="${C-10}" height="${C-10}" rx="6" fill="#fef08a" stroke="#000" stroke-width="2" stroke-dasharray="4,2"/>`;
+    if (x===mundo.meta[0] && y===mundo.meta[1]) s += `<rect x="${px+4}" y="${py+4}" width="${C-8}" height="${C-8}" rx="8" fill="#fbbf24" stroke="#000" stroke-width="2.5"/><text x="${px+C/2}" y="${py+C/2+8}" text-anchor="middle" font-size="24">🏁</text>`;
+  }
+  (mundo.llaves||[]).forEach((l,i)=>{
+    const px=pad+l[0]*C, py=pad+l[1]*C;
+    s += `<rect x="${px+3}" y="${py+3}" width="${C-6}" height="${C-6}" rx="8" fill="#bae6fd" stroke="#000" stroke-width="2.5"/>`;
+    if (!f.llaves[i]) s += `<text x="${px+C/2}" y="${py+C/2+6}" text-anchor="middle" font-size="22">🔑</text>`;
+    s += `<text x="${px+C/2}" y="${py+C-7}" text-anchor="middle" font-size="8" font-weight="800" font-family="monospace">${f.llaves[i]?'VACÍO':'LLAVE'}</text>`;
+  });
+  (mundo.puertas||[]).forEach((d,i)=>{
+    const px=pad+d[0]*C, py=pad+d[1]*C;
+    if (f.puertas[i]) s += `<rect x="${px+3}" y="${py+3}" width="${C-6}" height="${C-6}" rx="8" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="5,3"/><text x="${px+C/2}" y="${py+C/2+4}" text-anchor="middle" font-size="9" font-weight="800" font-family="monospace">ABIERTA</text>`;
+    else s += `<rect x="${px+3}" y="${py+3}" width="${C-6}" height="${C-6}" rx="8" fill="#b45309" stroke="#000" stroke-width="3"/><text x="${px+C/2}" y="${py+C/2+5}" text-anchor="middle" font-size="20">🚪</text><text x="${px+C/2}" y="${py+C-6}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff" font-family="monospace">PUERTA</text>`;
+  });
+  const cx = pad+f.x*C+C/2, cy = pad+f.y*C+C/2;
+  s += `<g transform="translate(${cx},${cy}) rotate(${ANG[f.dir]})"><circle r="18" fill="${f.fallo?'#e11d48':'#4f46e5'}" stroke="#000" stroke-width="3"/><polygon points="0,-13 10,8 0,3 -10,8" fill="#fff" stroke="#000" stroke-width="1.5"/></g>`;
+  if (f.fallo) s += `<text x="${cx+14}" y="${cy-12}" font-size="18">💥</text>`;
+  s += '</svg>';
+  return s;
+}
+
+/* =====================================================================
+   6. APLICACIÓN
+   ===================================================================== */
+const LS = 'laberinto_python_v1';
+let estado = { usuario:'', semillaHeredada:null, nivel:1, carnet:{ niveles:{} } };
+let nivelActual = null;        // { mundo, ref, presupuesto, ... }
+let anim = { frames:[], i:0, timer:null, resultado:null };
+const $ = id => document.getElementById(id);
+
+function cargarLS(){ try { const j = JSON.parse(localStorage.getItem(LS)); if (j && j.carnet){ if (j.nombre !== undefined){ if (!j.semillaHeredada && normName(j.nombre)) j.semillaHeredada = seedFromName(j.nombre); delete j.nombre; } j.usuario = j.usuario || ''; j.semillaHeredada = j.semillaHeredada || null; estado = j; guardarLS(); } } catch(e){} }
+function guardarLS(){ try { localStorage.setItem(LS, JSON.stringify(estado)); } catch(e){} }
+/* Nombres en clave: se comprueban por hash (la lista no aparece escrita en el código) */
+const CLAVES = [["lovelace",1066741282],["babbage",1574299214],["boole",1318215664],["turing",3084251019],["vonneumann",2242876587],["hopper",1510821650],["pascal",2863156260],["leibniz",1940476261],["napier",1207124018],["jacquard",1187181605],["hollerith",734429838],["torresquevedo",2444891948],["zuse",4272363841],["lamarr",3059389584],["jennings",1566856853],["shannon",2400599778],["johnson",2423203462],["hamilton",3458029158],["ritchie",3656231922],["bernerslee",2293310519]];   /* [apellido, hash de apellido+año]: el año actúa como PIN y no aparece escrito */
+function claveKey(t){ return normName(t).replace(/[^a-z0-9]/g,''); }
+function hashClave(t){ let h = 0x811c9dc5; for (let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+function lev(a,b){ const d = Array.from({length:a.length+1},(_,i)=>[i]); for (let j=1;j<=b.length;j++) d[0][j]=j; for (let i=1;i<=a.length;i++) for (let j=1;j<=b.length;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+/* Devuelve {clave, exacto} si el texto se entiende como un nombre en clave: año exacto (es el PIN) y apellido con alguna errata permitida */
+function resolverClave(t){
+  const k = claveKey(t), m = k.match(/^([a-z]+)(\d{4})$/); if (!m) return null;
+  let mejor = null;
+  for (const [n,h] of CLAVES){ if (hashClave(n+m[2]) !== h) continue; const d = lev(m[1], n); if (d <= Math.max(1, Math.floor(n.length/4)) && (!mejor || d < mejor.d)) mejor = { clave:n+m[2], d, apellido:n, anio:m[2] }; }
+  return mejor;
+}
+function claveValida(t){ return !!resolverClave(t); }
+/* La semilla del mapa: la heredada de un carnet antiguo (para no cambiar sus mapas) o, si no hay, la que sale del nombre en clave */
+function semillaActual(){ if (estado.semillaHeredada) return estado.semillaHeredada; return estado.usuario ? seedFromName(claveKey(estado.usuario)) : 48213; }
+function pintaSemilla(){ const s = estado.semillaHeredada || (estado.usuario ? seedFromName(claveKey(estado.usuario)) : null); $('semilla').textContent = s ? 'semilla ' + s + (estado.semillaHeredada ? ' (carnet antiguo)' : '') : 'semilla —'; }
+function datosNivel(n){ return estado.carnet.niveles[n] || (estado.carnet.niveles[n] = { ok:false, estrellas:0, intentos:0, codigo:'', lineas:null }); }
+function nivelesDesbloqueados(){ const T = NIVELES.length; let max = 1; for (let n=1;n<=T;n++){ if (estado.carnet.niveles[n] && estado.carnet.niveles[n].ok) max = Math.min(T, n+1); } return max; }
+
+function consola(html){ $('console').innerHTML = html; }
+function pintaNiveles(){
+  const maxN = nivelesDesbloqueados(); const cont = $('levels'); cont.innerHTML = '';
+  NIVELES.forEach(nv => {
+    const d = estado.carnet.niveles[nv.n]; const b = document.createElement('button');
+    b.className = 'lvl' + (nv.n===estado.nivel?' cur':'') + (nv.n>maxN?' lock':'');
+    b.innerHTML = `${nv.n>maxN?'🔒 ':''}${nv.titulo.split('·')[0].trim()}<span class="st">${'★'.repeat(d?d.estrellas:0)}${'☆'.repeat(3-(d?d.estrellas:0))}</span><span style="font-size:11px;font-weight:700">${esc(nv.titulo.split('·')[1]||'')}</span>`;
+    b.onclick = () => { if (nv.n>maxN) return; irANivel(nv.n); };
+    cont.appendChild(b);
+  });
+}
+function irANivel(n){
+  guardaCodigoActual();
+  estado.nivel = n; guardarLS();
+  const nv = NIVELES[n-1];
+  const rng = mulberry32(semillaActual()*1009 + n*7919);
+  nivelActual = nv.gen(rng);
+  $('tituloNivel').textContent = nv.titulo;
+  $('brief').innerHTML = nv.brief + `<br><b>Para ★★:</b> ${nv.concepto}. <b>Para ★★★:</b> además, no pasar de ${nivelActual.presupuesto} líneas.`;
+  const d = datosNivel(n);
+  $('code').value = d.codigo || nv.plantilla;
+  $('pillBudget').textContent = 'Objetivo: ≤ ' + nivelActual.presupuesto + ' líneas';
+  pintaApi(n);
+  pintaNiveles();
+  reiniciarVista();
+  actualizaGutter(); actualizaLineas();
+  consola('<span class="i">Escribe tu programa y pulsa ▶ Ejecutar.</span>');
+}
+function pintaApi(n){
+  let h = '<b>Funciones que ya conoces:</b><br>';
+  API_TXT.forEach((a,i) => { if (API_DESDE[i] <= n) h += `<code>${esc(a[0])}</code> ${esc(a[1])}<br>`; });
+  $('api').innerHTML = h;
+}
+function guardaCodigoActual(){ if (!nivelActual) return; const d = datosNivel(estado.nivel); d.codigo = $('code').value; guardarLS(); }
+function reiniciarVista(){
+  detener();
+  const f = { ...copiaEstado(nuevoEstado(nivelActual.mundo)), linea:0, msg:'' };
+  $('board').innerHTML = dibujar(nivelActual.mundo, f);
+  $('pillKey').textContent = '🔑 Llaves: 0'; $('pillSteps').textContent = 'Pasos: 0';
+  $('pillKey').style.display = (nivelActual.mundo.llaves && nivelActual.mundo.llaves.length) ? '' : 'none';
+  marcaLinea(0, false);
+  anim = { frames:[], i:0, timer:null, resultado:null };
+}
+function actualizaLineas(){ $('pillLines').textContent = 'Líneas: ' + lineasDeCodigo($('code').value); }
+function actualizaGutter(){
+  const n = $('code').value.split('\n').length; let h = '';
+  for (let i=1;i<=n;i++) h += `<div data-l="${i}">${i}</div>`;
+  $('gutter').innerHTML = h; $('gutter').scrollTop = $('code').scrollTop;
+}
+function marcaLinea(l, esError){
+  $('gutter').querySelectorAll('div').forEach(d => { d.classList.remove('act','err'); });
+  if (l>0){ const d = $('gutter').querySelector(`div[data-l="${l}"]`); if (d) d.classList.add(esError?'err':'act'); }
+}
+function detener(){ if (anim.timer){ clearInterval(anim.timer); anim.timer = null; } }
+
+function mostrarFrame(i){
+  const f = anim.frames[i]; if (!f) return;
+  $('board').innerHTML = dibujar(nivelActual.mundo, f);
+  $('pillKey').textContent = '🔑 Llaves: ' + f.inv; $('pillSteps').textContent = 'Pasos: ' + i;
+  marcaLinea(f.linea, Boolean(f.fallo));
+  if (f.msg && !f.fallo) consola(`<span class="i">${esc(f.msg)}</span>`);
+}
+function terminarVista(){
+  const r = anim.resultado; const d = datosNivel(estado.nivel);
+  const prog = anim.prog; const nv = NIVELES[estado.nivel-1];
+  const lineas = lineasDeCodigo($('code').value);
+  let html = '';
+  if (r.salida.length) html += r.salida.map(x=>`<span class="i">${esc(x)}</span>`).join('\n') + '\n';
+  if (r.error){
+    marcaLinea(r.error.linea, true);
+    const etiqueta = { sintaxis:'Error de sintaxis', nombre:'Error de nombre', juego:'Error', tiempo:'Tiempo agotado' }[r.error.tipo] || 'Error';
+    html += `<span class="e">${etiqueta}${r.error.linea?' en la línea '+r.error.linea:''}: ${esc(r.error.message)}</span>`;
+    consola(html); return;
+  }
+  if (r.llego){
+    const a = analizar(prog); const concepto = cumpleConcepto(estado.nivel, a); const enPresupuesto = lineas <= nivelActual.presupuesto;
+    let estr = 1; if (concepto) estr = 2; if (concepto && enPresupuesto) estr = 3;
+    if (!d.ok || estr > d.estrellas){ d.estrellas = estr; d.lineas = lineas; d.codigoOk = $('code').value; }
+    else if (estr === d.estrellas && lineas < (d.lineas ?? 999)){ d.lineas = lineas; d.codigoOk = $('code').value; }
+    d.ok = true; d.codigo = $('code').value; guardarLS(); pintaNiveles();
+    html += `<span class="ok">🎉 ¡Meta alcanzada en ${anim.frames.length-1} pasos con ${lineas} líneas! ${'★'.repeat(estr)}${'☆'.repeat(3-estr)}</span>\n`;
+    if (!concepto) html += `<span class="i">Para la 2.ª estrella: ${nv.concepto}.</span>\n`;
+    else if (!enPresupuesto) html += `<span class="i">Para la 3.ª estrella: consigue hacerlo en ${nivelActual.presupuesto} líneas o menos (ahora ${lineas}).</span>\n`;
+    else html += `<span class="ok">¡Programa redondo!</span>\n`;
+    if (estado.nivel < NIVELES.length) html += `<span class="i">Ya puedes pasar al siguiente nivel.</span>`;
+    consola(html); return;
+  }
+  html += `<span class="e">El programa ha terminado, pero no has llegado a la meta 🏁.</span>`;
+  consola(html);
+}
+function ejecutarPrograma(modo){
+  detener();
+  if (!estado.usuario){ consola('<span class="e">' + (estado.semillaHeredada ? 'Has cargado un carnet antiguo: escribe arriba tu nombre en clave (el de tu tarjeta) para seguir con tus mapas.' : 'Escribe arriba tu nombre en clave (el de tu tarjeta): de él sale tu mapa.') + '</span>'); $('codigo').focus(); return; }
+  const src = $('code').value; guardaCodigoActual();
+  const d = datosNivel(estado.nivel); d.intentos++; guardarLS();
+  let prog;
+  try { prog = parsear(src); }
+  catch (e){ if (e instanceof ErrPy){ reiniciarVista(); marcaLinea(e.linea, true); consola(`<span class="e">Error de sintaxis en la línea ${e.linea}: ${esc(e.message)}</span>`); return; } throw e; }
+  if (!prog.length){ consola('<span class="e">Tu programa está vacío. Escribe alguna orden, por ejemplo avanzar().</span>'); return; }
+  const res = ejecutar(prog, nivelActual.mundo);
+  anim = { frames:res.frames, i:0, timer:null, resultado:res, prog };
+  mostrarFrame(0);
+  const vel = parseInt($('speed').value,10);
+  if (modo==='paso'){
+    consola('<span class="i">Pulsa «⏭ Paso a paso» para avanzar de orden en orden.</span>');
+    anim.paso = true; return;
+  }
+  if (vel===0){ anim.i = anim.frames.length-1; mostrarFrame(anim.i); terminarVista(); return; }
+  anim.timer = setInterval(() => {
+    anim.i++;
+    if (anim.i >= anim.frames.length){ detener(); terminarVista(); return; }
+    mostrarFrame(anim.i);
+  }, vel);
+}
+function siguientePaso(){
+  if (!anim.paso || !anim.resultado){ ejecutarPrograma('paso'); return; }
+  if (anim.i >= anim.frames.length-1){ terminarVista(); return; }
+  anim.i++; mostrarFrame(anim.i);
+  if (anim.i >= anim.frames.length-1) terminarVista();
+}
+
+/* ------------ carnet ------------ */
+function carnetObjeto(){ return { version:3, tipo:'carnet', usuario: estado.usuario, semilla: semillaActual(), origenSemilla: estado.semillaHeredada ? 'carnet' : 'codigo', fecha: new Date().toISOString(), niveles: estado.carnet.niveles }; }
+function descargar(obj, nombre){ const blob = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 300); }
+
+/* ------------ eventos ------------ */
+$('codigo').addEventListener('input', () => { const v = $('codigo').value; const rc = resolverClave(v); estado.usuario = rc ? rc.clave : ''; pintaSemilla(); guardarLS(); if (estado.usuario || estado.semillaHeredada) irANivel(estado.nivel); if (rc && rc.d > 0) consola('<span class="i">Entendido como «' + rc.apellido.charAt(0).toUpperCase() + rc.apellido.slice(1) + ' ' + rc.anio + '». Revisa que esté bien escrito en tu tarjeta.</span>'); else if (v.trim() && !rc && /\d{4}\s*$/.test(v)) consola('<span class="i">Ese nombre en clave no coincide con ninguno: mira tu tarjeta (apellido y año).</span>'); });
+$('code').addEventListener('input', () => { actualizaGutter(); actualizaLineas(); guardaCodigoActual(); });
+$('code').addEventListener('scroll', () => { $('gutter').scrollTop = $('code').scrollTop; });
+$('code').addEventListener('keydown', (e) => {
+  if (e.key === 'Tab'){ e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.slice(0,s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s+4; t.dispatchEvent(new Event('input')); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); ejecutarPrograma('auto'); }
+});
+$('btnRun').onclick = () => ejecutarPrograma('auto');
+$('btnStep').onclick = siguientePaso;
+$('btnReset').onclick = () => { reiniciarVista(); consola('<span class="i">Tablero reiniciado.</span>'); };
+$('btnCarnet').onclick = () => { guardaCodigoActual(); $('dlgCarnet').showModal(); };
+$('btnCloseDlg').onclick = () => $('dlgCarnet').close();
+$('btnDown').onclick = () => { if (!estado.usuario){ alert('Escribe primero tu nombre en clave (el de tu tarjeta).'); return; } guardaCodigoActual(); descargar(carnetObjeto(), `carnet_${estado.usuario}.json`); };
+$('fileCarnet').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try {
+    const j = JSON.parse(rd.result); if (j.tipo!=='carnet' || !j.niveles) throw 0;
+    let heredada = null, usuario = '';
+    if (j.usuario){                                   /* carnet nuevo: nombre en clave + semilla */
+      { const rc2 = resolverClave(j.usuario); usuario = rc2 ? rc2.clave : ''; }
+      if (j.semilla && j.semilla !== seedFromName(claveKey(usuario || j.usuario))) heredada = j.semilla;
+    } else {                                          /* carnet antiguo: nos quedamos solo con la semilla; el nombre se descarta */
+      heredada = j.semilla || (j.nombre ? seedFromName(j.nombre) : null); if (!heredada) throw 0;
+      usuario = estado.usuario;
+    }
+    estado.carnet.niveles = j.niveles; estado.semillaHeredada = heredada; estado.usuario = usuario;
+    $('codigo').value = usuario ? $('codigo').value || usuario : ''; if (j.usuario && usuario) $('codigo').value = usuario;
+    pintaSemilla(); guardarLS(); $('dlgCarnet').close(); irANivel(1);
+    if (!usuario) consola('<span class="i">Carnet cargado. Para seguir con tus mapas, escribe arriba tu nombre en clave (el de tu tarjeta). Al guardar, el carnet ya no llevará tu nombre.</span>');
+  } catch(x){ alert('Ese archivo no es un carnet válido.'); } };
+  rd.readAsText(f); e.target.value = '';
+};
+
+/* ------------ inicio ------------ */
+cargarLS();
+$('codigo').value = estado.usuario || '';
+pintaSemilla();
+irANivel(estado.nivel || 1);
+</script>
+</body>
+</html>
