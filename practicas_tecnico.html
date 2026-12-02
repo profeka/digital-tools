@@ -87,10 +87,37 @@ code{font-family:ui-monospace,Consolas,monospace;background:#e7e5e4;border:2px s
 #start .card{max-width:470px;width:92%;margin:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:60;font-weight:700}
 #toast.show{opacity:1}
+.brw{border:3px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink);background:#e7e5e4;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:520px}
+.brtabs{display:flex;gap:4px;padding:6px 6px 0;background:#d6d3d1;overflow-x:auto}
+.brtab{background:#e7e5e4;border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0;padding:3px 10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.brtab.on{background:#fff}.brtab b{margin-left:6px;color:#78716c}.brtab b:hover{color:#b91c1c}.brtab.plus{background:transparent;border-color:transparent}
+.brbar{display:flex;gap:8px;align-items:center;background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:5px 8px}
+.brbar input{flex:1;font:15px ui-monospace,Consolas,monospace;border:2px solid #a8a29e;border-radius:999px;padding:3px 12px;background:#f5f5f4}
+.brpage{flex:1;overflow:auto;background:#fff;min-height:0}
+.brpage .term{height:100%}.brpage #tout{height:100%!important;box-sizing:border-box}
+.webpad{padding:16px 22px}.webpad input[type=text]{font:inherit;border:2px solid #111;border-radius:6px;padding:4px 8px;width:100%}
+.site{min-height:100%;display:flex;flex-direction:column}.site>.webpad{flex:1}
+.snav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;background:var(--sc);border-bottom:3px solid #111;padding:8px 18px;font-size:16px}
+.snav a{color:#111;font-weight:700;margin-left:12px}
+.sfoot{border-top:2px solid #d6d3d1;padding:10px 18px;font-size:13px;color:#57534e;background:#fafaf9}.sfoot a{color:#57534e}
+.hero{background:var(--sc);text-align:center;padding:26px 16px;border-bottom:3px solid #111}.hero h1{margin:4px 0;font-size:34px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.feat div{border:2px solid #111;border-radius:8px;padding:10px;background:#fafaf9}
+.sbox.big{font-size:22px;font-weight:800;border:3px solid #111;border-radius:10px;padding:14px;background:var(--sc);margin:8px 0;display:inline-block}
+.faq{border:2px solid #111;border-radius:8px;padding:6px 10px;margin:6px 0}.faq summary{font-weight:700;cursor:pointer}
+.legal li{margin:4px 0}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.rcard{border:2px solid #111;border-radius:8px;padding:10px;background:#fafaf9}
+.lrow{display:flex;gap:12px;align-items:flex-start;margin:8px 0}.lbadge{min-width:56px;text-align:center;font-weight:900;border:3px solid #111;border-radius:8px;padding:4px 6px;background:#fde047}
+.sres{margin:10px 0}.sres a{font-size:18px;font-weight:700;color:#1d4ed8}
+.mail{display:flex;height:100%}.mlist{width:270px;border-right:2px solid #111;overflow:auto;background:#fafaf9;flex:none}
+.mhead{font-weight:800;padding:8px 10px;border-bottom:2px solid #111}
+.mitem{padding:8px 10px;border-bottom:1px solid #d6d3d1;cursor:pointer;font-size:14px}.mitem.on{background:#fef9c3}.mitem.done{color:#57534e}
+.mbody{flex:1;overflow:auto;padding:14px 18px}.msubj{font-size:20px;font-weight:800}.mtext{border-bottom:2px dashed #a8a29e;padding-bottom:8px}.mtext a{color:#1d4ed8;font-weight:700}
+.mreply{margin-top:10px;background:#f0f9ff;border:2px solid #111;border-radius:8px;padding:8px 12px}
+@media(max-width:800px){.mail{flex-direction:column}.mlist{width:auto;max-height:150px}}
 .ver{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:999px;padding:1px 12px 1px 4px;font-weight:800;font-size:14px;background:#fff}
 .ver i{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}
 </style></head><body>
-<header><h1>🧰 Prácticas de técnico</h1><span class="who" id="who"></span><span class="ver" title="Versión de la herramienta"><i style="background:aliceblue"></i>aliceblue</span><b>Nota: <span id="ptot">0</span></b>
+<header><h1>🧰 Prácticas de técnico</h1><span class="who" id="who"></span><span class="ver" title="Versión de la herramienta"><i style="background:antiquewhite"></i>antiquewhite</span><b>Nota: <span id="ptot">0</span></b>
 <button class="btn sm" id="bJson">💾 Descargar .json</button><button class="btn sm" id="bLoad">📂 Cargar</button><button class="btn sm danger" id="bClear">🗑️ Borrar</button><button class="btn sm" id="bProfe" title="Solo para el profe">🔑</button></header>
 <div id="profe" class="card hidden" style="max-width:520px;margin:12px auto"><b>🔑 Abrir un nivel (solo profe)</b><div class="ansrow"><input type="text" id="pCode" placeholder="Código del profe" autocomplete="off"><select id="pLv" style="font:inherit;border:3px solid #111;border-radius:6px"></select><button class="btn ok" id="pGo">Abrir</button></div><div class="small" id="pMsg"></div></div>
 <div id="start"><div class="card"><h2>🧰 Prácticas de técnico</h2>
@@ -199,7 +226,7 @@ var ENC2=[
 
 /* ================= ESTADO ================= */
 var ST=null,W=null,FS=null,VIEW=1,LW=null,H4=null,H5=null,FS4=null;
-var VERNAME="aliceblue";/* versiones por colores CSS en orden alfabético: aliceblue, antiquewhite, aqua, aquamarine, azure, beige, bisque, black… */
+var VERNAME="antiquewhite";/* versiones por colores CSS en orden alfabético: aliceblue, antiquewhite, aqua, aquamarine, azure, beige, bisque, black… */
 function blank(name){return {tool:TOOL,version:VER,student:name.trim(),seed:norm(name),started:Date.now(),
   l1:{m:{},cwd:HOME,hist:[],ev:{},ncmd:0},l2:{m:{},saved:null,ev:{},boots:0},l3:{m:{}},l4:{m:{},t:{cwd:HOME,hist:[],ev:{},ncmd:0}},l5:{m:{}},log:[]}}
 function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
@@ -237,10 +264,17 @@ function encPanel(L,E,lv){
     if(!open)return;var dn=encDone(L,e);
     h+='<div class="enc'+(dn?" done":"")+'"><h3><span>'+(dn?"✅ ":"📋 ")+'Encargo '+(ei+1)+' · '+esc(e.t)+'</span>'+(dn?'<span class="chip g">'+e.steps.reduce(function(a,s){return a+((L.m[s.id]||{}).pts||0)},0)+' pts</span>':'')+'</h3>';
     if(!dn)h+='<div class="encintro">'+e.intro+'</div>';
-    e.steps.forEach(function(s){var x=L.m[s.id]||{};
-      if(x.ok){h+='<div class="step"><div class="mt"><span>✅ '+(s.auto?esc(stripTags(s.q).split(/[.:]/)[0]):s.chk?esc(stripTags(s.qf?s.qf():s.q).replace(/\s+/g," ").slice(0,70))+"…":'<code>'+esc(x.ans)+'</code>')+'</span><span><span class="chip g">'+x.pts+' pts</span> <span class="chip c">'+s.crit+'</span></span></div></div>';return}
+    e.steps.forEach(function(s){h+=stepHtml(L,s,lv)});
+    h+='</div>';
+  });
+  return h;
+}
+function stepHtml(L,s,lv){var h="",x=L.m[s.id]||{};
+
+      if(x.ok){h+='<div class="step"><div class="mt"><span>✅ '+(s.auto?esc(stripTags(s.q).split(/[.:]/)[0]):s.chk?esc(stripTags(s.qf?s.qf():s.q).replace(/\s+/g," ").slice(0,70))+"…":'<code>'+esc(x.ans)+'</code>')+'</span><span><span class="chip g">'+x.pts+' pts</span> <span class="chip c">'+s.crit+'</span></span></div></div>';return h}
       h+='<div class="step"><div class="mt"><span>'+(s.qf?s.qf():s.q)+IA+'</span><span class="chip c">'+s.crit+'</span></div>';
       if(s.auto)h+='<div class="small" style="margin-top:4px">⏳ Se comprueba solo cuando lo hagas. Vale <b>'+s.pts+' puntos</b>.</div>';
+      else if(s.form){h+='<div class="small" style="margin-top:4px">✍️ <b>Cómo responder:</b> '+s.fmt+'</div><div class="ansrow" style="flex-wrap:wrap"><input type="text" id="a_'+s.id+'_t" placeholder="Título" style="flex:1 1 150px"><input type="text" id="a_'+s.id+'_a" placeholder="Autor/a" style="flex:1 1 130px"><select id="a_'+s.id+'_l" style="font:inherit;border:3px solid #111;border-radius:6px"><option value="">Licencia…</option>'+s.lics.map(function(l){return '<option>'+l+'</option>'}).join('')+'</select><button class="btn ok" data-chk="'+lv+':'+s.id+'">Comprobar</button></div>'}
       else if(s.chk){var op=s.opts?s.opts():W.dev.map(function(d){return [d.id,d.id]});h+=(s.fmt?'<div class="small" style="margin-top:4px">✍️ <b>Cómo responder:</b> '+s.fmt+'</div>':'')+'<div class="chk">'+op.map(function(o){return '<label><input type="'+(s.single?"radio":"checkbox")+'" name="cb_'+s.id+'" data-cb="'+s.id+'" value="'+o[0]+'">'+esc(o[1])+'</label>'}).join("")+'</div><button class="btn ok sm" data-chk="'+lv+':'+s.id+'">Comprobar</button>'}
       else{var F=FMT[lv+":"+s.id]||["",""];h+=(F[0]?'<div class="small" style="margin-top:4px">✍️ <b>Cómo responder:</b> '+F[0]+'</div>':'')+'<div class="ansrow"><input type="text" id="a_'+s.id+'" placeholder="'+esc(F[1]||"Tu respuesta")+'" autocomplete="off"><button class="btn ok" data-chk="'+lv+':'+s.id+'">Comprobar</button></div>'}
       if(x.msg)h+='<div class="warnbox" style="border-color:#b91c1c;background:#fee2e2">❌ '+esc(x.msg)+'</div>';
@@ -249,11 +283,8 @@ function encPanel(L,E,lv){
       if(nh<s.h.length)h+='<button class="btn sm" data-hint="'+lv+':'+s.id+'">💡 Pista '+(nh+1)+' (−3)</button>';
       if(x.wrong)h+='<span class="small" style="color:#b91c1c;font-weight:700">Fallos: '+x.wrong+'</span>';
       h+='</div></div>';
-    });
-    h+='</div>';
-  });
-  return h;
-}
+    
+  return h}
 function wirePanel(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-chk]"),function(b){var p=b.getAttribute("data-chk").split(":"),inp=$("a_"+p[1]);b.onclick=function(){check(+p[0],p[1])};if(inp)inp.addEventListener("keydown",function(e){if(e.key==="Enter")check(+p[0],p[1])})});
   Array.prototype.forEach.call(document.querySelectorAll("[data-hint]"),function(b){b.onclick=function(){var p=b.getAttribute("data-hint").split(":"),L=LE(+p[0])[0],x=L.m[p[1]]||(L.m[p[1]]={});x.hints=(x.hints||0)+1;ST.log.push([Date.now(),"hint",p[0],p[1]]);save();render();toast("💡 Pista abierta (−3)")}});
@@ -276,7 +307,6 @@ var FMT={
  "2:cpu":["Marca y modelo, como sale en la BIOS. Vale también solo el modelo.","Ej.: Intel Core i5-10400"],
  "2:ram":["El número de GB. La BIOS lo da en MB: divide entre 1024 y redondea al número entero.","Ej.: 8"],
  "2:ssd":["El número de GB del disco que pone SSD.","Ej.: 500"],
- "3:g2":["Título, autor y licencia.","Ej.: «Canción» de Ana López (CC BY)"],
  "4:h1":["La IP con sus 4 números y puntos, sin la /24.","Ej.: 192.168.1.50"],
  "4:h3":["La IP del intruso, con sus 4 números y puntos.","Ej.: 192.168.1.77"],
  "5:r1":["La clave tal cual aparece en el archivo.","Ej.: clave123"],
@@ -284,7 +314,9 @@ var FMT={
 };
 /* Corrección flexible: true = bien · texto = mal, con explicación · false = mal */
 var JUDGE={
- "3:g2":function(v,w){var x=LW.res.filter(function(y){return y.t==="by"})[0],t=norm(v),nm=norm(x.a).split(" ");var au=nm.some(function(p){return p.length>2&&t.indexOf(p)>=0});var li=/cc[\s-]*by(?![\s-]*(nc|nd|sa))|creative commons.*(atribuci|reconocimiento|by)/.test(t);var bad=/cc[\s-]*by[\s-]*(nc|nd|sa)/.test(t);if(au&&li&&!bad)return true;if(bad)return "La licencia de ese recurso es CC BY a secas.";if(!au)return "Falta el nombre del autor.";return "Falta la licencia (CC BY)."},
+ "3:g2":function(v){var p=v.split(" | "),x=LW.res.filter(function(y){return y.t==="by"})[0];if(!p[0]||!p[1]||!p[2])return {f:"Rellena los tres campos: título, autor/a y licencia. (No te he quitado puntos)."};
+   var tt=flat(p[0]).replace(/[«»"]/g,""),xt=flat(x.title),okT=tt&&(xt.indexOf(tt)>=0||tt.indexOf(xt)>=0)&&tt.length>=4,au=norm(p[1]),okA=norm(x.a).split(" ").some(function(q){return q.length>2&&au.indexOf(q)>=0}),okL=p[2]==="CC BY";
+   if(okT&&okA&&okL)return true;if(!okT)return "Revisa el título: tiene que ser el del recurso que te piden.";if(!okA)return "Ese no es el autor de «"+x.title+"». Búscalo en su web.";return "Esa no es la licencia de «"+x.title+"». Mírala en su web."},
  "4:h1":function(v){return flat(v).indexOf(H4.ip)>=0},
  "4:h3":function(v){var t=flat(v);if(t.indexOf(H4.intr.ip)>=0)return true;if(t.indexOf(norm(H4.intr.host).replace(/[^a-z0-9._]/g,""))>=0)return {f:"Ese es su nombre: escribe su IP. (No te he quitado puntos)."};if(H4.dev.some(function(d){return t.indexOf(d.ip)>=0&&t.length<=d.ip.length+2}))return "Ese aparato está en el inventario: es de la familia.";return false},
  "5:r1":function(v,w){return flat(v).indexOf(w.wkey)>=0},
@@ -303,6 +335,7 @@ var JUDGE={
 function check(lv,id){
   var L=LE(lv)[0],E=LE(lv)[1],s=stepOf(E,id),x=L.m[id]||(L.m[id]={}),v,r;
   if(s.chk){v=Array.prototype.filter.call(document.querySelectorAll('[data-cb="'+id+'"]'),function(c){return c.checked}).map(function(c){return c.value}).sort().join(",");if(!v){toast("Marca al menos uno.");return}r=v===s.ans(W)[0]}
+  else if(s.form){v=[$("a_"+id+"_t").value.trim(),$("a_"+id+"_a").value.trim(),$("a_"+id+"_l").value].join(" | ");r=JUDGE[lv+":"+id](v,W)}
   else{v=$("a_"+id).value.trim();if(!v){toast("Escribe algo primero.");return}
     var J=JUDGE[lv+":"+id];r=J?J(v,W):s.ans(W).map(normAns).indexOf(normAns(v))>=0}
   ST.log.push([Date.now(),"ans",lv,id,v]);
@@ -372,9 +405,9 @@ function findCase(p){var path=resolve(p),parts=path.split("/").filter(Boolean),n
 var CMD={
  help:function(){out('Comandos: '+(NET&&NET.intr?'<b>escanear</b> · ':'')+'<b>pwd</b> · <b>ls</b> [-a] [carpeta] · <b>cd</b> carpeta · <b>cat</b> archivo · <b>ip a</b> · <b>ip route</b> · <b>ping</b> IP · <b>clear</b> · <b>whoami</b> · <b>history</b>\n<span class="dim">Tab completa nombres. ↑ ↓ repiten comandos.</span>')},
  escanear:function(a,ev){if(!NET.intr){out('<span class="err">escanear: este ordenador no tiene esa herramienta</span>');return}
-   var cfg=ST.l4.h,rows=NET.dev.filter(function(d){return d.ok||(cfg&&cfg.d[d.id]&&cfg.d[d.id].on)}).map(function(d){return [d.ip,d.mac,d.self?"portatil-garcia (este equipo)":d.id]});
-   var kicked=cfg&&cfg.wifi;if(!kicked)rows.push([NET.intr.ip,NET.intr.mac,NET.intr.host]);rows.sort(function(x,y){return +x[0].split(".")[3]-+y[0].split(".")[3]});
-   out("Escaneando 192.168."+NET.net+".0/24…\n\n"+("IP                ").slice(0,18)+("MAC                  ").slice(0,20)+"NOMBRE\n"+rows.map(function(r){return (r[0]+"                  ").slice(0,18)+(r[1]+"                    ").slice(0,20)+esc(r[2])}).join("\n")+"\n\n"+rows.length+" aparatos conectados."+(kicked?'\n<span class="dim">('+esc(NET.intr.host)+' ya no está: se le cambió la clave de la WiFi)</span>':''));ev.scan=1},
+   var cfg=NET===H4?r4():null,rows=NET.dev.filter(function(d){return d.ok}).map(function(d){return [d.ip,d.mac,d.self?"portatil-garcia (este equipo)":d.id]});
+   var kicked=cfg&&(cfg.wifi||cfg.block);if(!kicked)rows.push([NET.intr.ip,NET.intr.mac,NET.intr.host]);rows.sort(function(x,y){return +x[0].split(".")[3]-+y[0].split(".")[3]});
+   out("Escaneando 192.168."+NET.net+".0/24…\n\n"+("IP                ").slice(0,18)+("MAC                  ").slice(0,20)+"NOMBRE\n"+rows.map(function(r){return (r[0]+"                  ").slice(0,18)+(r[1]+"                    ").slice(0,20)+esc(r[2])}).join("\n")+"\n\n"+rows.length+" aparatos conectados."+(kicked?'\n<span class="dim">('+esc(NET.intr.host)+' ya no está conectado)</span>':''));ev.scan=1},
  pwd:function(a,ev){out(esc(T.cwd));ev.pwd=1},
  whoami:function(){out("tecnico")},
  echo:function(a){out(esc(a.join(" ")))},
@@ -516,65 +549,135 @@ document.addEventListener("keydown",function(e){
 },true);
 setInterval(function(){if(BS&&BS.mode==="bios"&&!BS.dlg&&BS.tab===0&&!BS.sub){var d=new Date();BS.clock=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());drawScr()}},1000);
 
+/* ================= NAVEGADOR SIMULADO (niveles 3 y 4) ================= */
+var BRS={};/* estado de cada navegador: {tabs:[url], cur, mail, hist} (no se guarda) */
+function slug(s){return norm(s).replace(/[^a-z0-9]+/g,"")}
+function brState(k,home){if(!BRS[k])BRS[k]={tabs:home.slice(),cur:0,mail:null};return BRS[k]}
+function brOpen(k,url,newTab){var b=BRS[k];if(newTab){var i=b.tabs.indexOf(url);if(i<0){b.tabs.push(url);i=b.tabs.length-1}b.cur=i}else b.tabs[b.cur]=url;ST.log.push([Date.now(),"web",k,url]);render()}
+function browserHtml(k,router,extra){
+  var b=BRS[k],url=b.tabs[b.cur],pg=router(url);b.pg=pg;
+  var h='<div class="brw"><div class="brtabs">'+b.tabs.map(function(u,i){var t=router(u);return '<span class="brtab'+(i===b.cur?" on":"")+'" data-bt="'+k+':'+i+'">'+esc(t.title)+(t.pinned?'':' <b data-bx="'+k+':'+i+'" title="Cerrar">✕</b>')+'</span>'}).join("")+'<span class="brtab plus" data-bn="'+k+'" title="Pestaña nueva">＋</span></div>';
+  h+='<div class="brbar"><span class="brlock">'+(pg.local?"🏠":"🔒")+'</span><input id="burl_'+k+'" value="'+esc(pg.shown||url)+'" spellcheck="false" autocomplete="off" aria-label="Dirección">'+(extra||"")+'</div>';
+  h+='<div class="brpage" id="bpg_'+k+'">'+pg.html+'</div></div>';
+  return h}
+function wireBrowser(k){
+  var b=BRS[k];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bt^="'+k+':"]'),function(t){t.onclick=function(e){if(e.target.hasAttribute("data-bx"))return;b.cur=+t.getAttribute("data-bt").split(":")[1];render()}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bx^="'+k+':"]'),function(t){t.onclick=function(){var i=+t.getAttribute("data-bx").split(":")[1];b.tabs.splice(i,1);if(b.cur>=b.tabs.length)b.cur=b.tabs.length-1;render()}});
+  var nb=document.querySelector('[data-bn="'+k+'"]');if(nb)nb.onclick=function(){b.tabs.push("buscatodo.web");b.cur=b.tabs.length-1;render()};
+  var ub=$("burl_"+k);if(ub){ub.onfocus=function(){ub.select()};ub.onkeydown=function(e){if(e.key==="Enter"){var v=ub.value.trim().replace(/^https?:\/\//,"").replace(/\/$/,"");if(!v)return;if(!/\./.test(v)&&v!=="correo"&&v!=="terminal")v="buscatodo.web/?q="+encodeURIComponent(v);brOpen(k,v,false)}}}
+  Array.prototype.forEach.call(document.querySelectorAll("#bpg_"+k+" [data-go]"),function(a){a.onclick=function(e){e.preventDefault();brOpen(k,a.getAttribute("data-go"),a.hasAttribute("data-new"))}});
+  if(b.pg&&b.pg.wire)b.pg.wire();
+}
+function notFound(u){return {title:"Error",html:'<div class="webpad" style="text-align:center;padding:60px 20px"><div style="font-size:50px">🌐</div><h2>No se puede acceder a este sitio</h2><p class="small">No se ha encontrado <code>'+esc(u)+'</code>. Revisa que la dirección esté bien escrita o búscala en <a href="#" data-go="buscatodo.web">Buscatodo</a>.</p></div>'}}
+/* ---- correo ---- */
+function mailPage(k,lv,mails){var b=BRS[k],L=LE(lv)[0],E=LE(lv)[1];
+  var vis=mails.filter(function(m){return !m.after||m.after()});if(!b.mail||!vis.some(function(m){return m.id===b.mail}))b.mail=vis[0].id;
+  var h='<div class="mail"><div class="mlist"><div class="mhead">📥 Bandeja de entrada</div>';
+  vis.forEach(function(m){var dn=m.steps.every(function(id){var x=L.m[id];return x&&x.ok});h+='<div class="mitem'+(m.id===b.mail?" on":"")+(dn?" done":"")+'" data-mail="'+k+':'+m.id+'"><b>'+(dn?"✅ ":"✉️ ")+esc(m.from)+'</b><div>'+esc(m.subj)+'</div></div>'});
+  h+='</div><div class="mbody">';var m=vis.filter(function(x){return x.id===b.mail})[0];
+  h+='<div class="msubj">'+esc(m.subj)+'</div><div class="small" style="margin-bottom:10px">De: <b>'+esc(m.from)+'</b> &lt;'+esc(m.addr)+'&gt;</div><div class="mtext">'+m.body()+'</div><div class="mreply"><b>↩️ Tu respuesta</b>';
+  m.steps.forEach(function(id){h+=stepHtml(L,stepOf(E,id),lv)});
+  return {title:"📧 Correo",pinned:true,local:true,shown:"correo.taller/bandeja",html:h+'</div></div></div>',wire:function(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mail^="'+k+':"]'),function(x){x.onclick=function(){b.mail=x.getAttribute("data-mail").split(":")[1];render()}});wirePanel()}}}
+
 /* ================= NIVEL 3: LICENCIAS ================= */
 var PTYPES={
- gpl:{lic:"Libre · GPL",ic:"🟢",txt:"Puedes instalarlo en todos los ordenadores que quieras, copiarlo y regalarlo, y tienes su código para cambiarlo. Incluso puedes venderlo, siempre que lo que entregues siga siendo libre y lleve su código.",ok:["inst","vender","mod","regalar"]},
- free:{lic:"Freeware (gratis)",ic:"🟡",txt:"Es gratis: se puede instalar en todos los ordenadores que quieras y pasárselo a otras personas, siempre gratis. No se puede vender. Su código no está disponible, así que no se puede modificar.",ok:["inst","regalar"]},
- prop1:{lic:"Propietario · licencia para 1 equipo",ic:"🔴",txt:"El cliente ha comprado una licencia para UN solo ordenador. Está prohibido instalarlo en más equipos, copiarlo, regalarlo, revenderlo o modificarlo.",ok:[]},
- prop10:{lic:"Propietario · licencia para 10 equipos",ic:"🟠",txt:"El cliente ha comprado una licencia de empresa para 10 ordenadores. Puede instalarlo en esos 10, pero está prohibido regalar copias, revenderlo o modificarlo.",ok:["inst"]}};
-var ACTS=[["inst","Instalarlo en los 10 ordenadores de su oficina"],["vender","Venderle copias a otra empresa"],["mod","Modificarlo para adaptarlo a su trabajo"],["regalar","Darle una copia gratis a un amigo"],["nada","Nada de lo anterior"]];
-var PNAMES=["OfiLibre","PintaMás","VidMix","ZipZap","NotaRápida","EscudoAV","FotoEstudio","CalcPlus","MapaMental","TeclaFácil"];
-var RTYPES={cc0:{lic:"CC0 · dominio público",use:true},by:{lic:"CC BY",use:true},bysa:{lic:"CC BY-SA",use:true},bync:{lic:"CC BY-NC",use:false},bynd:{lic:"CC BY-ND",use:false},copy:{lic:"© Todos los derechos reservados",use:false}};
-var MUS=["Amanecer en la ciudad","Ritmo de taller","Bucle eléctrico","Café y lluvia","Luces de neón","Paseo en bici"],FOT=["Placa base de cerca","Atardecer en la sierra","Teclado retro","Ciudad de noche","Cables de colores","Taller vacío"];
-var AUTH=["Marta Ruiz","Leo Sanz","Aitana Gil","Bruno Vela","Irene Mora","Samuel Díaz","Nora Peña","Pablo Ortiz"];
-function mkLic(seed){var r=rng(hash("lic|"+seed)),L={};
-  var ty=shuffle(Object.keys(PTYPES),r).slice(0,3),nm=shuffle(PNAMES,r);L.progs=ty.map(function(t,i){return {t:t,n:nm[i]}});
+ gpl:{nm:"Libre (GPL)",ok:["inst10","comercial","vender","modificar","regalar"],price:"Gratis. Si te gusta, puedes hacer un donativo.",
+  faq:[["¿Lo puedo usar en mi empresa?","Claro: en todos los ordenadores que quieras y para cualquier trabajo, también si cobras por él."],["¿Puedo ver cómo está hecho?","Sí. Todo el código está publicado: puedes estudiarlo y cambiarlo."]],
+  cl:["Este programa es software libre y se publica con la licencia GPL.","Puedes ejecutarlo, copiarlo y repartirlo a quien quieras.","Puedes modificarlo y publicar tus propias versiones.","Puedes incluso vender copias, siempre que entregues también el código y mantengas esta misma licencia."]},
+ free:{nm:"Freeware",ok:["inst10","comercial","regalar"],price:"100 % gratis, sin anuncios.",
+  faq:[["¿Puedo usarlo en el trabajo?","Sí: es gratis para cualquier uso, también en empresas y en todos sus equipos."],["¿Puedo pasárselo a un amigo?","Sí, puedes compartir el instalador, siempre gratis."]],
+  cl:["El programa es gratuito (freeware), pero sigue siendo propiedad de su autor.","Queda prohibido venderlo o cobrar por distribuirlo.","El código no es público: queda prohibido modificarlo o descompilarlo."]},
+ freenc:{nm:"Gratis solo para uso personal",ok:["regalar"],price:"Gratis para uso personal · Empresas: 39 € por equipo",
+  faq:[["¿Es gratis?","Para uso personal y en casa, sí. Las empresas, y cualquier trabajo por el que se cobre, necesitan la licencia de empresa."],["¿Puedo compartirlo con mis amigos?","Sí: para su uso personal, puedes pasarles el instalador."]],
+  cl:["La versión gratuita es solo para uso personal y no comercial.","El uso en empresas requiere comprar una licencia por equipo.","Queda prohibido venderlo o modificarlo."]},
+ prop1:{nm:"Propietario · 1 equipo",ok:["comercial"],price:"Licencia individual: 89 € (1 equipo)",
+  faq:[["¿Puedo usarlo para trabajar?","Sí: la licencia permite el uso profesional y comercial."],["Tengo varios ordenadores, ¿me vale una licencia?","No. Cada licencia es para un solo equipo."]],
+  cl:["Licencia de usuario final para UN equipo.","Queda prohibido instalarlo en más equipos o hacer copias para otras personas.","Queda prohibido revenderlo, alquilarlo o modificarlo."]},
+ prop10:{nm:"Propietario · pack de empresa",ok:["inst10","comercial"],price:"Pack empresa: 590 € (hasta 10 equipos)",
+  faq:[["¿Cuántos ordenadores cubre el pack de empresa?","Hasta 10 ordenadores de la misma empresa."],["¿Se puede usar para trabajos de clientes?","Sí: permite el uso profesional y comercial."]],
+  cl:["La licencia de empresa cubre hasta 10 equipos de la misma organización.","Queda prohibido dar copias a personas o empresas de fuera.","Queda prohibido revenderlo o modificarlo."]}};
+var ACTS={inst10:"Instalarlo en los 10 ordenadores de la oficina",comercial:"Usarlo en trabajos por los que cobran a sus clientes",vender:"Vender copias del programa a otra empresa",modificar:"Modificar el programa para adaptarlo",regalar:"Darle una copia gratis a un amigo"};
+var PROGS=[["FotoEstudio","📷","editar fotos"],["PintaMás","🎨","dibujo digital"],["VidMix","🎬","montar vídeos"],["ZipZap","🗜️","comprimir archivos"],["NotaRápida","📝","tomar notas"],["CalcPlus","📊","hojas de cálculo"],["MapaMental","🧠","mapas mentales"],["TeclaFácil","⌨️","aprender mecanografía"],["OfiLibre","📄","ofimática"],["SonoEdit","🎚️","editar audio"]];
+var CLIENTS=[["Gestoría Ruiz","Elena Ruiz"],["Academia Nova","Jorge Pastor"],["Clínica Dental Sonrisa","Marta Gil"],["Inmobiliaria Puerta del Sol","Andrés Vega"],["Estudio Lumen","Noa Martín"],["Librería El Faro","Rosa Prieto"]];
+var COLS=["#fde68a","#bbf7d0","#bae6fd","#fbcfe8","#ddd6fe","#fed7aa"];
+var RTYPES={cc0:"CC0",by:"CC BY",bysa:"CC BY-SA",bync:"CC BY-NC",bynd:"CC BY-ND",copy:"© Todos los derechos reservados"};
+var RUSE={cc0:1,by:1,bysa:1};
+var MUS=["Amanecer en la ciudad","Ritmo de taller","Bucle eléctrico","Café y lluvia","Luces de neón","Paseo en bici","Lunes otra vez","Chispas"],FOT=["Placa base de cerca","Atardecer en la sierra","Teclado retro","Ciudad de noche","Cables de colores","Taller vacío","Soldador en acción","Pantallas apagadas"];
+var AUTH=["Marta Ruiz","Leo Sanz","Aitana Gil","Bruno Vela","Irene Mora","Samuel Díaz","Nora Peña","Pablo Ortiz","Julia Ramos","Hugo Ferrer"];
+function mkLic(seed){var r=rng(hash("lic2|"+seed)),L={};
+  var ty=shuffle(Object.keys(PTYPES),r).slice(0,3),pr=shuffle(PROGS,r),cl=shuffle(CLIENTS,r),co=shuffle(COLS,r);
+  L.progs=ty.map(function(t,i){var p=pr[i],acts,ok=PTYPES[t].ok,tries=0;
+    do{acts=shuffle(Object.keys(ACTS),r).slice(0,3);tries++}while(tries<30&&(acts.every(function(a){return ok.indexOf(a)>=0})||acts.every(function(a){return ok.indexOf(a)<0})));
+    return {t:t,n:p[0],ic:p[1],cat:p[2],dom:slug(p[0])+".web",col:co[i],cli:cl[i],acts:acts}});
   var rt=shuffle(Object.keys(RTYPES),r),mu=shuffle(MUS,r),fo=shuffle(FOT,r),au=shuffle(AUTH,r);
-  L.res=rt.map(function(t,i){var m=i%2===0;return {id:"r"+i,t:t,k:m?"🎵 Música":"🖼️ Foto",title:m?mu[i]:fo[i],a:au[i]}});
+  L.res=rt.map(function(t,i){var m=i<3;return {id:"r"+i,t:t,m:m,title:m?mu[i]:fo[i],a:au[i]}});
+  L.res=shuffle(L.res,r);/* reparte tipos entre música y fotos */
+  L.res.forEach(function(x,i){x.m=i%2===0;x.title=x.m?mu[i]:fo[i]});
   return L}
-function progAns(p){var ok=PTYPES[p.t].ok;return ok.length?ok.slice().sort().join(","):"nada"}
-var LICHELP='<details class="card" open><summary><b>📘 Chuleta de licencias</b></summary><table class="cheat">'+
- '<tr><td><b>© Todos los derechos reservados</b></td><td>No se puede usar sin pedir permiso al autor.</td></tr>'+
- '<tr><td><b>CC0 · dominio público</b></td><td>Se puede usar para lo que quieras, sin pedir permiso ni citar.</td></tr>'+
- '<tr><td><b>CC</b> (Creative Commons)</td><td>El autor deja usarlo gratis con condiciones. Cada letra es una condición:</td></tr>'+
- '<tr><td>&nbsp;&nbsp;<b>BY</b></td><td>Hay que decir quién es el autor (dar crédito).</td></tr>'+
- '<tr><td>&nbsp;&nbsp;<b>NC</b></td><td>No comercial: no se puede usar para ganar dinero (anuncios, ventas…).</td></tr>'+
- '<tr><td>&nbsp;&nbsp;<b>ND</b></td><td>Sin obras derivadas: no se puede cambiar, ni recortar, ni mezclar.</td></tr>'+
- '<tr><td>&nbsp;&nbsp;<b>SA</b></td><td>Compartir igual: lo que hagas con él tiene que llevar la misma licencia.</td></tr>'+
- '<tr><td><b>Software libre</b></td><td>Se puede usar, copiar, estudiar, cambiar y redistribuir. Libre no siempre significa gratis.</td></tr>'+
- '<tr><td><b>Freeware</b></td><td>Gratis, pero sin el código y con sus propias condiciones.</td></tr>'+
- '<tr><td><b>Propietario</b></td><td>Pagas por usarlo en las condiciones que diga la licencia; casi todo lo demás está prohibido.</td></tr></table></details>';
+function progAns(p){var ok=PTYPES[p.t].ok,a=p.acts.filter(function(x){return ok.indexOf(x)>=0});return a.length?a.sort().join(","):"ninguna"}
+function progSite(p,sub){var T=PTYPES[p.t];
+  var head='<div class="site" style="--sc:'+p.col+'"><div class="snav"><b>'+p.ic+' '+esc(p.n)+'</b><span><a href="#" data-go="'+p.dom+'">Inicio</a> <a href="#" data-go="'+p.dom+'/precios">Precios</a> <a href="#" data-go="'+p.dom+'/ayuda">Ayuda</a></span></div>';
+  var foot='<div class="sfoot">© 2026 '+esc(p.n)+' · <a href="#" data-go="'+p.dom+'/licencia">Licencia de uso</a> · <a href="#" data-go="'+p.dom+'/ayuda">Preguntas frecuentes</a> · Contacto</div></div>';
+  var h;
+  if(sub==="precios")h='<div class="webpad"><h2>Precios</h2><div class="sbox big">'+esc(T.price)+'</div><p class="small">Descarga desde nuestra web oficial. Cualquier otra copia puede contener virus.</p><a class="btn" href="#" data-go="'+p.dom+'/descarga">⬇ Descargar</a></div>';
+  else if(sub==="ayuda")h='<div class="webpad"><h2>Preguntas frecuentes</h2>'+[["¿Qué sistemas operativos admite?","Windows, Linux y macOS."]].concat(T.faq).concat([["¿Tiene anuncios?","No."]]).map(function(q){return '<details class="faq"><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join("")+'</div>';
+  else if(sub==="licencia")h='<div class="webpad"><h2>Licencia de uso de '+esc(p.n)+'</h2><p class="small">Tipo de licencia: <b>'+esc(T.nm)+'</b></p><ol class="legal">'+T.cl.map(function(c){return '<li>'+esc(c)+'</li>'}).join("")+'<li>El uso del programa implica la aceptación de estas condiciones.</li></ol></div>';
+  else if(sub==="descarga")h='<div class="webpad"><h2>Gracias por descargar '+esc(p.n)+'</h2><p>La descarga empezará en unos segundos… (es una web de práctica: no se descarga nada).</p></div>';
+  else h='<div class="hero"><div style="font-size:54px">'+p.ic+'</div><h1>'+esc(p.n)+'</h1><p>El programa para <b>'+esc(p.cat)+'</b> que necesitabas. Rápido, sencillo y en español.</p><a class="btn go" href="#" data-go="'+p.dom+'/precios">Ver precios</a></div><div class="webpad"><div class="feat"><div>⚡ <b>Rápido</b><br>Funciona hasta en ordenadores antiguos.</div><div>🧩 <b>Fácil</b><br>Menús claros y tutoriales.</div><div>🌍 <b>En tu idioma</b><br>Traducido a 30 idiomas.</div></div><p class="small">Más de un millón de personas ya usan '+esc(p.n)+'.</p></div>';
+  return {title:p.ic+" "+p.n,shown:p.dom+(sub?"/"+sub:""),html:head+h+foot}}
+function resSite(music){var list=LW.res.filter(function(x){return x.m===music});
+  var h='<div class="site" style="--sc:'+(music?"#c4b5fd":"#a5f3fc")+'"><div class="snav"><b>'+(music?"🎵 SonidoLibre":"🖼️ FotoBanco")+'</b><span>'+(music?"Música para tus proyectos":"Fotos para tus proyectos")+'</span></div><div class="webpad"><p class="small">Antes de usar un recurso, mira su <b>licencia</b>. ¿No sabes qué significa? Consulta <a href="#" data-go="licencias-abiertas.web" data-new>licencias-abiertas.web</a>.</p><div class="rgrid">';
+  list.forEach(function(x){h+='<div class="rcard"><div style="font-size:30px">'+(music?"🎵":"🖼️")+'</div><b>«'+esc(x.title)+'»</b><div class="small">'+(music?"Artista":"Fotografía")+': '+esc(x.a)+'</div><div class="small">Licencia: <span class="chip" style="background:#fef9c3">'+esc(RTYPES[x.t])+'</span></div></div>'});
+  return {title:music?"🎵 SonidoLibre":"🖼️ FotoBanco",shown:music?"sonidolibre.web":"fotobanco.web",html:h+'</div></div><div class="sfoot">Cada autor elige la licencia de sus obras.</div></div>'}}
+function licSite(){var row=function(c,t,d){return '<div class="lrow"><span class="lbadge">'+c+'</span><div><b>'+t+'</b><div class="small">'+d+'</div></div></div>'};
+  return {title:"📚 Licencias abiertas",shown:"licencias-abiertas.web",html:'<div class="site" style="--sc:#fde047"><div class="snav"><b>📚 Licencias abiertas</b><span>Guía para entender licencias</span></div><div class="webpad">'+
+  '<h2>Licencias para fotos, música y textos</h2><p>Muchos autores dejan usar sus obras gratis con condiciones. Cada letra de la licencia es una condición:</p>'+
+  row("BY","Reconocimiento","Hay que decir quién es el autor (dar crédito).")+row("NC","No comercial","No se puede usar para ganar dinero: vídeos con anuncios, productos que se venden, publicidad…")+row("ND","Sin obras derivadas","No se puede cambiar: ni recortar, ni mezclar, ni editar.")+row("SA","Compartir igual","Lo que hagas con la obra tiene que publicarse con la misma licencia.")+
+  '<h3 style="margin-top:14px">Otras</h3>'+row("CC0","Dominio público","Se puede usar para todo, sin pedir permiso ni citar.")+row("©","Todos los derechos reservados","No se puede usar sin pedir permiso al autor.")+
+  '<h3 style="margin-top:14px">Cómo dar crédito</h3><p>Pon tres cosas: <b>el título, el autor y la licencia</b>. Ejemplo: <i>«Mañana gris» de Ana López (CC BY)</i>.</p>'+
+  '<h2 style="margin-top:18px">Licencias de programas</h2>'+row("GPL","Software libre","Se puede usar, copiar, estudiar, cambiar y repartir. Libre no quiere decir gratis: hasta se puede vender.")+row("FREE","Freeware","Gratis, pero el autor pone sus condiciones y no da el código.")+row("PRO","Propietario","Pagas por usarlo en las condiciones de la licencia (cuántos equipos, para qué…).")+
+  '</div><div class="sfoot">Guía educativa. Lee siempre la licencia de cada obra o programa.</div></div>'}}
+var SITES3=function(){var a=[["licencias-abiertas.web","Licencias abiertas","Guía para entender licencias: BY, NC, ND, SA, CC0, ©, GPL, freeware…","licencia licencias creative commons cc by nc nd sa gpl freeware copyright derechos"],["sonidolibre.web","SonidoLibre","Música para tus proyectos","musica canciones sonido audio"],["fotobanco.web","FotoBanco","Fotos para tus proyectos","fotos imagenes fotografias banco"]];
+  LW.progs.forEach(function(p){a.push([p.dom,p.n,"El programa para "+p.cat,norm(p.n)+" "+p.cat+" programa"])});return a};
+function searchPage(q,sites){var t=norm(q||""),res=sites.filter(function(x){return !t||norm(x[1]+" "+x[2]+" "+x[3]+" "+x[0]).indexOf(t)>=0||t.split(" ").some(function(w){return w.length>2&&norm(x[3]+" "+x[1]).indexOf(w)>=0})});
+  var h='<div class="webpad"><div style="text-align:center;margin:10px 0 16px"><div style="font-size:30px;font-weight:900">🔎 Buscatodo</div><div class="ansrow" style="max-width:520px;margin:8px auto"><input type="text" id="bq" value="'+esc(q||"")+'" placeholder="¿Qué buscas?"><button class="btn ok" id="bqb">Buscar</button></div></div>';
+  h+=(t?'<p class="small">Resultados para «'+esc(q)+'»:</p>':'<p class="small">Sitios populares:</p>')+(res.length?res.map(function(x){return '<div class="sres"><a href="#" data-go="'+x[0]+'">'+esc(x[1])+'</a><div class="small" style="color:#15803d">'+x[0]+'</div><div class="small">'+esc(x[2])+'</div></div>'}).join(""):'<p>No hay resultados. Prueba con otras palabras.</p>')+'</div>';
+  return {title:"🔎 Buscatodo",shown:"buscatodo.web"+(t?"/?q="+q:""),html:h,wire:function(){var go=function(){var k=VIEW===3?"b3":"b4";brOpen(k,"buscatodo.web/?q="+encodeURIComponent($("bq").value.trim()),false)};$("bqb").onclick=go;$("bq").onkeydown=function(e){if(e.key==="Enter")go()}}}}
+function route3(u){
+  if(u==="correo")return mailPage("b3",3,MAILS3);
+  var m=/^buscatodo\.web(?:\/\?q=(.*))?$/.exec(u);if(m)return searchPage(m[1]?decodeURIComponent(m[1]):"",SITES3());
+  if(u==="licencias-abiertas.web")return licSite();
+  if(u==="sonidolibre.web")return resSite(true);if(u==="fotobanco.web")return resSite(false);
+  for(var i=0;i<LW.progs.length;i++){var p=LW.progs[i];if(u===p.dom)return progSite(p,"");var mm=new RegExp("^"+p.dom.replace(".","\\.")+"\\/(precios|ayuda|licencia|descarga)$").exec(u);if(mm)return progSite(p,mm[1])}
+  return notFound(u)}
 function progStep(i){return {id:"p"+(i+1),crit:"4.1",pts:15,chk:true,
-  qf:function(){var p=LW.progs[i];return "Un cliente quiere usar <b>"+esc(p.n)+"</b> ("+PTYPES[p.t].lic+"). Lee su licencia en la mesa de trabajo. <b>¿Qué puede hacer con él?</b>"},
-  fmt:"Marca todo lo que permite la licencia. Si no permite nada, marca «Nada de lo anterior».",
-  opts:function(){return ACTS},ans:function(){return [progAns(LW.progs[i])]},
-  h:["Lee la ficha del programa en la mesa de trabajo: ahí pone lo que se puede y lo que no.","Instalar en varios equipos, vender, modificar y regalar son cosas distintas: mira cada una por separado."]}}
+  qf:function(){return "¿Qué podemos hacer con <b>"+esc(LW.progs[i].n)+"</b>?"},
+  fmt:"Marca todo lo que su licencia permite. Si no permite nada, marca «Ninguna de estas».",
+  opts:function(){return LW.progs[i].acts.map(function(a){return [a,ACTS[a]]}).concat([["ninguna","Ninguna de estas"]])},ans:function(){return [progAns(LW.progs[i])]},
+  h:["En la web del programa, mira los precios, las preguntas frecuentes y la «Licencia de uso» (abajo del todo).","Mira cada cosa por separado: ¿cuántos equipos?, ¿se puede usar para trabajar cobrando?, ¿se puede vender?, ¿modificar?, ¿regalar?"]}}
 var ENC3=[
- {id:"F",t:"Programas para los clientes",intro:"Antes de instalarle un programa a un cliente, un buen técnico mira la licencia: hay cosas que no se pueden hacer aunque sean técnicamente posibles.",steps:[progStep(0),progStep(1),progStep(2)]},
- {id:"G",t:"El vídeo del taller",intro:"El taller va a subir a YouTube un vídeo promocional, <b>con anuncios</b> (o sea, para ganar dinero). En el montaje se van a <b>recortar y mezclar</b> las canciones y las fotos. Mira la mesa de trabajo y la chuleta.",steps:[
-  {id:"g1",crit:"4.1",pts:20,chk:true,q:"<b>¿Qué recursos se pueden usar en el vídeo?</b>",fmt:"Marca todos los que se puedan usar (para ganar dinero y modificándolos).",
-   opts:function(){return LW.res.map(function(x){return [x.id,x.k.split(" ")[0]+" «"+x.title+"»"]})},ans:function(){return [LW.res.filter(function(x){return RTYPES[x.t].use}).map(function(x){return x.id}).sort().join(",")]},
-   h:["Con anuncios = uso comercial: NC no vale. Si lo recortas o mezclas = lo modificas: ND no vale.","Tampoco vale lo que tiene todos los derechos reservados. Quedan tres."]},
-  {id:"g2",crit:"2.3",pts:20,qf:function(){var x=LW.res.filter(function(y){return y.t==="by"})[0];return "Vais a usar «"+esc(x.title)+"», que es <b>CC BY</b>. <b>Escribe el crédito que tiene que aparecer en el vídeo.</b>"},
-   h:["BY significa que hay que decir quién es el autor.","Pon el título, el nombre del autor y la licencia, por ejemplo: «Título» de Nombre Apellido (CC BY)."]},
-  {id:"g3",crit:"2.3",pts:15,chk:true,single:true,qf:function(){var x=LW.res.filter(function(y){return y.t==="bysa"})[0];return "Si en el vídeo usáis «"+esc(x.title)+"», que es <b>CC BY-SA</b>, <b>¿con qué licencia tiene que publicarse el vídeo?</b>"},fmt:"Elige una.",
-   opts:function(){return [["bysa","Con CC BY-SA, la misma"],["libre","Con la que queramos"],["copy","Con © todos los derechos reservados"],["bync","Con CC BY-NC"]]},ans:function(){return ["bysa"]},
-   h:["Mira qué significa SA en la chuleta.","SA = compartir igual."]}]}
-];
-function licDesk(){
-  var h='<div class="card" style="position:sticky;top:10px"><h3>🗂️ Mesa de trabajo</h3><div class="small" style="margin-bottom:6px"><b>Programas de los clientes</b></div>';
-  LW.progs.forEach(function(p){var T=PTYPES[p.t];h+='<div class="enc" style="padding:8px 10px;margin-bottom:8px;box-shadow:3px 3px 0 #111"><b>💿 '+esc(p.n)+'</b> <span class="chip">'+T.ic+" "+esc(T.lic)+'</span><div class="small" style="margin-top:4px">📄 '+esc(T.txt)+'</div></div>'});
-  h+='<div class="small" style="margin:10px 0 6px"><b>Recursos para el vídeo</b></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
-  LW.res.forEach(function(x){h+='<div class="enc" style="padding:6px 8px;margin:0;box-shadow:3px 3px 0 #111"><div class="small">'+x.k+'</div><b>«'+esc(x.title)+'»</b><div class="small">de '+esc(x.a)+'</div><span class="chip" style="background:#fef9c3;margin-top:4px">'+esc(RTYPES[x.t].lic)+'</span></div>'});
-  return h+'</div></div>';
-}
+ {id:"F",t:"Programas para los clientes",intro:"",steps:[progStep(0),progStep(1),progStep(2)]},
+ {id:"G",t:"El vídeo del taller",intro:"",steps:[
+  {id:"g1",crit:"4.1",pts:20,chk:true,q:"<b>¿Qué recursos podemos usar en el vídeo?</b>",fmt:"Marca todos los que se puedan usar en un vídeo con anuncios y recortándolos.",
+   opts:function(){return LW.res.map(function(x){return [x.id,(x.m?"🎵 ":"🖼️ ")+"«"+x.title+"»"]})},ans:function(){return [LW.res.filter(function(x){return RUSE[x.t]}).map(function(x){return x.id}).sort().join(",")]},
+   h:["Busca cada recurso en SonidoLibre y en FotoBanco y apunta su licencia. Luego mira qué significa cada letra en licencias-abiertas.web.","Con anuncios = uso comercial: NC no vale. Recortar o mezclar = modificar: ND no vale. Tampoco vale «todos los derechos reservados»."]},
+  {id:"g2",crit:"2.3",pts:20,form:true,lics:["CC0","CC BY","CC BY-SA","CC BY-NC","CC BY-ND","© Todos los derechos reservados"],qf:function(){var x=LW.res.filter(function(y){return y.t==="by"})[0];return "El recurso <b>«"+esc(x.title)+"»</b> pide que demos crédito. <b>Rellena el crédito que saldrá al final del vídeo.</b>"},
+   fmt:"Título, autor/a y licencia, como salen en la web del recurso.",h:["Búscalo en SonidoLibre o en FotoBanco: ahí está el nombre del autor.","En licencias-abiertas.web, «Cómo dar crédito» explica qué hay que poner."]},
+  {id:"g3",crit:"2.3",pts:15,chk:true,single:true,qf:function(){var x=LW.res.filter(function(y){return y.t==="bysa"})[0];return "Si usamos <b>«"+esc(x.title)+"»</b>, <b>¿con qué licencia tenemos que publicar el vídeo?</b>"},fmt:"Elige una.",
+   opts:function(){var x=LW.res.filter(function(y){return y.t==="bysa"})[0];return [["bysa","Con la misma licencia que «"+x.title+"»"],["libre","Con la que queramos"],["copy","Con © todos los derechos reservados"],["cc0","Con CC0"]]},ans:function(){return ["bysa"]},
+   h:["Busca su licencia en la web del recurso.","Mira qué significa SA en licencias-abiertas.web."]}]}];
+var MAILS3=[];
+function mkMails3(){MAILS3=LW.progs.map(function(p,i){return {id:"m"+i,from:p.cli[1]+" ("+p.cli[0]+")",addr:slug(p.cli[1]).slice(0,8)+"@"+slug(p.cli[0]).slice(0,10)+".web",subj:"Duda con "+p.n,steps:["p"+(i+1)],
+    body:function(){var T=PTYPES[p.t],ed=p.t==="prop1"?"Compramos una licencia":p.t==="prop10"?"Compramos el pack de empresa":"Descargamos el programa";return "<p>Hola:</p><p>En la oficina tenemos <b>10 ordenadores</b>. "+ed+" de <b>"+esc(p.n)+"</b> desde su web: <a href='#' data-go='"+p.dom+"' data-new>"+p.dom+"</a>.</p><p>Antes de hacer nada queremos saber si podemos:</p><ul>"+p.acts.map(function(a){return "<li>"+ACTS[a]+"</li>"}).join("")+"</ul><p>¿Nos lo miras? No queremos problemas legales.</p><p>Gracias,<br>"+esc(p.cli[1])+"</p>"}}}).concat([
+   {id:"mv",from:"Jefa del taller",addr:"jefa@taller.web",subj:"Música y fotos para el vídeo",steps:["g1","g2","g3"],after:function(){return true},
+    body:function(){return "<p>Hola:</p><p>Vamos a subir a YouTube un <b>vídeo promocional del taller</b>, con <b>anuncios</b> para sacar algo de dinero. En el montaje vamos a <b>recortar y mezclar</b> las canciones y las fotos.</p><p>He encontrado estos recursos en <a href='#' data-go='sonidolibre.web' data-new>sonidolibre.web</a> y <a href='#' data-go='fotobanco.web' data-new>fotobanco.web</a>: "+LW.res.map(function(x){return "«"+esc(x.title)+"»"}).join(", ")+".</p><p>Si no entiendes alguna licencia, mira <a href='#' data-go='licencias-abiertas.web' data-new>licencias-abiertas.web</a>.</p><p>¡Gracias!</p>"}}])}
 function render3(){
-  var h='<div class="card"><h2>📜 Nivel 3 · Licencias</h2><p class="small" style="margin:0">Un programa, una canción o una foto tienen dueño. La <b>licencia</b> dice qué se puede hacer con ellos. A la derecha tienes la <b>mesa de trabajo</b> con todo lo que necesitas; debajo de las preguntas, la <b>chuleta</b>.</p></div><div class="two"><div>';
-  h+=encPanel(ST.l3,ENC3,3);
-  if(done(3))h+='<div class="okbox"><b>🎉 ¡Nivel 3 terminado!</b> Nota: '+String(nota(3)).replace(".",",")+'.<br><button class="btn go" id="goN" style="margin-top:6px">Ir al nivel 4 ▶</button></div>';
-  else if(unlocked(4))h+='<div class="okbox"><b>🔓 Ya tienes un 5:</b> el nivel 4 está abierto.<br><button class="btn go" id="goN" style="margin-top:6px">Ir al nivel 4 ▶</button></div>';
-  h+=LICHELP+'</div><div>'+licDesk()+'</div></div>';
-  $("body").innerHTML=h;wirePanel();if($("goN"))$("goN").onclick=function(){VIEW=4;render();window.scrollTo(0,0)};
+  brState("b3",["correo","buscatodo.web"]);
+  var h='<div class="card" style="padding:10px 14px"><b>📜 Nivel 3 · Licencias</b> <span class="small">— Lee el correo: tus clientes y tu jefa tienen dudas. Para responder tendrás que buscar en sus webs. Abre enlaces, cambia de pestaña o escribe direcciones arriba, como en un navegador de verdad.</span>'+(done(3)?' <button class="btn go sm" id="goN">Ir al nivel 4 ▶</button>':unlocked(4)?' <span class="chip g">🔓 Nivel 4 abierto</span> <button class="btn sm" id="goN">Ir al nivel 4 ▶</button>':'')+'</div>';
+  h+=browserHtml("b3",route3);
+  $("body").innerHTML=h;wireBrowser("b3");if($("goN"))$("goN").onclick=function(){VIEW=4;render();window.scrollTo(0,0)};
 }
 
 /* ================= NIVEL 4: CASA CONECTADA ================= */
@@ -588,7 +691,7 @@ function mkHouse(seed,v){var r=rng(hash(v+"|"+seed)),H={v:v};
    {id:"altavoz",n:"Altavoz inteligente",ic:"🔊",room:"Cocina",kind:"iot",fw:[5.1,r()<.5?5.3:5.1]},
    {id:"camara",n:"Cámara de la entrada",ic:"📷",room:"Entrada",kind:"iot",pw:"12345",fw:[1.0,1.3],remote:true},
    {id:"enchufe",n:"Enchufe inteligente",ic:"🔌",room:"Dormitorio",kind:"iot",fw:[0.9,r()<.5?1.1:0.9]},
-   {id:"movil",n:"Móvil de Lucía",ic:"📱",room:"Dormitorio",kind:"pc"},
+   {id:"movil",n:"Móvil de Carla",ic:"📱",room:"Dormitorio",kind:"pc"},
    {id:"portatil",n:"Este portátil",ic:"💻",room:"Estudio",kind:"pc",self:true}]:[
    {id:"router",n:"Router",ic:"📡",room:"Pasillo",kind:"router",pw:"1234",fw:[1.8,2.0]},
    {id:"tablet",n:"Tablet de la abuela",ic:"📲",room:"Salón",kind:"pc",fw:[11.0,12.0]},
@@ -604,7 +707,7 @@ function mkHouse(seed,v){var r=rng(hash(v+"|"+seed)),H={v:v};
   return H}
 function mkHouseFS(H){var f=function(c){return {f:1,c:c}},d=function(o){return {d:1,k:o}};
   var inv="APARATOS DE LA CASA (lista que nos ha dado la familia)\n\n"+H.dev.filter(function(x){return !x.self}).map(function(x){return (x.id+"            ").slice(0,12)+(x.ip+"        ").slice(0,17)+x.n}).join("\n")+"\n\nTruco: puedes hacer ping con la IP o con el nombre (ping tele).";
-  return d({"home":d({"tecnico":d({"inventario.txt":f(inv),"nota_familia.txt":f("Hola. Desde hace unas semanas internet va lentísimo por las noches\ny la cámara de la entrada se mueve sola. ¿Nos ayudas?\n— Familia García")})})})}
+  return d({"home":d({"tecnico":d({"inventario.txt":f(inv),"nota_familia.txt":f("Hola. Desde hace unas semanas internet va lentísimo por las noches\ny la cámara de la entrada se mueve sola. ¿Nos ayudas?\n— Carla García")})})})}
 function houseCfg(L,H){if(!L.h){L.h={wifi:false,d:{}};H.dev.forEach(function(d){L.h.d[d.id]={pw:false,fw:false,chk:false,net:"principal",remote:!!d.remote,on:false}})}return L.h}
 function online(H,cfg,d){return d.ok||cfg.d[d.id].on}
 function issues(H,cfg){var a=[];H.dev.forEach(function(d){var c=cfg.d[d.id];
@@ -661,28 +764,99 @@ function wireHouse(L,H,key,after){
   Array.prototype.forEach.call(document.querySelectorAll('[data-hn^="'+key+':"]'),function(sel){sel.onchange=function(){var id=sel.getAttribute("data-hn").split(":")[1];cfg.d[id].net=sel.value;ST.log.push([Date.now(),"net",key,id,sel.value]);save();after();render()}});
   Array.prototype.forEach.call(document.querySelectorAll('[id^="hp_'+key+'"],[id="hw_'+key+'"]'),function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=i.parentNode.querySelector("button");if(b)b.click()}})});
 }
-function auto4(){var cfg=houseCfg(ST.l4,H4),is=issues(H4,cfg);["pw","fw","net"].forEach(function(g,i){var all=is.filter(function(x){return x.g===g});if(all.length&&all.every(function(x){return x.ok}))grant(ST.l4,stepOf(ENC4,["i1","i2","i3"][i]))})}
 function auto5(){var cfg=houseCfg(ST.l5,H5),is=issues(H5,cfg);if(is.every(function(x){return x.ok}))grant(ST.l5,stepOf(ENC5,"r3"))}
+/* ================= NIVEL 4: CASA CONECTADA (navegador) ================= */
+function r4(){if(!ST.l4.r)ST.l4.r={rlog:false,rpw:false,rfwchk:false,rfw:false,wifi:false,block:false,guest:false,net:{},clog:false,cpw:false,crem:true,cdl:false,cfw:false};var r=ST.l4.r;H4.dev.forEach(function(d){if(d.kind!=="router"&&!r.net[d.id])r.net[d.id]="principal"});return r}
+function iss4(){var r=r4(),a=[];
+  a.push({g:"pw",t:"Contraseña del router cambiada",ok:r.rpw});a.push({g:"pw",t:"Contraseña de la cámara cambiada",ok:r.cpw});
+  a.push({g:"net",t:"Firmware del router actualizado",ok:r.rfw});a.push({g:"net",t:"Firmware de la cámara actualizado",ok:r.cfw});
+  a.push({g:"net",t:"Acceso desde internet de la cámara desactivado",ok:!r.crem});a.push({g:"net",t:"Intruso fuera",ok:r.block||r.wifi});
+  a.push({g:"net",t:"Red de invitados activada",ok:r.guest});
+  H4.dev.forEach(function(d){if(d.kind==="iot")a.push({g:"net",t:d.n+" en invitados",ok:r.net[d.id]==="invitados"});if(d.kind==="pc")a.push({g:"net",t:d.n+" en la principal",ok:r.net[d.id]==="principal"})});
+  return a}
+function sec4(){var a=iss4();return Math.round(a.filter(function(x){return x.ok}).length/a.length*100)}
+function auto4(){var r=r4();if(r.rlog)grant(ST.l4,stepOf(ENC4,"i1"));var a=iss4();
+  if(a.filter(function(x){return x.g==="pw"}).every(function(x){return x.ok}))grant(ST.l4,stepOf(ENC4,"i2"));
+  if(a.filter(function(x){return x.g==="net"}).every(function(x){return x.ok}))grant(ST.l4,stepOf(ENC4,"i3"))}
+var RBRAND="ConectaMax",CBRAND="CamVista";
+function loginPage(title,brand,col,key,msg){return '<div class="site" style="--sc:'+col+'"><div class="snav"><b>'+title+'</b><span>'+brand+'</span></div><div class="webpad" style="max-width:380px;margin:20px auto"><h2>Iniciar sesión</h2><label class="small">Usuario</label><input type="text" id="lu_'+key+'" autocomplete="off"><label class="small">Contraseña</label><input type="text" id="lp_'+key+'" autocomplete="off" style="-webkit-text-security:disc"><div style="margin-top:10px"><button class="btn ok" id="lb_'+key+'">Entrar</button></div><div class="small" style="color:#b91c1c;font-weight:700;margin-top:6px">'+esc(msg||"")+'</div><p class="small" style="margin-top:14px">¿No sabes la contraseña? Si nunca se ha cambiado, es la que viene de fábrica: búscala en el manual de '+brand+'.</p></div></div>'}
+var LMSG={};
+function wireLogin(key,user,pass,onok){var b=$("lb_"+key);if(!b)return;var go=function(){var u=norm($("lu_"+key).value),p=$("lp_"+key).value.trim();ST.log.push([Date.now(),"login",key,u]);if(u===user&&p===pass){LMSG[key]="";onok()}else{LMSG[key]="Usuario o contraseña incorrectos.";save();render()}};b.onclick=go;$("lp_"+key).onkeydown=function(e){if(e.key==="Enter")go()}}
+function pwForm(key,label){return '<div class="ansrow"><input type="text" id="np_'+key+'" placeholder="'+label+'" autocomplete="off"><button class="btn ok sm" id="npb_'+key+'">Guardar</button></div><div class="small" style="color:#b91c1c;font-weight:700">'+esc(LMSG["np"+key]||"")+'</div>'}
+function wirePw(key,bad,onok){var b=$("npb_"+key);if(!b)return;b.onclick=function(){var v=$("np_"+key).value;if(!strong(v,bad)){LMSG["np"+key]="Poco segura: mínimo 8 caracteres, con letras y números, y nada de admin, 1234…";render();return}LMSG["np"+key]="";onok();toast("🔑 Guardada")}}
+var RTAB="estado";
+function routerPage(){var r=r4();
+  if(!r.rlog)return {title:"📡 "+RBRAND,shown:H4.gw,local:true,html:loginPage("📡 "+RBRAND+" · Router","Panel de administración","#bae6fd","r",LMSG.r),wire:function(){wireLogin("r","admin","admin",function(){r.rlog=true;save();auto4();render()})}};
+  var tabs=[["estado","Estado"],["disp","Dispositivos"],["wifi","WiFi"],["admin","Administración"]],h='<div class="site" style="--sc:#bae6fd"><div class="snav"><b>📡 '+RBRAND+' · Router</b><span>'+tabs.map(function(t){return '<a href="#" data-rt="'+t[0]+'"'+(RTAB===t[0]?' style="text-decoration:underline"':'')+'>'+t[1]+'</a>'}).join(" ")+'</span></div><div class="webpad">';
+  if(RTAB==="estado"){h+='<h2>Estado</h2><table class="cheat"><tr><td>Modelo</td><td>'+RBRAND+' AX-3000</td></tr><tr><td>IP del router</td><td>'+H4.gw+'</td></tr><tr><td>Firmware</td><td>v'+(r.rfw?"2.4":"2.1")+' '+(r.rfw?'<b style="color:#15803d">✅ al día</b>':r.rfwchk?'<b style="color:#b91c1c">· hay una versión nueva: v2.4</b>':'')+'</td></tr><tr><td>Contraseña de administración</td><td>'+(r.rpw?'✅ cambiada':'<b style="color:#b91c1c">⚠ la de fábrica</b>')+'</td></tr></table>';
+    h+=r.rfw?'':(r.rfwchk?'<button class="btn go sm" id="rfw">Instalar v2.4</button>':'<button class="btn sm" id="rfc">Buscar actualizaciones</button>')}
+  else if(RTAB==="disp"){h+='<h2>Dispositivos</h2><p class="small">Aparatos que se han conectado a esta red. Puedes elegir en qué red está cada uno'+(r.guest?'':' (activa antes la red de invitados en la pestaña WiFi)')+' o bloquear los que no conozcas.</p><table class="cheat"><tr><th>Nombre</th><th>IP</th><th>MAC</th><th>Estado</th><th>Red</th><th></th></tr>';
+    H4.dev.filter(function(d){return d.kind!=="router"}).forEach(function(d){h+='<tr><td>'+d.ic+' '+esc(d.id)+'</td><td>'+d.ip+'</td><td><small>'+d.mac+'</small></td><td>'+(d.ok?'🟢':'⚫ apagado')+'</td><td><select data-rn="'+d.id+'"'+(r.guest?'':' disabled')+'><option value="principal"'+(r.net[d.id]==="principal"?" selected":"")+'>Principal</option><option value="invitados"'+(r.net[d.id]==="invitados"?" selected":"")+'>Invitados</option></select></td><td></td></tr>'});
+    if(!r.wifi)h+='<tr><td>❓ '+esc(H4.intr.host)+'</td><td>'+H4.intr.ip+'</td><td><small>'+H4.intr.mac+'</small></td><td>'+(r.block?'⛔ bloqueado':'🟢')+'</td><td>Principal</td><td>'+(r.block?'':'<button class="btn sm danger" id="rblk">Bloquear</button>')+'</td></tr>';
+    h+='</table>'}
+  else if(RTAB==="wifi"){h+='<h2>WiFi</h2><p><b>Red principal:</b> CasaGarcia · clave '+(r.wifi?'✅ cambiada':'<b>la de la pegatina del router</b>')+'</p>'+(r.wifi?'':'<p class="small">Si cambias la clave, todos los aparatos que no la sepan se quedan fuera.</p>'+pwForm("rw","Nueva clave de la WiFi"));
+    h+='<p style="margin-top:12px"><b>Red de invitados:</b> '+(r.guest?'✅ Activada (CasaGarcia-Invitados)':'Desactivada <button class="btn sm" id="rgu">Activar</button>')+'</p><p class="small">La red de invitados está separada de la principal: lo que se conecte ahí no puede ver los ordenadores ni los móviles de la familia.</p>'}
+  else{h+='<h2>Administración</h2><p>Usuario: <b>admin</b> · Contraseña: '+(r.rpw?'✅ cambiada':'<b style="color:#b91c1c">⚠ la de fábrica</b>')+'</p>'+(r.rpw?'':pwForm("ra","Nueva contraseña del router"))}
+  return {title:"📡 "+RBRAND,shown:H4.gw,local:true,html:h+'</div></div>',wire:function(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rt]"),function(a){a.onclick=function(e){e.preventDefault();RTAB=a.getAttribute("data-rt");render()}});
+    var after=function(){save();auto4();render()};
+    if($("rfc"))$("rfc").onclick=function(){r.rfwchk=true;after()};
+    if($("rfw"))$("rfw").onclick=function(){$("rfw").textContent="⏳ Instalando…";setTimeout(function(){r.rfw=true;ST.log.push([Date.now(),"rfw"]);after();toast("⚙️ Router actualizado")},1200)};
+    if($("rblk"))$("rblk").onclick=function(){r.block=true;ST.log.push([Date.now(),"block"]);after()};
+    if($("rgu"))$("rgu").onclick=function(){r.guest=true;after()};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rn]"),function(sel){sel.onchange=function(){r.net[sel.getAttribute("data-rn")]=sel.value;ST.log.push([Date.now(),"net",sel.getAttribute("data-rn"),sel.value]);after()}});
+    wirePw("rw","",function(){r.wifi=true;after()});wirePw("ra","admin",function(){r.rpw=true;after()})}}}
+function camPage(){var r=r4(),cam=H4.dev.filter(function(d){return d.id==="camara"})[0];
+  if(!cam.ok)return {title:"Error",shown:cam.ip,local:true,html:'<div class="webpad" style="text-align:center;padding:60px 20px"><div style="font-size:50px">⚫</div><h2>El aparato no responde</h2><p class="small">'+cam.ip+' está apagado.</p></div>'};
+  if(!r.clog)return {title:"📷 "+CBRAND,shown:cam.ip,local:true,html:loginPage("📷 "+CBRAND+" · Cámara","Configuración","#fbcfe8","c",LMSG.c),wire:function(){wireLogin("c","admin","12345",function(){r.clog=true;save();render()})}};
+  var h='<div class="site" style="--sc:#fbcfe8"><div class="snav"><b>📷 '+CBRAND+' · Cámara de la entrada</b><span>Configuración</span></div><div class="webpad">';
+  h+='<h3>🔑 Contraseña</h3>'+(r.cpw?'<p>✅ Cambiada</p>':'<p><b style="color:#b91c1c">⚠ Es la de fábrica</b></p>'+pwForm("cp","Nueva contraseña de la cámara"));
+  h+='<h3>🌍 Acceso desde internet</h3><p>'+(r.crem?'<b style="color:#b91c1c">Activado</b>: cualquiera puede intentar entrar a la cámara desde internet. <button class="btn sm" id="crem">Desactivar</button>':'<b style="color:#15803d">Desactivado</b> <button class="btn sm" id="crem">Activar</button>')+'</p>';
+  h+='<h3>⚙️ Firmware</h3><p>Versión instalada: <b>v'+(r.cfw?"1.3":"1.0")+'</b>'+(r.cfw?' ✅':'')+'</p>'+(r.cfw?'':'<p class="small">Esta cámara no se actualiza sola. Descarga el archivo de firmware desde la web de soporte de '+CBRAND+' y súbelo aquí.</p><button class="btn sm" id="cup"'+(r.cdl?'':' disabled')+'>⬆ Subir firmware_v1.3.bin</button>'+(r.cdl?'':' <span class="small">(primero tienes que descargarlo)</span>'));
+  return {title:"📷 "+CBRAND,shown:cam.ip,local:true,html:h+'</div></div>',wire:function(){var after=function(){save();auto4();render()};
+    if($("crem"))$("crem").onclick=function(){r.crem=!r.crem;after()};
+    if($("cup"))$("cup").onclick=function(){$("cup").textContent="⏳ Instalando…";setTimeout(function(){r.cfw=true;ST.log.push([Date.now(),"cfw"]);after();toast("⚙️ Cámara actualizada")},1200)};
+    wirePw("cp","12345",function(){r.cpw=true;after()})}}}
+function supportR(){return {title:"📘 "+RBRAND+" soporte",shown:"conectamax.web/soporte",html:'<div class="site" style="--sc:#bae6fd"><div class="snav"><b>📡 '+RBRAND+'</b><span>Soporte</span></div><div class="webpad"><h2>Manual del router AX-3000</h2><details class="faq"><summary>¿Cómo entro en el panel del router?</summary><p>Escribe la IP del router (la puerta de enlace de tu red, normalmente acaba en .1) en la barra de direcciones del navegador.</p></details><details class="faq"><summary>¿Cuál es el usuario y la contraseña de fábrica?</summary><p>Usuario: <b>admin</b> · Contraseña: <b>admin</b>. Por seguridad, cámbiala la primera vez que entres.</p></details><details class="faq"><summary>¿Cómo actualizo el firmware?</summary><p>En la pestaña Estado del panel, pulsa «Buscar actualizaciones».</p></details><details class="faq"><summary>¿Qué es la red de invitados?</summary><p>Una segunda WiFi separada de la principal. Úsala para visitas y aparatos inteligentes.</p></details></div><div class="sfoot">© '+RBRAND+'</div></div>'}}
+function supportC(){var r=r4();return {title:"📘 "+CBRAND+" soporte",shown:"camvista.web/soporte",html:'<div class="site" style="--sc:#fbcfe8"><div class="snav"><b>📷 '+CBRAND+'</b><span>Soporte</span></div><div class="webpad"><h2>Cámara CV-20 · Soporte</h2><h3>Primeros pasos</h3><p>Para configurarla, escribe la IP de la cámara en el navegador. Datos de fábrica: usuario <b>admin</b>, contraseña <b>12345</b>.</p><h3>Descargas</h3><table class="cheat"><tr><th>Archivo</th><th>Versión</th><th></th></tr><tr><td>firmware_v1.3.bin</td><td>1.3 (la más reciente) · corrige un fallo de seguridad</td><td>'+(r.cdl?'✅ Descargado':'<button class="btn sm" id="cdl">⬇ Descargar</button>')+'</td></tr><tr><td>firmware_v1.2.bin</td><td>1.2</td><td></td></tr></table></div><div class="sfoot">© '+CBRAND+'</div></div>',wire:function(){if($("cdl"))$("cdl").onclick=function(){r.cdl=true;save();toast("⬇ firmware_v1.3.bin descargado");render()}}}}
+function termPage(){return {title:"⌨️ Terminal",pinned:true,local:true,shown:"terminal · portatil-garcia",html:'<div class="term" style="position:static;box-shadow:none;border:0;border-radius:0"><div id="tout" style="height:100%"></div></div>',term:true}}
+var SITES4=[["conectamax.web/soporte",RBRAND+" · Soporte","Manual del router AX-3000: contraseña de fábrica, panel, firmware","router conectamax manual contraseña fabrica soporte admin"],["camvista.web/soporte",CBRAND+" · Soporte","Cámara CV-20: primeros pasos, datos de fábrica y descargas de firmware","camara camvista soporte firmware manual contraseña"]];
+function route4(u){
+  if(u==="correo")return mailPage("b4",4,MAILS4);
+  if(u==="terminal")return termPage();
+  var m=/^buscatodo\.web(?:\/\?q=(.*))?$/.exec(u);if(m)return searchPage(m[1]?decodeURIComponent(m[1]):"",SITES4);
+  if(u==="conectamax.web/soporte"||u==="conectamax.web")return supportR();
+  if(u==="camvista.web/soporte"||u==="camvista.web")return supportC();
+  var ip=u.replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  if(ip===H4.gw)return routerPage();
+  var cam=H4.dev.filter(function(d){return d.id==="camara"})[0];if(ip===cam.ip)return camPage();
+  var d=H4.dev.filter(function(x){return x.ip===ip})[0];
+  if(d)return {title:"Error",shown:ip,local:true,html:'<div class="webpad" style="text-align:center;padding:60px 20px"><div style="font-size:50px">'+d.ic+'</div><h2>'+(d.ok?"Este aparato no tiene página de configuración":"El aparato no responde")+'</h2><p class="small">'+ip+(d.ok?' se configura desde el router o desde su app.':' está apagado.')+'</p></div>'};
+  return notFound(u)}
 var ENC4=[
- {id:"H",t:"¿Quién está en la red?",intro:"La familia García dice que internet va lentísimo por las noches. Te dejan su portátil: usa la terminal para investigar la red de la casa (la lista de aparatos está en <code>inventario.txt</code>).",steps:[
-  {id:"h1",crit:"1.1",pts:15,q:"<b>¿Qué IP tiene este portátil?</b>",h:["Es el mismo comando que en la tarea de redes: <code>ip a</code>.","Mira la línea <code>inet</code> de <code>enp3s0</code>, no la de 127.0.0.1. Sin la /24."],ev:["ipa"]},
-  {id:"h2",crit:"1.1",pts:20,chk:true,q:"Haz <code>ping</code> a cada aparato del inventario. <b>¿Cuáles NO contestan?</b>",fmt:"Marca todos los que no contesten: puede ser uno o varios.",
+ {id:"H",t:"¿Quién está en la red?",intro:"",steps:[
+  {id:"h1",crit:"1.1",pts:15,q:"<b>¿Qué IP tiene este portátil?</b>",h:["Abre la pestaña ⌨️ Terminal y usa el mismo comando que en la tarea de redes: <code>ip a</code>.","Mira la línea <code>inet</code> de <code>enp3s0</code>, no la de 127.0.0.1. Sin la /24."],ev:["ipa"]},
+  {id:"h2",crit:"1.1",pts:15,chk:true,q:"<b>¿Qué aparatos de la lista NO contestan?</b>",fmt:"Marca todos los que no contesten: puede ser uno o varios.",
    opts:function(){return H4.dev.filter(function(d){return !d.self}).map(function(d){return [d.id,d.ic+" "+d.id]})},ans:function(){return [H4.dev.filter(function(d){return !d.ok}).map(function(d){return d.id}).sort().join(",")]},
-   h:["Lee el inventario con <code>cat inventario.txt</code> y haz <code>ping</code> a cada uno (por ejemplo <code>ping tele</code>).","Los que fallan dicen «Destination Host Unreachable» y «100% packet loss»."],ev:["pingall"]},
-  {id:"h3",crit:"3.3",pts:15,q:"Hay un aparato conectado a la WiFi que <b>no es de la familia</b>. Usa el comando <code>escanear</code>, que lista todo lo que hay conectado, y compáralo con el inventario. <b>¿Qué IP tiene el intruso?</b>",h:["Escribe <code>escanear</code> y mira qué nombre no aparece en el inventario.","El intruso es el que tiene un nombre que la familia no reconoce."],ev:["scan"]}]},
- {id:"I",t:"Asegurar la casa",intro:"Ahora arregla la casa en el <b>panel de abajo</b>. Estos encargos se comprueban solos. El medidor de seguridad te dice cuánto te falta.",steps:[
-  {id:"i1",crit:"3.2",pts:15,auto:true,q:"<b>Cambia todas las contraseñas de fábrica</b> por contraseñas seguras.",h:["Mira qué aparatos tienen ⚠ de fábrica: el router y la cámara.","Mínimo 8 caracteres, con letras y números."]},
-  {id:"i2",crit:"3.2",pts:15,auto:true,q:"<b>Actualiza el firmware</b> de todos los aparatos que lo necesiten.",h:["En cada aparato pulsa «Buscar actualizaciones». Si alguno está apagado, enciéndelo.","No todos necesitan actualizarse: solo los que tienen una versión nueva."]},
-  {id:"i3",crit:"3.3",pts:20,auto:true,q:"<b>Separa la red y echa al intruso:</b> aparatos inteligentes a la red de invitados, móvil y portátil en la principal, sin acceso desde internet si no hace falta, y cambia la clave de la WiFi.",h:["Lee «Red de invitados» en el 📘 de arriba: ¿qué aparatos van en cada red?","La cámara tiene el acceso desde internet activado. Y la clave de la WiFi se cambia en el router."]}]}
-];
+   h:["En la terminal: <code>cat inventario.txt</code> y después <code>ping</code> a cada aparato (por ejemplo <code>ping tele</code>).","Los que fallan dicen «Destination Host Unreachable» y «100% packet loss»."],ev:["pingall"]},
+  {id:"h3",crit:"3.3",pts:15,q:"<b>¿Qué IP tiene el aparato que no es nuestro?</b>",h:["En la terminal, el comando <code>escanear</code> lista todo lo que está conectado. Compáralo con el inventario.","El intruso es el que tiene un nombre que no está en el inventario."],ev:["scan"]}]},
+ {id:"I",t:"Asegurar la casa",intro:"",steps:[
+  {id:"i1",crit:"1.1",pts:15,auto:true,q:"<b>Entra en el panel del router.</b>",h:["El router es la puerta de enlace: sácala con <code>ip route</code> en la terminal y escríbela en la barra de direcciones del navegador.","El usuario y la contraseña de fábrica están en el manual de "+RBRAND+": búscalo en Buscatodo."]},
+  {id:"i2",crit:"3.2",pts:20,auto:true,q:"<b>Cambia las contraseñas de fábrica del router y de la cámara</b> por otras seguras.",h:["La del router se cambia en su pestaña «Administración». La cámara tiene su propia página: escribe su IP (está en el inventario) en el navegador.","Los datos de fábrica de la cámara están en la web de soporte de "+CBRAND+"."]},
+  {id:"i3",crit:"3.3",pts:20,auto:true,q:"<b>Deja la red segura:</b> firmware al día en el router y en la cámara, la cámara sin acceso desde internet, el intruso fuera, y cada aparato en su red (los inteligentes en invitados; el móvil y el portátil en la principal).",h:["El firmware de la cámara hay que descargarlo de la web de soporte de "+CBRAND+" y subirlo en la página de la cámara.","En el router: «WiFi» para activar la red de invitados y «Dispositivos» para mover aparatos y bloquear al intruso."]}]}];
+var MAILS4=[
+ {id:"n1",from:"Carla García",addr:"carla.garcia@correo.web",subj:"Internet va lentísimo 😩",steps:["h1","h2","h3"],
+  body:function(){return "<p>¡Hola!</p><p>Desde hace unas semanas internet va lentísimo por las noches. Te he dejado mi portátil: tiene una terminal (la pestaña ⌨️ <b>Terminal</b>) y en la carpeta hay un <b>inventario.txt</b> con todos nuestros aparatos.</p><p>Necesito saber:</p><ol><li>Qué IP tiene el portátil, para apuntarla.</li><li>Qué aparatos de la lista no contestan (creo que alguno está apagado).</li><li>Si hay algún aparato conectado que <b>no es nuestro</b>. Mi padre dice que el vecino nos roba la WiFi…</li></ol><p>Gracias,<br>Carla</p>"}},
+ {id:"n2",from:"Carla García",addr:"carla.garcia@correo.web",subj:"Lo de la cámara me da miedo",steps:["i1","i2","i3"],
+  body:function(){return "<p>Otra cosa: ayer la cámara de la entrada se movió sola. 😱 He leído que puede ser porque nunca hemos cambiado las contraseñas que traían el router y la cámara.</p><p>¿Puedes dejarlo todo seguro? Nosotros solo sabemos que el router tiene un panel que se abre desde el navegador y que la cámara es de la marca <b>"+CBRAND+"</b> y el router de <b>"+RBRAND+"</b>. Los manuales estarán en sus webs.</p><p>¡Mil gracias!<br>Carla</p>"}}];
 function render4(){
-  var cfg=houseCfg(ST.l4,H4);
-  var h='<div class="card"><h2>🏠 Nivel 4 · Casa conectada</h2><p class="small" style="margin:0">Una casa con muchos aparatos conectados: router, tele, altavoz, cámara… Primero investiga la red con la terminal y después asegúrala desde el panel.</p>'+HOUSEHELP.replace("<details","<details"+(score(4)?"":" open"))+'</div><div class="two"><div>';
-  h+=encPanel(ST.l4,ENC4,4);
-  if(done(4))h+='<div class="okbox"><b>🎉 ¡Nivel 4 terminado!</b> Nota: '+String(nota(4)).replace(".",",")+'. Ya puedes ir a por el <b>reto extra</b>.</div>';
-  h+='</div><div class="term"><div class="termh"><span>tecnico@portatil-garcia — Terminal</span><span>simulada</span></div><div id="tout"></div></div></div>';
-  h+=housePanel(ST.l4,H4,"c",true);
-  useTerm("l4",ST.l4.t,FS4,H4,"portatil-garcia");$("body").innerHTML=h;initTerm();wirePanel();wireHouse(ST.l4,H4,"c",auto4);
+  brState("b4",["correo","terminal","buscatodo.web"]);var b=BRS.b4,pc=sec4();
+  var h='<div class="card" style="padding:10px 14px"><b>🏠 Nivel 4 · Casa conectada</b> <span class="small">— La familia García te ha escrito. Usa el correo, la terminal y el navegador de su portátil.</span>'+(done(4)?' <span class="chip g">✅ Terminado</span>':unlocked(5)?' <span class="chip g">🔓 Reto extra abierto</span>':'')+'</div>';
+  h+=browserHtml("b4",route4,'<span class="chip" style="white-space:nowrap;background:'+(pc===100?"#A3E635":pc>60?"#fde047":"#fed7aa")+'">🛡️ Seguridad '+pc+' %</span>');
+  var pg=route4(b.tabs[b.cur]);
+  $("body").innerHTML=h;
+  if(pg.term){useTerm("l4",ST.l4.t,FS4,H4,"portatil-garcia");initTerm()}
+  wireBrowser("b4");
 }
 
 /* ================= NIVEL 5: RETO EXTRA ================= */
@@ -713,7 +887,7 @@ function exportObj(){var o=JSON.parse(JSON.stringify(ST));o.exported=Date.now();
   o.resumen={nivel1:{puntos:score(1),max:100,nota:nota(1),terminado:done(1),comandos:ST.l1.ncmd},nivel2:{puntos:score(2),max:100,nota:nota(2),terminado:done(2),arranques:ST.l2.boots,abiertoPorProfe:!!(ST.unlock&&ST.unlock[2])}};
   [3,4,5].forEach(function(n){o.resumen["nivel"+n]={puntos:score(n),max:100,nota:nota(n),terminado:done(n),abiertoPorProfe:!!(ST.unlock&&ST.unlock[n])}});
   o.resumen.notaFinal=notaFinal();o.versionHerramienta=VERNAME;
-  if(ST.l4.h)o.resumen.nivel4.seguridadCasa=Math.round(issues(H4,ST.l4.h).filter(function(x){return x.ok}).length/issues(H4,ST.l4.h).length*100);
+  o.resumen.nivel4.seguridadCasa=sec4();
   if(ST.l5.h)o.resumen.nivel5.seguridadAbuelos=Math.round(issues(H5,ST.l5.h).filter(function(x){return x.ok}).length/issues(H5,ST.l5.h).length*100);
   var cr={};o.items.forEach(function(i){if(i.nivel===5&&!i.hecho)return;var c=cr[i.criterio]||(cr[i.criterio]={puntos:0,max:0});c.puntos+=i.puntos;c.max+=i.max});Object.keys(cr).forEach(function(k){var c=cr[k],its=o.items.filter(function(i){return i.criterio===k&&!(i.nivel===5&&!i.hecho)});c.pct=Math.round(c.puntos/c.max*100);c.hechos=its.filter(function(i){return i.hecho}).length;c.total=its.length});o.criterios=cr;return o}
 var DL=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
@@ -722,7 +896,7 @@ $("bJson").onclick=function(){if(!ST)return;save();var o=exportObj(),fn="Practic
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast("💾 Descargado")};
 
 /* ================= INICIO ================= */
-function begin(){if(!ST.l3)ST.l3={m:{}};if(!ST.l4)ST.l4={m:{},t:{cwd:HOME,hist:[],ev:{},ncmd:0}};if(!ST.l5)ST.l5={m:{}};W=mkWorld(ST.seed);FS=mkFS(W);LW=mkLic(ST.seed);H4=mkHouse(ST.seed,"casa");H5=mkHouse(ST.seed,"abuelos");FS4=mkHouseFS(H4);TB={};TKEY="";TBUF=[];BS=null;$("who").textContent="👤 "+ST.student;$("start").classList.add("hidden");VIEW=1;for(var k=5;k>1;k--)if(unlocked(k)){VIEW=k;break}save();render()}
+function begin(){if(!ST.l3)ST.l3={m:{}};if(!ST.l4)ST.l4={m:{},t:{cwd:HOME,hist:[],ev:{},ncmd:0}};if(!ST.l5)ST.l5={m:{}};W=mkWorld(ST.seed);FS=mkFS(W);LW=mkLic(ST.seed);H4=mkHouse(ST.seed,"casa");H5=mkHouse(ST.seed,"abuelos");FS4=mkHouseFS(H4);mkMails3();BRS={};TB={};TKEY="";TBUF=[];BS=null;$("who").textContent="👤 "+ST.student;$("start").classList.add("hidden");VIEW=1;for(var k=5;k>1;k--)if(unlocked(k)){VIEW=k;break}save();render()}
 function restore(o){if(!o||o.tool!==TOOL||o.version!==VER||!o.student||!o.l1||!o.l2)throw new Error("Ese archivo no es de esta tarea o es de otra versión.");ST=o;["items","resumen","criterios","exported"].forEach(function(k){delete ST[k]});begin()}
 $("nm").addEventListener("input",function(){var v=this.value.trim();$("bStart").disabled=v.length<5||v.indexOf(" ")<0});
 $("nm").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("bStart").disabled)$("bStart").click()});
