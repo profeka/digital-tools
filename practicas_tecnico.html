@@ -11,7 +11,7 @@ header h1{margin:0;font-size:22px;flex:1 1 220px}
 .btn.go{background:var(--o)}.btn.ok{background:var(--g)}.btn.danger{background:var(--r)}
 .btn.sm{padding:3px 9px;font-size:15px}
 input[type=text]{font:inherit;border:3px solid var(--ink);border-radius:6px;padding:6px 9px;width:100%;background:#fff}
-main{max-width:1280px;margin:0 auto;padding:16px}
+main{max-width:1280px;margin:0 auto;padding:10px 16px}
 .card{background:#fff;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:8px;padding:14px;margin-bottom:16px}
 h2{margin:0 0 8px;font-size:21px}h3{margin:0 0 6px;font-size:18px}
 .small{font-size:15px;color:#292524}.hint{font-size:15px;color:#44403c}
@@ -87,7 +87,7 @@ code{font-family:ui-monospace,Consolas,monospace;background:#e7e5e4;border:2px s
 #start .card{max-width:470px;width:92%;margin:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:60;font-weight:700}
 #toast.show{opacity:1}
-.brw{border:3px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink);background:#e7e5e4;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:520px}
+.brw{border:3px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink);background:#e7e5e4;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:480px}
 .brtabs{display:flex;gap:4px;padding:6px 6px 0;background:#d6d3d1;overflow-x:auto}
 .brtab{background:#e7e5e4;border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0;padding:3px 10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 .brtab.on{background:#fff}.brtab b{margin-left:6px;color:#78716c}.brtab b:hover{color:#b91c1c}.brtab.plus{background:transparent;border-color:transparent}
@@ -117,11 +117,13 @@ code{font-family:ui-monospace,Consolas,monospace;background:#e7e5e4;border:2px s
 .mbody{flex:1;overflow:auto;padding:14px 18px}.msubj{font-size:20px;font-weight:800}.mtext{border-bottom:2px dashed #a8a29e;padding-bottom:8px}.mtext a{color:#1d4ed8;font-weight:700}
 .mreply{margin-top:10px;background:#f0f9ff;border:2px solid #111;border-radius:8px;padding:8px 12px}
 @media(max-width:800px){.mail{flex-direction:column}.mlist{width:auto;max-height:150px}}
+.lvsel{font:inherit;font-weight:800;font-size:15px;max-width:420px!important;border:3px solid var(--ink);border-radius:8px;padding:4px 8px;background:#fff;box-shadow:3px 3px 0 var(--ink);max-width:100%}
+header h1{flex:0 1 auto!important;font-size:20px!important;white-space:nowrap}header{padding:6px 14px!important;gap:8px!important}header .who{margin-left:auto}
 .ver{display:inline-flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:999px;padding:1px 12px 1px 4px;font-weight:800;font-size:14px;background:#fff}
 .ver i{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}
 </style></head><body>
-<header><h1>🧰 Prácticas de técnico</h1><span class="who" id="who"></span><span class="ver" title="Versión de la herramienta"><i style="background:aquamarine"></i>aquamarine</span><b>Nota: <span id="ptot">0</span></b>
-<button class="btn sm" id="bJson">💾 Descargar .json</button><button class="btn sm" id="bLoad">📂 Cargar</button><button class="btn sm danger" id="bClear">🗑️ Borrar</button><button class="btn sm" id="bProfe" title="Solo para el profe">🔑</button></header>
+<header><h1>🧰 Prácticas de técnico</h1><select id="lvSel" class="lvsel" aria-label="Nivel"></select><span class="who" id="who"></span><span class="ver" title="Versión de la herramienta"><i style="background:azure"></i>azure</span><b>Nota: <span id="ptot">0</span></b>
+<button class="btn sm" id="bJson" title="Descargar tu .json para entregarlo">💾 .json</button><button class="btn sm" id="bLoad" title="Cargar un .json">📂</button><button class="btn sm danger" id="bClear" title="Borrar todo">🗑️</button><button class="btn sm" id="bProfe" title="Solo para el profe">🔑</button></header>
 <div id="profe" class="card hidden" style="max-width:520px;margin:12px auto"><b>🔑 Abrir un nivel (solo profe)</b><div class="ansrow"><input type="text" id="pCode" placeholder="Código del profe" autocomplete="off"><select id="pLv" style="font:inherit;border:3px solid #111;border-radius:6px"></select><button class="btn ok" id="pGo">Abrir</button></div><div class="small" id="pMsg"></div></div>
 <div id="start"><div class="card"><h2>🧰 Prácticas de técnico</h2>
 <p>Antes de que te confíen equipos de verdad, tienes que sacarte el <b>certificado de técnico</b>. Son 5 niveles y cada uno se abre al terminar el anterior.</p>
@@ -130,7 +132,7 @@ code{font-family:ui-monospace,Consolas,monospace;background:#e7e5e4;border:2px s
 <p class="hint">Tu nombre decide tus datos: los de tu compañero serán distintos. No se puede cambiar después.</p>
 <button class="btn go" id="bStart" disabled>▶ Empezar</button>
 <hr style="border:0;border-top:3px dashed #a8a29e;margin:14px 0"><p class="hint" style="margin:0 0 6px">¿Ya habías empezado en otro ordenador? Carga tu .json.</p><button class="btn" id="bLoad0">📂 Cargar .json</button><div id="startMsg" style="color:#b91c1c;font-weight:700"></div></div></div>
-<main><div class="map" id="map"></div><div id="body"></div></main>
+<main><div id="body"></div></main>
 <input type="file" id="file" accept=".json,application/json" class="hidden"><div id="toast"></div>
 <script>(function(){"use strict";
 var TOOL="practicas-tecnico",VER=2,KEY="practicas_tecnico_v2";
@@ -229,7 +231,7 @@ var ENC2=[
 
 /* ================= ESTADO ================= */
 var ST=null,W=null,FS=null,VIEW=1,LW=null,H4=null,H5=null,FS4=null;
-var VERNAME="aquamarine";/* versiones por colores CSS en orden alfabético: aliceblue, antiquewhite, aqua, aquamarine, azure, beige, bisque, black… */
+var VERNAME="azure";/* versiones por colores CSS en orden alfabético: aliceblue, antiquewhite, aqua, aquamarine, azure, beige, bisque, black… */
 function blank(name){return {tool:TOOL,version:VER,student:name.trim(),seed:norm(name),started:Date.now(),
   l1:{m:{},cwd:HOME,hist:[],ev:{},ncmd:0},l2:{m:{},saved:null,ev:{},boots:0},l3:{m:{},v:2},l4:{m:{},v:2,t:{cwd:HOME,hist:[],ev:{},ncmd:0}},l5:{m:{}},log:[]}}
 function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
@@ -252,11 +254,11 @@ var PROFE=751093029,PASS=50;
 function unlocked(n){var L=LEVELS[n-1];if(L.lock)return false;return n===1||score(n-1)>=PASS||!!(ST.unlock&&ST.unlock[n])}
 function nota(n){return Math.round(score(n))/10}
 function drawMap(){
-  var h="";LEVELS.forEach(function(L){var u=unlocked(L.n),dn=u&&done(L.n);
-    var st=!u?"🔒 "+(L.lock||"Saca un 5 en el nivel "+(L.n-1)):(dn?"✅ ":"▶ ")+"Nota "+String(nota(L.n)).replace(".",",")+" / 10"+(ST.unlock&&ST.unlock[L.n]?" 🔑":"");
-    h+='<button class="lv'+(!u?" lock":dn?" done":" on")+(VIEW===L.n?" sel":"")+'" data-lv="'+L.n+'"'+(u?"":" disabled")+'><span class="n">NIVEL '+L.n+'</span><span class="t">'+L.ic+" "+L.t+'</span><span class="d">'+L.d+'</span><span class="s">'+st+'</span></button>'});
-  $("map").innerHTML=h;$("ptot").textContent=String(notaFinal()).replace(".",",");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-lv]"),function(b){b.onclick=function(){VIEW=+b.getAttribute("data-lv");render()}});
+  var sel=$("lvSel");sel.innerHTML=LEVELS.map(function(L){var u=unlocked(L.n),dn=u&&done(L.n);
+    var st=!u?"🔒 saca un 5 en el "+(L.n-1):(dn?"✅ ":"")+"nota "+String(nota(L.n)).replace(".",",")+(ST.unlock&&ST.unlock[L.n]?" 🔑":"");
+    return '<option value="'+L.n+'"'+(u?"":" disabled")+(VIEW===L.n?" selected":"")+'>'+L.ic+" Nivel "+L.n+" · "+L.t+" — "+st+'</option>'}).join("");
+  sel.onchange=function(){VIEW=+sel.value;render();window.scrollTo(0,0)};
+  $("ptot").textContent=String(notaFinal()).replace(".",",");
 }
 
 /* ---- panel de encargos ---- */
@@ -647,7 +649,7 @@ var SITES3=function(){var a=[["licencias-abiertas.web","Licencias abiertas","Gu�
 function searchPage(q,sites){var t=norm(q||""),res=sites.filter(function(x){return !t||norm(x[1]+" "+x[2]+" "+x[3]+" "+x[0]).indexOf(t)>=0||t.split(" ").some(function(w){return w.length>2&&norm(x[3]+" "+x[1]).indexOf(w)>=0})});
   var h='<div class="webpad"><div style="text-align:center;margin:10px 0 16px"><div style="font-size:30px;font-weight:900">🔎 Buscatodo</div><div class="ansrow" style="max-width:520px;margin:8px auto"><input type="text" id="bq" value="'+esc(q||"")+'" placeholder="¿Qué buscas?"><button class="btn ok" id="bqb">Buscar</button></div></div>';
   h+=(t?'<p class="small">Resultados para «'+esc(q)+'»:</p>':'<p class="small">Sitios populares:</p>')+(res.length?res.map(function(x){return '<div class="sres"><a href="#" data-go="'+x[0]+'">'+esc(x[1])+'</a><div class="small" style="color:#15803d">'+x[0]+'</div><div class="small">'+esc(x[2])+'</div></div>'}).join(""):'<p>No hay resultados. Prueba con otras palabras.</p>')+'</div>';
-  return {title:"🔎 Buscatodo",shown:"buscatodo.web"+(t?"/?q="+q:""),html:h,wire:function(){var go=function(){var k=VIEW===3?"b3":"b4";brOpen(k,"buscatodo.web/?q="+encodeURIComponent($("bq").value.trim()),false)};$("bqb").onclick=go;$("bq").onkeydown=function(e){if(e.key==="Enter")go()}}}}
+  return {title:"🔎 Buscatodo",shown:"buscatodo.web"+(t?"/?q="+q:""),html:h,wire:function(){var go=function(){var k="b"+VIEW;brOpen(k,"buscatodo.web/?q="+encodeURIComponent($("bq").value.trim()),false)};$("bqb").onclick=go;$("bq").onkeydown=function(e){if(e.key==="Enter")go()}}}}
 function route3(u){
   if(u==="correo")return mailPage("b3",3,MAILS3);
   var m=/^buscatodo\.web(?:\/\?q=(.*))?$/.exec(u);if(m)return searchPage(m[1]?decodeURIComponent(m[1]):"",SITES3());
@@ -678,7 +680,7 @@ function mkMails3(){MAILS3=LW.progs.map(function(p,i){return {id:"m"+i,from:p.cl
     body:function(){return "<p>Hola:</p><p>Vamos a subir a YouTube un <b>vídeo promocional del taller</b>, con <b>anuncios</b> para sacar algo de dinero. En el montaje vamos a <b>recortar y mezclar</b> las canciones y las fotos.</p><p>He encontrado estos recursos en <a href='#' data-go='sonidolibre.web' data-new>sonidolibre.web</a> y <a href='#' data-go='fotobanco.web' data-new>fotobanco.web</a>: "+LW.res.map(function(x){return "«"+esc(x.title)+"»"}).join(", ")+".</p><p>Si no entiendes alguna licencia, mira <a href='#' data-go='licencias-abiertas.web' data-new>licencias-abiertas.web</a>.</p><p>¡Gracias!</p>"}}])}
 function render3(){
   brState("b3",["correo","buscatodo.web"]);
-  var h='<div class="card" style="padding:10px 14px"><b>📜 Nivel 3 · Licencias</b> <span class="small">— Lee el correo: tus clientes y tu jefa tienen dudas. Para responder tendrás que buscar en sus webs. Abre enlaces, cambia de pestaña o escribe direcciones arriba, como en un navegador de verdad.</span>'+(done(3)?' <button class="btn go sm" id="goN">Ir al nivel 4 ▶</button>':unlocked(4)?' <span class="chip g">🔓 Nivel 4 abierto</span> <button class="btn sm" id="goN">Ir al nivel 4 ▶</button>':'')+'</div>';
+  var h='<div class="card" style="padding:8px 14px"><b>📜 Nivel 3 · Licencias</b> <span class="small">— Lee el correo: tus clientes y tu jefa tienen dudas. Para responder tendrás que buscar en sus webs. Abre enlaces, cambia de pestaña o escribe direcciones arriba, como en un navegador de verdad.</span>'+(done(3)?' <button class="btn go sm" id="goN">Ir al nivel 4 ▶</button>':unlocked(4)?' <span class="chip g">🔓 Nivel 4 abierto</span> <button class="btn sm" id="goN">Ir al nivel 4 ▶</button>':'')+'</div>';
   h+=browserHtml("b3",route3);
   $("body").innerHTML=h;wireBrowser("b3");if($("goN"))$("goN").onclick=function(){VIEW=4;render();window.scrollTo(0,0)};
 }
@@ -837,7 +839,7 @@ function homePage(){var r=r4(),is=iss4(),pc=sec4();
     h+='</ul>'+(d.kind==="router"||cam?'<div class="small" style="color:#1d4ed8;font-weight:700">⚙️ Tiene panel de configuración: escribe su IP en la barra del navegador.</div>':'<div class="small" style="color:#57534e">'+(d.self?"Es este portátil.":"Su red se cambia desde el panel del router.")+'</div>')+'</div>'});
   h+='</div><div class="hsec"><b>🛡️ Seguridad de la casa: '+pc+' %</b><div class="small">Para llegar al 100 %:</div><ul class="small" style="columns:2;margin:6px 0">'+is.map(function(x){return '<li>'+(x.ok?"✅ ":"⬜ ")+esc(x.t)+'</li>'}).join("")+'</ul><div class="small">¿No sabes cómo? Mira los manuales en <a href="#" data-go="buscatodo.web" data-new>Buscatodo</a>. Ojo: aquí solo salen los aparatos <b>de la familia</b>.</div></div></div></div>';
   return {title:"🏠 Hogar",pinned:true,local:true,shown:"hogar.casa-garcia",html:h}}
-function termPage(){return {title:"⌨️ Terminal",pinned:true,local:true,shown:"terminal · portatil-garcia",html:'<div class="term" style="position:static;box-shadow:none;border:0;border-radius:0"><div id="tout" style="height:100%"></div></div>',term:true}}
+function termPage(host){return {title:"⌨️ Terminal",pinned:true,local:true,shown:"terminal · "+(host||"portatil-garcia"),html:'<div class="term" style="position:static;box-shadow:none;border:0;border-radius:0"><div id="tout" style="height:100%"></div></div>',term:true}}
 var SITES4=[["conectamax.web/soporte",RBRAND+" · Soporte","Manual del router AX-3000: contraseña de fábrica, panel, firmware","router conectamax manual contraseña fabrica soporte admin"],["camvista.web/soporte",CBRAND+" · Soporte","Cámara CV-20: primeros pasos, datos de fábrica y descargas de firmware","camara camvista soporte firmware manual contraseña"]];
 function route4(u){
   if(u==="correo")return mailPage("b4",4,MAILS4);
@@ -869,7 +871,7 @@ var MAILS4=[
   body:function(){return "<p>Otra cosa: ayer la cámara de la entrada se movió sola. 😱 He leído que puede ser porque nunca hemos cambiado las contraseñas que traían el router y la cámara.</p><p>¿Puedes dejarlo todo seguro? Nosotros solo sabemos que el router tiene un panel que se abre desde el navegador y que la cámara es de la marca <b>"+CBRAND+"</b> y el router de <b>"+RBRAND+"</b>. Los manuales estarán en sus webs.</p><p>¡Mil gracias!<br>Carla</p>"}}];
 function render4(){
   brState("b4",["correo","hogar","terminal","buscatodo.web"]);var b=BRS.b4,pc=sec4();
-  var h='<div class="card" style="padding:10px 14px"><b>🏠 Nivel 4 · Casa conectada</b> <span class="small">— La familia García te ha escrito. Usa el correo, la terminal y el navegador de su portátil.</span>'+(done(4)?' <span class="chip g">✅ Terminado</span>':unlocked(5)?' <span class="chip g">🔓 Reto extra abierto</span>':'')+'</div>';
+  var h='<div class="card" style="padding:8px 14px"><b>🏠 Nivel 4 · Casa conectada</b> <span class="small">— La familia García te ha escrito. Usa el correo, la terminal y el navegador de su portátil.</span>'+(done(4)?' <span class="chip g">✅ Terminado</span>':unlocked(5)?' <span class="chip g">🔓 Reto extra abierto</span>':'')+'</div>';
   h+=browserHtml("b4",route4,'<span class="chip" style="white-space:nowrap;background:'+(pc===100?"#A3E635":pc>60?"#fde047":"#fed7aa")+'">🛡️ Seguridad '+pc+' %</span>');
   var pg=route4(b.tabs[b.cur]);
   $("body").innerHTML=h;
@@ -884,13 +886,25 @@ var ENC5=[
   {id:"r2",crit:"4.1",pts:30,q:"Tu amiga quiere poner en su canal de YouTube, <b>que tiene anuncios</b>, una canción con licencia <b>CC BY-NC</b>. <b>¿Puede? Explica por qué.</b>",h:["Mira qué significa cada letra en la chuleta del nivel 3.","NC = no comercial. ¿Tener anuncios es comercial?"]},
   {id:"r3",crit:"3.3",pts:40,auto:true,q:"<b>Deja la casa de los abuelos 100 % segura.</b> Esta vez nadie te dice qué está mal: revisa cada aparato.",h:["Revisa en cada aparato: contraseña, firmware, red y acceso desde internet. Y no te olvides de la WiFi.","La tablet y el portátil son de personas: van en la red principal. El resto, a invitados."]}]}
 ];
+var MAILS5=[
+ {id:"x1",from:"Jefa del taller",addr:"jefa@taller.web",subj:"¿Alguien sabe la clave de la WiFi?",steps:["r1"],body:function(){return "<p>Hola:</p><p>Se nos ha olvidado la clave de la WiFi del taller. Creo que alguien la guardó en un archivo dentro de una <b>carpeta oculta</b> de tu ordenador del taller. Búscala en la pestaña ⌨️ <b>Terminal</b>.</p><p>¡Gracias!</p>"}},
+ {id:"x2",from:"Sara (tu amiga)",addr:"sara.yt@correo.web",subj:"¿Puedo usar esta canción?",steps:["r2"],body:function(){return "<p>¡Holaaa!</p><p>Estoy montando un vídeo para mi canal de YouTube, que ya tiene <b>anuncios</b> 💸. He encontrado una canción chulísima con licencia <b>CC BY-NC</b>. ¿Puedo usarla? Tú que sabes de esto…</p><p>Si quieres repasar las licencias: <a href='#' data-go='licencias-abiertas.web' data-new>licencias-abiertas.web</a>.</p>"}},
+ {id:"x3",from:"Abuelo Paco",addr:"paco.abuelo@correo.web",subj:"La casa, que va fatal",steps:["r3"],body:function(){return "<p>Hola, cariño:</p><p>Tu madre dice que tú sabes de ordenadores. En casa tenemos el router, la tablet de la abuela, la tele, un timbre con cámara, una bombilla de esas que se encienden con el móvil y mi portátil. Internet va lento y no me fío.</p><p>¿Me lo dejas todo <b>seguro al 100 %</b>? Lo tienes en la pestaña 🏠 <b>Casa de los abuelos</b>. Yo de esto no entiendo, así que no te puedo decir qué está mal.</p><p>Un beso,<br>El abuelo</p>"}}];
+function abuelosPage(){return {title:"🏠 Casa de los abuelos",pinned:true,local:true,shown:"casa-abuelos.panel",html:'<div style="padding:10px">'+housePanel(ST.l5,H5,"a",true)+'</div>',wire:function(){wireHouse(ST.l5,H5,"a",auto5)}}}
+function route5(u){
+  if(u==="correo")return mailPage("b5",5,MAILS5);
+  if(u==="terminal")return termPage("taller-03");
+  if(u==="abuelos")return abuelosPage();
+  var m=/^buscatodo\.web(?:\/\?q=(.*))?$/.exec(u);if(m)return searchPage(m[1]?decodeURIComponent(m[1]):"",[["licencias-abiertas.web","Licencias abiertas","Guía para entender licencias: BY, NC, ND, SA, CC0, ©, GPL, freeware…","licencia licencias creative commons cc by nc nd sa"]]);
+  if(u==="licencias-abiertas.web")return licSite();
+  return notFound(u)}
 function render5(){
-  var h='<div class="card"><h2>⭐ Nivel 5 · Reto extra</h2><p class="small" style="margin:0">Retos más difíciles para subir nota. Para el primero usa la terminal del taller (la del nivel 1).</p></div><div class="two"><div>';
-  h+=encPanel(ST.l5,ENC5,5);
-  if(done(5))h+='<div class="okbox"><b>🏆 ¡Certificado de técnico completo!</b> Descarga el .json y entrégalo.</div>';
-  h+='</div><div class="term"><div class="termh"><span>tecnico@taller-03 — Terminal</span><span>simulada</span></div><div id="tout"></div></div></div>';
-  h+=housePanel(ST.l5,H5,"a",true);
-  useTerm("l1",ST.l1,FS,W,"taller-03");$("body").innerHTML=h;initTerm();wirePanel();wireHouse(ST.l5,H5,"a",auto5);
+  brState("b5",["correo","terminal","abuelos","buscatodo.web"]);var b=BRS.b5;
+  var h='<div class="card" style="padding:8px 14px"><b>⭐ Nivel 5 · Reto extra</b> <span class="small">— Retos sin instrucciones paso a paso. Suman hasta 1 punto a tu nota final.</span>'+(done(5)?' <span class="chip g">🏆 Certificado completo</span>':'')+'</div>';
+  h+=browserHtml("b5",route5);var pg=route5(b.tabs[b.cur]);
+  $("body").innerHTML=h;
+  if(pg.term){useTerm("l1",ST.l1,FS,W,"taller-03");initTerm()}
+  wireBrowser("b5");
 }
 
 function renderLock(n){var L=LEVELS[n-1];$("body").innerHTML='<div class="card"><h2>'+L.ic+' Nivel '+n+' · '+L.t+'</h2><div class="lockbox">🔒 <b>'+esc(L.lock)+'.</b> '+esc(L.d)+'.</div></div>'}
