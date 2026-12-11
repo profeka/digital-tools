@@ -59,6 +59,21 @@
   .cinta { display:flex; align-items:center; gap:8px; margin:5px 4px 0; font-size:9px; line-height:1; letter-spacing:1px; color:var(--muted); opacity:.55; font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif; user-select:none; white-space:nowrap; overflow:hidden; }
   .cinta::before, .cinta::after { content:''; flex:1; border-top:1px solid currentColor; min-width:20px; }
   .notaIA { margin:8px 0 0; font-size:11px; line-height:1.35; color:var(--muted); opacity:.9; }
+  .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
+  .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
+  .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
+  #libreta .lgrupo { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.8; margin:12px 0 4px; }
+  #libreta .cmd { border:1.5px solid var(--ink); border-radius:var(--radius); padding:6px 9px; margin:5px 0; background:var(--panel); }
+  #libreta .cmd.nuevo { background:var(--sel); }
+  #libreta .cmd.flash { outline:3px solid var(--ok); }
+  #libreta .cmd b.n { font-family:var(--font-mono); font-size:14px; }
+  #libreta .cmd .tag { font-size:11px; font-weight:700; border:1px solid currentColor; border-radius:3px; padding:0 4px; margin-left:6px; text-transform:uppercase; }
+  #libreta .cmd pre { margin:5px 0 4px; padding:4px 8px; background:var(--ed-bg); color:var(--ed-ink); border-radius:3px; font-family:var(--font-mono); font-size:13px; white-space:pre-wrap; }
+  #libreta .cmd p { margin:0; font-size:14px; line-height:1.45; }
+  #libreta i.hueco, .estrena i.hueco { font-style:italic; opacity:.75; font-weight:400; }
+  #libreta i.hueco::before { content:'‹'; } #libreta i.hueco::after { content:'›'; }
+  @media (min-width:761px){ #libretaCont { max-height:380px; overflow:auto; padding-right:4px; } }
+  #libreta .lintro { font-size:13px; color:var(--muted); margin:6px 0 0; }
   details { margin-top:8px; font-size:14px; border:1.5px dashed var(--ink); border-radius:var(--radius); padding:6px 10px; }
   summary { cursor:pointer; font-weight:700; }
   .editor { display:flex; border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--ed-bg); overflow:hidden; height:340px; margin-top:12px; }
@@ -165,6 +180,7 @@
     <h2 id="tituloEj">Ejercicio</h2>
     <div class="enun" id="enun"></div>
     <details id="pistaBox"><summary>💡 Otra pista</summary><div id="pista" style="margin-top:6px"></div></details>
+    <details id="libreta"><summary>📖 Libreta de comandos <span id="libretaN"></span></summary><div id="libretaCont"></div></details>
     <button class="btn go solo-movil" id="btnACodigo" style="margin-top:12px;width:100%">✏️ Ir al código</button>
     </div>
 
@@ -304,7 +320,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'Black';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'BlanchedAlmond';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -915,6 +931,179 @@ function diagnosticar(ej, codigo, res){
   return { bien: bien ? bien.txt : null, mal: mal ? mal.txt : null };
 }
 
+/* ============================================================
+   LIBRETA DE COMANDOS
+   Lo que se va aprendiendo, explicado en general: qué hace y su forma,
+   con huecos ⟨así⟩ en lugar de las variables de los ejercicios.
+   desde: ejercicios donde aparece por primera vez (en cualquiera de los caminos).
+   ============================================================ */
+const LIBRETA_GRUPOS = ['Mostrar y textos', 'Variables y datos', 'Números', 'Comparar y decidir', 'Repetir', 'Textos y listas', 'Funciones', 'Cuando algo falla'];
+const LIBRETA = [
+  // ---- Mostrar y textos
+  { g:0, desde:['hola'], nombre:'print( )',
+    forma:'print(⟨lo que quieras mostrar⟩)',
+    que:'Muestra en pantalla lo que pongas dentro de los paréntesis y salta a la línea siguiente. Cada <code>print</code> es una línea. Se escribe en minúsculas: Python distingue mayúsculas y <code>Print</code> no existe.' },
+  { g:0, desde:['hola'], nombre:'Texto entre comillas',
+    forma:'"⟨texto⟩"',
+    que:'Un texto va siempre entre comillas (dobles o simples). Python lo escribe tal cual, letra a letra, con sus espacios y signos. Sin comillas, Python cree que es el nombre de una variable.' },
+  { g:0, desde:['subir'], nombre:'print con comas',
+    forma:'print(⟨una cosa⟩, ⟨otra cosa⟩, ⟨otra más⟩)',
+    que:'<code>print</code> puede mostrar varias cosas a la vez si las separas con comas, y pone un espacio entre cada una. Sirve para mezclar textos y números en la misma línea.' },
+  { g:0, desde:['jugador'], nombre:'Pegar textos con +',
+    forma:'⟨texto⟩ + ⟨texto⟩',
+    que:'Entre textos, <code>+</code> no suma: los pega uno detrás de otro, sin añadir nada. Si quieres un espacio entre ellos, tiene que estar dentro de las comillas. Solo funciona entre textos: para mezclar texto y números en una línea, usa las comas de <code>print</code>.' },
+
+  // ---- Variables y datos
+  { g:1, desde:['jugador'], nombre:'Variable  =',
+    forma:'⟨nombre⟩ = ⟨dato⟩',
+    que:'Guarda un dato en una «caja» con nombre. A la izquierda va el nombre (sin espacios ni tildes) y a la derecha el dato. Después, al escribir el nombre <b>sin comillas</b>, Python usa lo que hay guardado. Si vuelves a usar <code>=</code>, lo de antes se sustituye.' },
+  { g:1, desde:['subir'], nombre:'+=  (cambiar una variable)',
+    forma:'⟨variable⟩ += ⟨cantidad⟩',
+    que:'Suma algo a lo que ya tenía la variable y lo guarda en ella. También existen <code>-=</code> y <code>*=</code>. Ojo: <code>⟨variable⟩ + 1</code> a secas calcula la suma pero no la guarda en ningún sitio.' },
+  { g:1, desde:['saludo'], nombre:'input( )',
+    forma:'⟨variable⟩ = input(⟨pregunta⟩)',
+    que:'Muestra la pregunta, espera a que el jugador escriba y pulse Enter, y te da lo que ha escrito. Lo normal es guardarlo en una variable. Lo que devuelve <b>siempre es texto</b>, aunque escriban un número. Cada <code>input()</code> recoge una respuesta, en orden.' },
+  { g:1, desde:['doble'], nombre:'int( )',
+    forma:'int(⟨texto con un número entero⟩)',
+    que:'Convierte un texto como <code>"5"</code> en el número 5, para poder hacer cuentas o compararlo con otros números. Se puede poner alrededor de un <code>input()</code> o aplicarlo después a la variable.' },
+  { g:1, desde:['tienda'], nombre:'float( )',
+    forma:'float(⟨texto con un número decimal⟩)',
+    que:'Como <code>int()</code>, pero para números con decimales. En Python los decimales se escriben con <b>punto</b>, no con coma: <code>2.5</code>.' },
+  { g:1, desde:['portero','tribunal'], nombre:'Variables True / False',
+    forma:'⟨variable⟩ = ⟨comparación⟩',
+    que:'Una comparación se puede guardar en una variable: valdrá <code>True</code> o <code>False</code>. Después puedes usar esa variable directamente como condición de un <code>if</code> o unirla con <code>and</code> y <code>or</code>.' },
+  { g:1, desde:['fibonacci'], nombre:'Asignación múltiple',
+    forma:'⟨var1⟩, ⟨var2⟩ = ⟨valor1⟩, ⟨valor2⟩',
+    que:'Guarda varios valores a la vez. Python calcula primero <b>todo</b> lo de la derecha y después lo guarda en las variables de la izquierda, en orden.' },
+
+  // ---- Números
+  { g:2, desde:['doble'], nombre:'Cuentas  + - * /',
+    forma:'⟨número⟩ + ⟨número⟩',
+    que:'Las operaciones básicas: <code>+</code> suma, <code>-</code> resta, <code>*</code> multiplica y <code>/</code> divide (el resultado siempre lleva decimales). Como en mates, primero se hacen las multiplicaciones y divisiones; los paréntesis cambian el orden.' },
+  { g:2, desde:['botin'], nombre:'//  y  %',
+    forma:'⟨número⟩ // ⟨número⟩      ⟨número⟩ % ⟨número⟩',
+    que:'<code>//</code> divide y se queda solo con la parte entera: cuántas veces cabe uno en otro. <code>%</code> da lo que sobra de esa división (el resto). Si el resto es 0, la división es exacta.' },
+  { g:2, desde:['markii'], nombre:'round( )',
+    forma:'round(⟨número⟩, ⟨cuántos decimales⟩)',
+    que:'Redondea un número a los decimales que le digas.' },
+
+  // ---- Comparar y decidir
+  { g:3, desde:['verdad'], nombre:'Comparaciones',
+    forma:'⟨dato⟩ ⟨comparador⟩ ⟨dato⟩',
+    que:'Preguntan algo y Python responde <code>True</code> (verdadero) o <code>False</code> (falso). Comparadores: <code>==</code> igual, <code>!=</code> distinto, <code>&gt;</code> mayor, <code>&lt;</code> menor, <code>&gt;=</code> mayor o igual, <code>&lt;=</code> menor o igual. Recuerda: un <code>=</code> guarda, dos <code>==</code> comparan.' },
+  { g:3, desde:['gameover'], nombre:'if / else',
+    forma:'if ⟨condición⟩:\n    ⟨lo que pasa si se cumple⟩\nelse:\n    ⟨lo que pasa si no⟩',
+    que:'Toma una decisión. Si la condición es verdadera, hace las líneas de debajo del <code>if</code>; si no, las del <code>else</code> (que es opcional). Los <b>dos puntos</b> al final y la <b>sangría</b> (4 espacios) marcan qué líneas van dentro.' },
+  { g:3, desde:['puerta'], nombre:'Comparar textos',
+    forma:'⟨texto⟩ == ⟨texto⟩',
+    que:'<code>==</code> también compara textos, pero tienen que coincidir exactamente: mayúsculas, tildes y espacios cuentan. El texto con el que comparas va entre comillas.' },
+  { g:3, desde:['portero'], nombre:'and / or / not',
+    forma:'⟨condición⟩ and ⟨condición⟩',
+    que:'Unen condiciones. <code>and</code>: se cumplen las dos. <code>or</code>: se cumple al menos una. <code>not</code>: le da la vuelta (lo verdadero pasa a falso y al revés). Cada lado tiene que ser una condición completa.' },
+  { g:3, desde:['boletin'], nombre:'elif',
+    forma:'if ⟨condición⟩:\n    ⟨…⟩\nelif ⟨otra condición⟩:\n    ⟨…⟩\nelse:\n    ⟨…⟩',
+    que:'Una escalera de casos. Python comprueba las condiciones de arriba abajo y hace <b>solo la primera</b> que se cumple; las demás ya ni las mira. Por eso el orden importa. Puedes poner tantos <code>elif</code> como necesites.' },
+  { g:3, desde:['bisiesto'], nombre:'Paréntesis en condiciones',
+    forma:'⟨condición⟩ and (⟨condición⟩ or ⟨condición⟩)',
+    que:'Como en mates, los paréntesis deciden qué se calcula primero. Son muy útiles cuando mezclas <code>and</code> y <code>or</code> en la misma condición.' },
+
+  // ---- Repetir
+  { g:4, desde:['despegue'], nombre:'for … in range( )',
+    forma:'for ⟨variable⟩ in range(⟨inicio⟩, ⟨fin⟩):\n    ⟨lo que se repite⟩',
+    que:'Repite las líneas con sangría una vez por cada número. En cada vuelta, la variable del bucle vale el número que toca. Lo que va después del bucle, sin sangría, se hace una sola vez al terminar.' },
+  { g:4, desde:['despegue'], nombre:'range( )',
+    forma:'range(⟨fin⟩)   range(⟨inicio⟩, ⟨fin⟩)   range(⟨inicio⟩, ⟨fin⟩, ⟨paso⟩)',
+    que:'Da una serie de números. Con uno solo empieza en 0. El <b>fin nunca se incluye</b>: se para justo antes. El paso dice de cuánto en cuánto avanza; si es negativo, cuenta hacia atrás.' },
+  { g:4, desde:['suma','vocales'], nombre:'Acumuladores y contadores',
+    forma:'⟨variable⟩ = 0\nfor …:\n    ⟨variable⟩ += ⟨algo⟩',
+    que:'Una variable que se crea <b>antes</b> del bucle y va creciendo <b>dentro</b>. Si en cada vuelta le sumas un valor, acumula un total; si le sumas 1 cuando pasa algo, cuenta cuántas veces pasa. Se muestra o se devuelve al acabar el bucle.' },
+  { g:4, desde:['telar'], nombre:'Texto * número',
+    forma:'⟨texto⟩ * ⟨número⟩',
+    que:'Repite un texto tantas veces como diga el número, todo seguido.' },
+  { g:4, desde:['fibonacci'], nombre:'print( …, end=" ")',
+    forma:'print(⟨algo⟩, end=⟨lo que va al final⟩)',
+    que:'Normalmente <code>print</code> salta de línea al terminar. Con <code>end</code> eliges qué pone al final en lugar del salto: por ejemplo un espacio, y lo siguiente que se muestre sigue en la misma línea.' },
+  { g:4, desde:['bernoulli'], nombre:'Bucle dentro de bucle',
+    forma:'for ⟨a⟩ in …:\n    for ⟨b⟩ in …:\n        ⟨…⟩',
+    que:'Un <code>for</code> dentro de otro: el de dentro da <b>todas</b> sus vueltas por cada vuelta del de fuera. Las variables que tengan que empezar de cero en cada vuelta de fuera se reinician dentro del bucle de fuera, antes del de dentro.' },
+  { g:4, desde:['reves','sumalista'], nombre:'for sobre un texto o una lista',
+    forma:'for ⟨elemento⟩ in ⟨texto o lista⟩:\n    ⟨…⟩',
+    que:'Un <code>for</code> también recorre un texto letra a letra o una lista elemento a elemento. En cada vuelta, la variable vale la letra o el elemento que toca, en orden.' },
+
+  // ---- Textos y listas
+  { g:5, desde:['reves','sumalista'], nombre:'len( )',
+    forma:'len(⟨texto o lista⟩)',
+    que:'Dice cuántas letras tiene un texto o cuántos elementos tiene una lista.' },
+  { g:5, desde:['reves'], nombre:'Posiciones y trozos  [ ]',
+    forma:'⟨texto⟩[⟨posición⟩]   ⟨texto⟩[⟨inicio⟩:⟨fin⟩:⟨paso⟩]',
+    que:'Con corchetes sacas una letra por su posición (la primera es la 0, la última la -1) o un trozo del texto. En los trozos, el fin no se incluye; si dejas un hueco vacío, llega hasta el principio o el final, y un paso negativo lo recorre hacia atrás. Con las listas funciona igual.' },
+  { g:5, desde:['vocales','enfunciones'], nombre:'in',
+    forma:'⟨algo⟩ in ⟨texto o lista⟩',
+    que:'Pregunta si algo está dentro de otra cosa: una letra o un trozo dentro de un texto, o un elemento dentro de una lista. Responde <code>True</code> o <code>False</code>, así que sirve como condición.' },
+  { g:5, desde:['palindromo','contarletra'], nombre:'.lower( )  y  .upper( )',
+    forma:'⟨texto⟩.lower()',
+    que:'Dan una copia del texto toda en minúsculas (<code>lower</code>) o toda en mayúsculas (<code>upper</code>). El texto original no cambia: si quieres conservar el resultado, guárdalo.' },
+  { g:5, desde:['palindromo'], nombre:'.replace( )',
+    forma:'⟨texto⟩.replace(⟨lo que buscas⟩, ⟨lo que pones⟩)',
+    que:'Da una copia del texto con un trozo cambiado por otro en todos los sitios donde aparezca. Si lo que pones es un texto vacío <code>""</code>, sirve para borrar.' },
+  { g:5, desde:['claves','sumalista'], nombre:'Listas  [ ]',
+    forma:'[⟨dato⟩, ⟨dato⟩, ⟨dato⟩]',
+    que:'Varios datos guardados en orden, entre corchetes y separados por comas. Se recorren con <code>for</code>, se miden con <code>len()</code> y se saca cada elemento por su posición, empezando en 0.' },
+  { g:5, desde:['claves'], nombre:'.split( )',
+    forma:'⟨texto⟩.split()',
+    que:'Parte un texto por los espacios y da una <b>lista</b> con los trozos.' },
+  { g:5, desde:['claves'], nombre:'sorted( )',
+    forma:'sorted(⟨lista⟩)',
+    que:'Da una copia de la lista ordenada: los números de menor a mayor y los textos en orden alfabético.' },
+  { g:5, desde:['claves'], nombre:'.join( )',
+    forma:'⟨separador⟩.join(⟨lista de textos⟩)',
+    que:'Hace lo contrario que <code>split</code>: junta los textos de una lista en uno solo y pone el separador entre cada dos.' },
+  { g:5, desde:['cesar'], nombre:'ord( )  y  chr( )',
+    forma:'ord(⟨carácter⟩)   chr(⟨número⟩)',
+    que:'El ordenador guarda cada carácter como un número. <code>ord</code> te da ese número y <code>chr</code> hace lo contrario. Las letras de la a a la z van seguidas: la a es 97, la b 98…' },
+
+  // ---- Funciones
+  { g:6, desde:['primerbug'], nombre:'def',
+    forma:'def ⟨nombre⟩(⟨parámetros⟩):\n    ⟨lo que hace⟩',
+    que:'Define una función: un trozo de código con nombre que puedes usar todas las veces que quieras. Los parámetros son variables que reciben los datos cuando alguien la llama. Lleva dos puntos al final y su código va con sangría.' },
+  { g:6, desde:['primerbug'], nombre:'return',
+    forma:'return ⟨resultado⟩',
+    que:'Termina la función y <b>entrega</b> el resultado a quien la llamó, que puede guardarlo o usarlo. No es lo mismo que <code>print</code>, que solo lo enseña en pantalla. Lo que haya después de un <code>return</code> que se ejecuta ya no se hace.' },
+  { g:6, desde:['primerbug'], nombre:'Llamar a una función',
+    forma:'⟨nombre⟩(⟨datos⟩)',
+    que:'Para usar una función, escribe su nombre y, entre paréntesis, los datos que necesita, en el mismo orden que sus parámetros. Lo que devuelve se puede guardar en una variable, mostrar con <code>print</code> o usar dentro de otra función.' },
+  { g:6, desde:['markii'], nombre:'str( )',
+    forma:'str(⟨número⟩)',
+    que:'Convierte un número en texto, por ejemplo para pegarlo con <code>+</code> a otro texto.' },
+
+  // ---- Cuando algo falla
+  { g:7, desde:['primerbug'], nombre:'Leer un error',
+    forma:'⟨TipoDeError⟩: ⟨explicación⟩',
+    que:'Cuando algo falla, Python dice en qué <b>línea</b> y qué tipo de error es. Los más comunes: <code>SyntaxError</code> (algo mal escrito: falta un paréntesis, unos dos puntos, unas comillas), <code>IndentationError</code> (sangría mal puesta), <code>NameError</code> (un nombre que no existe o mal escrito) y <code>TypeError</code> (mezclar tipos, como texto con número).' },
+  { g:7, desde:['primerbug'], nombre:'Comentarios  #',
+    forma:'# ⟨lo que quieras apuntar⟩',
+    que:'Todo lo que va detrás de <code>#</code> en una línea es una nota para personas: Python lo ignora.' },
+];
+
+/* Qué entradas ha visto ya el alumno al llegar al ejercicio ejId del bloque bid.
+   Cuenta los bloques que abren este (requisitos, en cadena) y, de este, hasta el ejercicio actual. */
+function libretaVista(bid, ejId){
+  const vistos = new Set();
+  const previos = new Set(), pila = [...(REQUISITOS[bid] || [])];
+  while (pila.length){ const b = pila.pop(); if (!previos.has(b)){ previos.add(b); pila.push(...(REQUISITOS[b] || [])); } }
+  for (const b of BLOQUES) if (previos.has(b.id)) b.ejercicios.forEach(e => vistos.add(e.id));
+  const blq = BLOQUES.find(b => b.id === bid);
+  for (const e of blq.ejercicios){ vistos.add(e.id); if (e.id === ejId) break; }
+  const vistas = LIBRETA.filter(c => c.desde.some(d => vistos.has(d)));
+  // nuevo = aparece aquí y no en ningún ejercicio anterior del camino
+  vistos.delete(ejId);
+  const nuevas = vistas.filter(c => c.desde.includes(ejId) && !c.desde.some(d => vistos.has(d)));
+  return { vistas, nuevas };
+}
+function libretaForma(f){
+  return f.replace(/[&<>]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[ch])).replace(/⟨([^⟩]+)⟩/g, '<i class="hueco">$1</i>');
+}
+
 const BLOQUE_ID = 'boole';
 const PALABRA_PRUEBA = 'Caso';
 const FRASE_EXITO = '⚖️ VEREDICTO: el tribunal declara tu programa VERDADERO.';
@@ -950,6 +1139,33 @@ function pintaLista(){
   });
   $('notaBloque').textContent = notaDe(estado, B.id).toLocaleString('es-ES');
 }
+// ---- Libreta de comandos: lo aprendido hasta este ejercicio, explicado en general
+function estrenaHTML(ej){
+  const { nuevas } = libretaVista(B.id, ej.id);
+  if (!nuevas.length) return '';
+  return `<div class="estrena"><span class="et">🆕 Aquí estrenas</span>` +
+    nuevas.map(c => `<button type="button" data-cmd="${LIBRETA.indexOf(c)}" title="Ver en la libreta">${esc(c.nombre)}</button>`).join('') +
+    `<span style="font-size:13px;opacity:.8"> · toca uno para ver qué hace</span></div>`;
+}
+function pintaLibreta(ej){
+  const { vistas, nuevas } = libretaVista(B.id, ej.id);
+  $('libretaN').textContent = `(${vistas.length})`;
+  const tarjeta = c => `<div class="cmd${nuevas.includes(c) ? ' nuevo' : ''}" id="cmd${LIBRETA.indexOf(c)}"><b class="n">${esc(c.nombre)}</b>${nuevas.includes(c) ? '<span class="tag">nuevo</span>' : ''}` +
+    `<pre>${libretaForma(c.forma)}</pre><p>${c.que.replace(/⟨([^⟩]+)⟩/g, '<i class="hueco">$1</i>')}</p></div>`;
+  let h = '<p class="lintro">Todo lo que has ido aprendiendo hasta este ejercicio. Las partes en ‹cursiva› son huecos: ahí van tus propios datos o variables.</p>';
+  LIBRETA_GRUPOS.forEach((g, i) => {
+    const cs = vistas.filter(c => c.g === i);
+    if (cs.length) h += `<div class="lgrupo">${g}</div>` + cs.map(tarjeta).join('');
+  });
+  $('libretaCont').innerHTML = h;
+  document.querySelectorAll('.estrena button[data-cmd]').forEach(bt => bt.onclick = () => abrirEnLibreta(bt.dataset.cmd));
+}
+function abrirEnLibreta(i){
+  $('libreta').open = true;
+  const el = $('cmd' + i); if (!el) return;
+  el.scrollIntoView({ behavior:'smooth', block:'center' });
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
+}
 function pintaEjercicio(){
   const ej = ejActual(); estado.ejActual[B.id] = ej.id;
   $('tituloEj').textContent = ej.titulo;
@@ -963,9 +1179,11 @@ function pintaEjercicio(){
     (T.encargo ? `<div class="encargo"><span class="et">📜 Encargo</span>${T.encargo}</div>` : '') +
     `<div class="detalles">${ej.enunciado}</div>` +
     `<table class="ejemplos"><tr><th>${vis[0].llamada ? 'Si se llama a…' : 'Si escriben…'}</th><th>${vis[0].llamada ? 'tiene que devolver' : 'tiene que mostrar'}</th><th></th></tr>${filas}</table>` +
+    estrenaHTML(ej) +
     (T.gratis ? `<div class="gratis"><span class="et">🎁 Pista gratis para empezar</span>${T.gratis}</div>` : '') +
     `<span class="pill" style="margin-top:10px;display:inline-block">Peso ${ej.peso} · ${ej.pruebas.length} ${PALABRA_PRUEBA.toLowerCase()}s (${ej.visibles} a la vista)${tipo}</span>`;
   $('pista').innerHTML = ej.pista || ''; $('pistaBox').open = false;
+  pintaLibreta(ej);
   $('code').value = prog(B.id, ej.id).codigo ?? ej.plantilla;
   valoresDatos = (ej.pruebas[0].entradas || []).slice();
   $('datos').value = valoresDatos.join('\n');
