@@ -62,18 +62,32 @@
   .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
   .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
   .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
-  #libreta .lgrupo { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.8; margin:12px 0 4px; }
-  #libreta .cmd { border:1.5px solid var(--ink); border-radius:var(--radius); padding:6px 9px; margin:5px 0; background:var(--panel); }
-  #libreta .cmd.nuevo { background:var(--sel); }
-  #libreta .cmd.flash { outline:3px solid var(--ok); }
-  #libreta .cmd b.n { font-family:var(--font-mono); font-size:14px; }
-  #libreta .cmd .tag { font-size:11px; font-weight:700; border:1px solid currentColor; border-radius:3px; padding:0 4px; margin-left:6px; text-transform:uppercase; }
-  #libreta .cmd pre { margin:5px 0 4px; padding:4px 8px; background:var(--ed-bg); color:var(--ed-ink); border-radius:3px; font-family:var(--font-mono); font-size:13px; white-space:pre-wrap; }
-  #libreta .cmd p { margin:0; font-size:14px; line-height:1.45; }
-  #libreta i.hueco, .estrena i.hueco { font-style:italic; opacity:.75; font-weight:400; }
-  #libreta i.hueco::before { content:'‹'; } #libreta i.hueco::after { content:'›'; }
-  @media (min-width:761px){ #libretaCont { max-height:380px; overflow:auto; padding-right:4px; } }
-  #libreta .lintro { font-size:13px; color:var(--muted); margin:6px 0 0; }
+  /* ---------- libreta de comandos: panel lateral derecho ---------- */
+  :root { --lib-w:min(420px, 36vw); }
+  body { transition:padding-right .25s ease; }
+  #libretaPanel { position:fixed; top:0; right:0; bottom:0; width:var(--lib-w); z-index:30; display:flex; flex-direction:column; background:var(--panel); color:var(--ink); border-left:var(--bw-big) var(--bstyle) var(--ink); transform:translateX(105%); visibility:hidden; transition:transform .25s ease, visibility 0s linear .25s; }
+  body.lib-on #libretaPanel { transform:none; visibility:visible; transition:transform .25s ease; }
+  @media (min-width:761px){ body.lib-on { padding-right:var(--lib-w); } }
+  @media (max-width:760px){ #libretaPanel { left:0; right:auto; width:100vw; border-left:0; } }
+  #libretaPanel .lhead { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; }
+  #libretaPanel .lhead h3 { margin:0; font-family:var(--font-title); font-weight:400; font-size:24px; line-height:1.1; }
+  #libretaPanel .lhead small { display:block; font-size:13px; opacity:.85; font-style:italic; margin-top:2px; }
+  #libretaPanel .lhead > div { flex:1; min-width:0; }
+  #libretaPanel #lCerrar { border:2px solid currentColor; background:transparent; color:inherit; border-radius:var(--radius); font:inherit; font-weight:700; font-size:16px; padding:2px 9px; cursor:pointer; }
+  #libretaCont { flex:1; overflow:auto; padding:6px 16px 24px 20px; position:relative; }
+  #libretaPanel .lgrupo { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.8; margin:16px 0 4px; }
+  #libretaPanel .cmd { border:1.5px solid var(--ink); border-radius:var(--radius); padding:7px 10px; margin:6px 0; background:var(--panel); transition:outline-color .3s; }
+  #libretaPanel .cmd.nuevo { background:var(--sel); }
+  #libretaPanel .cmd.flash { outline:3px solid var(--ok); outline-offset:2px; }
+  #libretaPanel .cmd b.n { font-family:var(--font-mono); font-size:14.5px; }
+  #libretaPanel .cmd .tag { font-size:11px; font-weight:700; border:1px solid currentColor; border-radius:3px; padding:0 5px; margin-left:8px; text-transform:uppercase; }
+  #libretaPanel .cmd pre { margin:6px 0 5px; padding:5px 8px; background:var(--ed-bg); color:var(--ed-ink); border-radius:3px; font-family:var(--font-mono); font-size:13px; white-space:pre-wrap; }
+  #libretaPanel .cmd pre, #libretaPanel .cmd p { overflow-wrap:anywhere; }
+  #libretaPanel .cmd p { margin:0; font-size:14.5px; line-height:1.45; }
+  #libretaPanel i.hueco, .estrena i.hueco { font-style:italic; opacity:.75; font-weight:400; }
+  #libretaPanel i.hueco::before { content:'‹'; } #libretaPanel i.hueco::after { content:'›'; }
+  #libretaPanel .lintro { font-size:13px; opacity:.75; margin:8px 0 0; }
+  #btnLibreta.on { background:var(--sel); color:var(--ink); }
   details { margin-top:8px; font-size:14px; border:1.5px dashed var(--ink); border-radius:var(--radius); padding:6px 10px; }
   summary { cursor:pointer; font-weight:700; }
   .editor { display:flex; border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--ed-bg); overflow:hidden; height:340px; margin-top:12px; }
@@ -149,6 +163,18 @@
       .card{ border-left-width:8px; }
       #console{ letter-spacing:.3px; }
     
+  /* ---------- piel de la libreta en este mundo ---------- */
+  
+      #libretaPanel{ background:#d9c58f; background-image:linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px); background-size:4px 100%; border-left:2px solid #3b4224; box-shadow:-6px 0 0 #3b4224; }
+      #libretaPanel .lhead{ background:#3b4224; color:#efe9d2; position:relative; }
+      #libretaPanel .lhead h3{ font-family:'Special Elite','Courier New',monospace; }
+      #libretaPanel .lhead::after{ content:'MOST SECRET'; position:absolute; right:56px; top:14px; border:2px solid #e0453f; color:#e0453f; font:700 12px 'Courier Prime',monospace; letter-spacing:2px; padding:1px 6px; transform:rotate(-7deg); opacity:.85; }
+      #libretaPanel .lgrupo{ display:inline-block; background:#efe9d2; color:#1d1d1b; border:2px solid #3b4224; border-bottom:0; padding:3px 12px 2px; margin:16px 0 0; opacity:1; font-family:'Special Elite',monospace; }
+      #libretaPanel .cmd{ border:2px solid #3b4224; border-radius:0; margin:0 0 8px; background:#f4efdc; background-image:linear-gradient(#f4efdc 0 30px, transparent 30px), repeating-linear-gradient(0deg, transparent 0 19px, rgba(47,74,107,.18) 19px 20px); border-top:4px solid #a4161a; }
+      #libretaPanel .cmd.nuevo{ background-color:#fff6c9; }
+      #libretaPanel .cmd .tag{ color:#a4161a; border:2px solid #a4161a; transform:rotate(-6deg); display:inline-block; letter-spacing:2px; }
+      #libretaPanel .cmd pre{ background:#1d1d1b; color:#f4efdc; border-radius:0; }
+    
 </style>
 </head>
 <body>
@@ -162,6 +188,7 @@
     <input type="text" id="nombre" placeholder="Nombre en clave (Lovelace 1843)" autocomplete="off" spellcheck="false" style="width:230px" aria-label="Tu nombre en clave"><span id="claveOk" class="pill" title="Tu nombre en clave">—</span>
     <span class="pill" id="pyEstado">🐍 Python…</span>
     <button class="btn alt" id="btnEntrega">📦 Entrega</button>
+    <button class="btn alt" id="btnLibreta" type="button" title="Abrir la libreta de comandos">🗂️ Claves <span class="libN"></span></button>
     <a class="btn cy" href="maquina_analitica.html">🚪 Puertas</a>
   </div>
 </header>
@@ -179,7 +206,7 @@
     <h2 id="tituloEj">Ejercicio</h2>
     <div class="enun" id="enun"></div>
     <details id="pistaBox"><summary>💡 Otra pista</summary><div id="pista" style="margin-top:6px"></div></details>
-    <details id="libreta"><summary>📖 Libreta de comandos <span id="libretaN"></span></summary><div id="libretaCont"></div></details>
+    <button class="btn alt" id="btnLibreta2" style="margin-top:10px">🗂️ Claves · todo lo aprendido <span class="libN"></span></button>
     <button class="btn go solo-movil" id="btnACodigo" style="margin-top:12px;width:100%">✏️ Ir al código</button>
     </div>
 
@@ -258,6 +285,10 @@
   </div>
 </div>
 
+<aside id="libretaPanel" aria-label="Libro de claves" aria-hidden="true">
+  <div class="lhead"><div><h3>Libro de claves</h3><small>Hut 8 · Solo para uso interno</small></div><button id="lCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
+  <div id="libretaCont"></div>
+</aside>
 <script type="text/x-python" id="harness">import sys, io, builtins, traceback, json
 
 class _SinDatos(Exception):
@@ -319,7 +350,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'BlanchedAlmond';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'Blue';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -1148,8 +1179,8 @@ function estrenaHTML(ej){
 }
 function pintaLibreta(ej){
   const { vistas, nuevas } = libretaVista(B.id, ej.id);
-  $('libretaN').textContent = `(${vistas.length})`;
-  const tarjeta = c => `<div class="cmd${nuevas.includes(c) ? ' nuevo' : ''}" id="cmd${LIBRETA.indexOf(c)}"><b class="n">${esc(c.nombre)}</b>${nuevas.includes(c) ? '<span class="tag">nuevo</span>' : ''}` +
+  document.querySelectorAll('.libN').forEach(x => x.textContent = `(${vistas.length})`);
+  const tarjeta = c => `<div class="cmd${nuevas.includes(c) ? ' nuevo' : ''}" id="cmd${LIBRETA.indexOf(c)}"><b class="n">${esc(c.nombre)}</b>${nuevas.includes(c) ? '<span class="tag">Nuevo</span>' : ''}` +
     `<pre>${libretaForma(c.forma)}</pre><p>${c.que.replace(/⟨([^⟩]+)⟩/g, '<i class="hueco">$1</i>')}</p></div>`;
   let h = '<p class="lintro">Todo lo que has ido aprendiendo hasta este ejercicio. Las partes en ‹cursiva› son huecos: ahí van tus propios datos o variables.</p>';
   LIBRETA_GRUPOS.forEach((g, i) => {
@@ -1159,12 +1190,21 @@ function pintaLibreta(ej){
   $('libretaCont').innerHTML = h;
   document.querySelectorAll('.estrena button[data-cmd]').forEach(bt => bt.onclick = () => abrirEnLibreta(bt.dataset.cmd));
 }
-function abrirEnLibreta(i){
-  $('libreta').open = true;
-  const el = $('cmd' + i); if (!el) return;
-  el.scrollIntoView({ behavior:'smooth', block:'center' });
-  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
+function libreta(abrir){
+  const on = abrir ?? !document.body.classList.contains('lib-on');
+  document.body.classList.toggle('lib-on', on);
+  $('libretaPanel').setAttribute('aria-hidden', on ? 'false' : 'true');
+  document.querySelectorAll('#btnLibreta, #btnLibreta2').forEach(b => b.classList.toggle('on', on));
+  try { localStorage.setItem('ma_libreta', on ? '1' : '0'); } catch (e) {}
 }
+function abrirEnLibreta(i){
+  libreta(true);
+  const el = $('cmd' + i); if (!el) return;
+  setTimeout(() => { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); }, 260);
+}
+$('btnLibreta').onclick = () => libreta(); $('btnLibreta2').onclick = () => libreta(); $('lCerrar').onclick = () => libreta(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('lib-on')) libreta(false); });
+try { if (localStorage.getItem('ma_libreta') === '1' && !window.matchMedia('(max-width:760px)').matches) libreta(true); } catch (e) {}
 function pintaEjercicio(){
   const ej = ejActual(); estado.ejActual[B.id] = ej.id;
   $('tituloEj').textContent = ej.titulo;
