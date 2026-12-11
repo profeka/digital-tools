@@ -25,7 +25,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 .pill{border:3px solid var(--ink);border-radius:8px;padding:1px 10px;font-weight:800;background:#fff;white-space:nowrap}
 .pill.late,.pill.out{background:var(--r)}
 </style>
-<header><h1>📮 Bandeja del técnico</h1><span class="ver" title="Versión de la herramienta" tabindex="0"><i style="background:cadetblue"></i><span class="vt">v14 · cadetblue</span></span>
+<header><h1>📮 Bandeja del técnico</h1><span class="ver" title="Versión de la herramienta" tabindex="0"><i style="background:chartreuse"></i><span class="vt">v15 · chartreuse</span></span>
 <span class="who" id="who"></span><span class="pill" id="clock">⏱ 50:00</span><span class="pill hidden out" id="outs" title="Veces que has salido de esta página"></span><span class="pill">Nota: <span id="ptot">0</span></span>
 <button class="btn sm" id="bFull" title="Pantalla completa">⛶</button><button class="btn sm" id="bJson" title="Guardar tu .json para entregarlo">💾 .json</button><button class="btn sm" id="bLoad" title="Cargar un .json">📂</button><button class="btn sm danger" id="bClear" title="Borrar y empezar de nuevo">🗑️</button></header>
 
@@ -38,7 +38,7 @@ header h1{margin:0;font-size:20px;white-space:nowrap}
 </style>
 <div id="start"><div class="card"><h2>📮 Bandeja del técnico</h2>
 <p>Hoy eres el técnico del taller. En tu ordenador tienes el <b>correo</b> y un <b>navegador</b>. Hay <b>5 encargos de 2 puntos</b> y un <b>reto extra de +1</b>: puedes sacar hasta un 11.</p>
-<ul class="small"><li>Los correos <b>no traen enlaces</b>: tendrás que buscar en <b>🔎 Buscatodo</b> o escribir direcciones arriba.</li><li>💡 Cada pista y ❌ cada fallo restan 0,2 <b>solo de esa pregunta</b> (nunca menos de 0). 🎲 Cambiar de correo resta 0,2 y 🙋 llamar al profe 0,4 de ese correo.</li><li>Tienes <b>50 minutos</b>. No salgas de esta página: queda registrado.</li></ul>
+<ul class="small"><li>Los correos <b>no traen enlaces</b>: tendrás que buscar en <b>🔎 Buscatodo</b> o escribir direcciones arriba.</li><li>❌ Cada fallo quita <b>un tercio</b> de lo que vale esa pregunta, y al tercer fallo se cierra. 💡 Cada pista quita 0,2 de esa pregunta. Nunca baja de 0. 🎲 Cambiar de correo resta 0,2 y 🙋 llamar al profe 0,4 de ese correo.</li><li>Tienes <b>50 minutos</b>. No salgas de esta página: queda registrado.</li></ul>
 <label for="nm"><b>Tu nombre y apellidos:</b></label><input type="text" id="nm" maxlength="40" autocomplete="off" placeholder="Nombre y apellidos">
 <p class="small">Tu nombre decide tus datos: los de tu compañero son distintos.</p><div id="pwRow" class="hidden"><label for="ppw"><b>Contraseña del profe:</b></label><input type="password" id="ppw" style="width:100%;margin-bottom:8px"></div>
 <button class="btn go" id="bStart" disabled>▶ Empezar</button> <button class="btn" id="bLoad0">📂 Cargar .json</button>
@@ -152,7 +152,7 @@ main{padding:10px 12px}
 .crit{border:2px solid var(--ink);border-radius:999px;padding:0 9px;font-weight:800;font-size:13px;background:var(--p);white-space:nowrap}
 .opts{display:grid;gap:6px;margin:8px 0}
 .opts label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--ink);border-radius:8px;padding:7px 10px;background:#fff;cursor:pointer;font-weight:600}
-.opts input{width:20px;height:20px;margin-top:2px;flex:none}
+.opts input{width:20px;height:20px;margin-top:2px;flex:none}.opts label.no{opacity:.55;text-decoration:line-through;background:#fee2e2;cursor:not-allowed}.opts .nob{color:#b91c1c;text-decoration:none;margin-left:auto;white-space:nowrap}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}.row input[type=text]{flex:1 1 180px}
 .warn{background:#ffedd5;border:3px solid #c2410c;border-radius:8px;padding:7px 12px;margin:8px 0}
 .err{background:#fee2e2;border:3px solid #b91c1c;border-radius:8px;padding:7px 12px;margin:8px 0}
@@ -187,7 +187,7 @@ textarea{width:100%;height:160px;font:13px ui-monospace,Consolas,monospace;borde
 <script>
 {
 "use strict";
-const TOOL="bandeja-tecnico",VER=3,VERNAME="cadetblue",KEY="bandeja_tecnico_v3",MIN=50;
+const TOOL="bandeja-tecnico",VER=3,VERNAME="chartreuse",KEY="bandeja_tecnico_v3",MIN=50;
 const PEN={reroll:.2,hint:.2,wrong:.2,profe:.4},MAXWRONG=3;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -347,7 +347,8 @@ function opts(V,P){return shuffle(oList(P).map((x,i)=>({i,t:x.t})),rng(hash(ST.s
 function PS(M,P){const s=MS(M.id);return s.p[P.id]||(s.p[P.id]={ok:false,tries:0,hint:false,lost:false})}
 function syncAuto(){MAILS.forEach(M=>variant(M).parts.forEach(P=>{if(P.type==="auto"){const p=PS(M,P);if(!p.ok&&P.test()){p.ok=true;p.t=Date.now();lg("auto",M.id,P.id);toast("✅ Encargo cumplido: "+M.tema)}}}))}
 /* Cada fallo o pista solo rebaja lo que vale ESA pregunta (nunca baja de 0). Cambiar de correo y llamar al profe rebajan el correo (nunca baja de 0). */
-const partPen=(M,P)=>{const p=PS(M,P);return (p.tries||0)*PEN.wrong+(p.hint?PEN.hint:0)};
+const failCost=P=>Math.round(P.pts/3*100)/100;
+const partPen=(M,P)=>{const p=PS(M,P);return (p.tries||0)*failCost(P)+(p.hint?PEN.hint:0)};
 const partScore=(M,P)=>{const p=PS(M,P);return p.ok?Math.max(0,Math.round((P.pts-partPen(M,P))*100)/100):0};
 const mailPen=M=>{const s=MS(M.id);return s.rr*PEN.reroll+s.profe*PEN.profe};
 const pens=M=>{const V=variant(M),raw=V.parts.reduce((a,P)=>a+P.pts,0);const lost=V.parts.reduce((a,P)=>a+(PS(M,P).ok?P.pts-partScore(M,P):0),0);return Math.round((lost+mailPen(M))*100)/100};
@@ -594,10 +595,10 @@ function partHtml(M,V,P){const p=PS(M,P),pid=M.id+":"+P.id,q=typeof P.q==="funct
   else if(P.type==="board")h+='<div class="board">'+boardSVG(pid,p.sel)+'</div><div class="row"><button class="btn ok" data-chk="'+pid+'">Comprobar</button><span class="small">'+(p.sel?"Pieza marcada.":"Pincha en una pieza.")+'</span></div>';
   else if(P.type==="text")h+='<div class="row"><input type="text" id="in_'+M.id+'_'+P.id+'" placeholder="'+esc(P.ph||"Tu respuesta")+'" autocomplete="off" spellcheck="false" value="'+esc(p.draft||"")+'"><button class="btn ok" data-chk="'+pid+'">Comprobar</button></div>';
   else if(P.type==="form")h+='<div class="row"><input type="text" id="f_t" placeholder="Título"><input type="text" id="f_a" placeholder="Autor/a"><select id="f_l"><option value="">Licencia…</option>'+["CC0","CC BY","CC BY-SA","CC BY-NC","CC BY-ND","© Todos los derechos reservados"].map(l=>'<option>'+l+'</option>').join("")+'</select><button class="btn ok" data-chk="'+pid+'">Comprobar</button></div>';
-  else{const mu=P.type==="multi";h+=(mu?'<div class="small">Puede haber varias correctas.</div>':'')+'<div class="opts">'+opts(V,P).map(o=>'<label><input type="'+(mu?"checkbox":"radio")+'" name="o_'+pid+'" value="'+o.i+'">'+esc(o.t)+'</label>').join("")+'</div><button class="btn ok" data-chk="'+pid+'">Comprobar</button>'}
+  else{const mu=P.type==="multi";h+=(mu?'<div class="small">Puede haber varias correctas.</div>':'')+'<div class="opts">'+opts(V,P).map(o=>{const no=!mu&&(p.bad||[]).indexOf(o.i)>=0;return '<label'+(no?' class="no"':'')+'><input type="'+(mu?"checkbox":"radio")+'" name="o_'+pid+'" value="'+o.i+'"'+(no?" disabled":"")+'>'+esc(o.t)+(no?' <b class="nob">✗ esta no era</b>':'')+'</label>'}).join("")+'</div><button class="btn ok" data-chk="'+pid+'">Comprobar</button>'}
   if(p.msg)h+='<div class="err">❌ '+esc(p.msg)+'</div>';
   if(p.hint)h+='<div class="warn">💡 '+esc(P.hint)+'</div>';
-  h+='<div class="row">'+(p.hint?'':'<button class="btn sm" data-hint="'+pid+'">💡 Pista (−0,2)</button>')+(p.tries?'<span class="small" style="color:#b91c1c;font-weight:700">Fallos: '+p.tries+' de '+MAXWRONG+'</span>':'')+'</div>';
+  h+='<div class="row">'+(p.hint?'':'<button class="btn sm" data-hint="'+pid+'">💡 Pista (−0,2)</button>')+(p.tries?'<span class="small" style="color:#b91c1c;font-weight:700">Fallos: '+p.tries+' de '+MAXWRONG+' · si aciertas ahora: '+fmt(Math.max(0,P.pts-partPen(M,P)))+' de '+fmt(P.pts)+'</span>':'')+'</div>';
   return h+'</div>'}
 function wireMail(M){const V=variant(M),s=MS(M.id),P_=id=>V.parts.find(x=>x.id===id);
   const rr=$("bRR");if(rr)rr.onclick=()=>ask("🎲 ¿Cambiar este correo?","Recibirás otro correo del mismo tema. Te quita 0,2 puntos aquí y los fallos y pistas que lleves se mantienen. Solo se puede cambiar una vez.","Sí, cambiar",()=>{s.rr++;s.p={};Object.keys(FV).forEach(k=>{if(k.indexOf("correo|")===0&&k.indexOf(M.id)>=0)delete FV[k]});lg("reroll",M.id);syncAuto();save();render();toast("🎲 Correo nuevo (−0,2)")});
@@ -612,13 +613,14 @@ function check(M,V,P){const p=PS(M,P);let r,given;
   if(P.type==="board"){if(!p.sel){toast("Primero pincha en una pieza.");return}given=p.sel;r=p.sel===ansOf(P)||"Eso es "+ZN[p.sel]+"."}
   else if(P.type==="text"){given=($("in_"+M.id+"_"+P.id).value||"").trim();if(!given){toast("Escribe algo primero.");return}p.draft=given;r=P.judge(given)}
   else if(P.type==="form"){const t=$("f_t").value.trim(),a=$("f_a").value.trim(),l=$("f_l").value;given=t+" | "+a+" | "+l;r=credit(P,t,a,l)}
-  else{const sel=[...document.querySelectorAll('[name="o_'+M.id+':'+P.id+'"]:checked')].map(i=>+i.value).sort((a,b)=>a-b);if(!sel.length){toast("Marca una opción.");return}
+  else{const sel=[...document.querySelectorAll('[name="o_'+M.id+':'+P.id+'"]:checked:not(:disabled)')].map(i=>+i.value).sort((a,b)=>a-b);if(!sel.length){toast("Marca una opción.");return}
     const o=oList(P),good=o.map((x,i)=>x.ok?i:-1).filter(i=>i>=0);given=sel.map(i=>o[i].t).join(" | ");r=sel.join()===good.join();
-    if(!r&&P.type==="multi")r=sel.some(i=>!o[i].ok)?"Has marcado alguna que no vale.":"Te falta alguna por marcar."}
+    if(!r&&P.type==="multi")r=(sel.some(i=>!o[i].ok)?"Has marcado alguna que no vale.":"Te falta alguna por marcar.")+" Pista: hay que marcar "+good.length+".";
+    if(r!==true&&P.type==="choice"){p.bad=p.bad||[];sel.forEach(i=>{if(p.bad.indexOf(i)<0)p.bad.push(i)})}}
   if(r&&r.f){p.msg=r.f;save();render();return}
   lg("ans",M.id,V.id,P.id,given,r===true?1:0);
   if(r===true){p.ok=true;p.ans=given;p.msg="";toast("✅ ¡Correcto!")}
-  else{p.tries++;s_wrong(M);p.msg=typeof r==="string"?r:"No es correcto.";if(p.tries>=MAXWRONG)p.lost=true;toast("❌ No es correcto (−0,2)")}
+  else{p.tries++;s_wrong(M);p.msg=typeof r==="string"?r:"No es correcto.";if(p.tries>=MAXWRONG)p.lost=true;toast("❌ No es correcto (−"+fmt(failCost(P))+")")}
   save();render()}
 const s_wrong=M=>MS(M.id).wrong++;
 const num1=v=>parseFloat(String(v).replace(",",".").replace(/[^\d.]/g,""));const DNM=()=>({lubuntu:"Lubuntu",mint:"Linux Mint",max:"MAX"})[W.distro];
