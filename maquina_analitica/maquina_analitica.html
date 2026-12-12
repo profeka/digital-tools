@@ -79,7 +79,7 @@
 <main>
   <div class="intro">
     Recorres la historia de la computación programando en Python, a tu ritmo. Empiezas en el Laberinto para repasar y en el Taller para aprender las piezas básicas. Después, los mundos se abren <b>de dos en dos</b>: cada uno tiene su personaje, sus ejercicios y un reto final.
-    <br><br><b>Cómo se avanza:</b> con un <b id="umbral">5</b> en el Taller (o el Laberinto completo) se abren Boole y Ada; con un 5 en Boole y en Ada se abren Bletchley Park y el Mark II. El profe también puede abrir una puerta con un código. <b>La entrega es un solo archivo con todos los mundos:</b> descárgalo al acabar cada clase (aquí o con «📦 Entrega» dentro de cualquier mundo) y súbelo a Moodle sustituyendo el anterior.
+    <br><br><b>Cómo se avanza:</b> con un <b id="umbral">5</b> en el Taller (o el Laberinto completo) se abren Boole y Ada; con un 5 en Boole y en Ada se abren Bletchley Park y el Mark II. El profe también puede abrir una puerta con un código. <b>La entrega es un solo archivo con todos los mundos y el Laberinto:</b> descárgalo al acabar cada clase (aquí o con «📦 Entrega» dentro de cualquier mundo) y súbelo a Moodle sustituyendo el anterior.
   </div>
   <div class="camino" id="camino"></div>
   <div class="final"><span style="font-size:24px">🎯</span><b class="t">Al final · Tu encargo</b><span>Proyecto final libre: eliges qué programar usando todo lo anterior. Además, entregas tu <b>diario de Python</b>.</span></div>
@@ -95,7 +95,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'CadetBlue';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'Chartreuse';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -289,8 +289,63 @@ async function construirEntregaTotal(e){
     bloques[b.id] = { personaje:b.personaje, nota:notaBloque(b, ejercicios), ejercicios };
     bloques[b.id].huella = await huellaDe({ alumno, bloque:b.id, ejercicios });
   }
-  return { tipo:TIPO_ENTREGA, version:3, alumno, clave:e.nombre, fecha:new Date().toISOString(), bloques };
+  const ent = { tipo:TIPO_ENTREGA, version:3, alumno, clave:e.nombre, fecha:new Date().toISOString(), bloques };
+  // el Laberinto va dentro de la misma entrega (mismo navegador y misma web)
+  const lab = laberintoParaEntrega();
+  if (lab){ lab.huella = await sha256(SAL + '|' + alumno + '|laberinto|' + JSON.stringify(lab.niveles)); ent.laberinto = lab; }
+  return ent;
 }
+function laberintoParaEntrega(){
+  let j = null; try { j = JSON.parse(localStorage.getItem('laberinto_python_v1')); } catch(_){}
+  const niv = j && j.carnet && j.carnet.niveles; if (!niv || !Object.keys(niv).length) return null;
+  const limpio = {}; for (const n in niv){ const d = niv[n] || {}; limpio[n] = { ok:!!d.ok, estrellas:d.estrellas || 0, intentos:d.intentos || 0, lineas:d.lineas ?? null, codigo:d.codigoOk || d.codigo || '' }; }
+  return { semilla:j.semillaHeredada || null, niveles:limpio };
+}
+/* Mezcla el Laberinto de una entrega en el progreso del Laberinto de este navegador (se queda con lo mejor) */
+function fusionarLaberinto(j){
+  if (!j || !j.laberinto || !j.laberinto.niveles) return false;
+  let L = null; try { L = JSON.parse(localStorage.getItem('laberinto_python_v1')); } catch(_){}
+  if (!L || !L.carnet) L = { usuario:'', semillaHeredada:null, nivel:1, carnet:{ niveles:{} } };
+  if (!L.usuario && claveValida(j.clave || j.alumno)) L.usuario = claveKey(j.clave || j.alumno);
+  if (!L.semillaHeredada && j.laberinto.semilla) L.semillaHeredada = j.laberinto.semilla;
+  for (const n in j.laberinto.niveles){
+    const x = j.laberinto.niveles[n], d = L.carnet.niveles[n] || (L.carnet.niveles[n] = { ok:false, estrellas:0, intentos:0, codigo:'', lineas:null });
+    if ((x.estrellas || 0) > (d.estrellas || 0)){ d.estrellas = x.estrellas; d.lineas = x.lineas; d.codigoOk = x.codigo; }
+    d.ok = d.ok || x.ok; d.intentos = Math.max(d.intentos || 0, x.intentos || 0); if (!d.codigo) d.codigo = x.codigo;
+  }
+  try { localStorage.setItem('laberinto_python_v1', JSON.stringify(L)); } catch(_){}
+  return true;
+}
+/*@@REC_INI*/
+/* ---- Recordatorios para guardar partida ----
+   1) a una hora fija de cada clase (hora del ordenador); 2) tras 20 minutos con progreso sin descargar. */
+const AVISOS_CLASE = [ { dia:1, hora:'09:10' }, { dia:3, hora:'09:10' }, { dia:2, hora:'13:15' }, { dia:4, hora:'12:20' } ];   // 1 = lunes … 5 = viernes
+const AVISO_MINUTOS = 20;
+const LS_GUARDADO = 'ma_guardado';   // { ultimaDescarga, ultimoAviso, avisosHechos:{ 'AAAA-MM-DD hh:mm':1 } }
+function leerGuardado(){ try { return JSON.parse(localStorage.getItem(LS_GUARDADO)) || {}; } catch(_){ return {}; } }
+function escribirGuardado(g){ try { localStorage.setItem(LS_GUARDADO, JSON.stringify(g)); } catch(_){} }
+function marcarDescargado(){ const g = leerGuardado(); g.ultimaDescarga = Date.now(); g.pendiente = false; escribirGuardado(g); }
+function marcarProgreso(){ const g = leerGuardado(); if (!g.pendiente){ g.pendiente = true; g.desde = Date.now(); } escribirGuardado(g); }
+/* Llama a mostrar(tipo) cuando toca avisar: 'clase' (fin de clase) o 'rato' (20 min sin guardar) */
+function iniciarRecordatorios(mostrar){
+  const revisa = () => {
+    const ahora = new Date(), g = leerGuardado(); g.avisosHechos = g.avisosHechos || {};
+    const hoy = ahora.toISOString().slice(0, 10), min = ahora.getHours() * 60 + ahora.getMinutes();
+    for (const a of AVISOS_CLASE){
+      if (a.dia !== ahora.getDay()) continue;
+      const [h, m] = a.hora.split(':').map(Number), t = h * 60 + m, k = hoy + ' ' + a.hora;
+      if (min >= t && min < t + 10 && !g.avisosHechos[k]){
+        g.avisosHechos = { [k]:1 }; g.ultimoAviso = Date.now(); escribirGuardado(g); mostrar('clase'); return;
+      }
+    }
+    if (g.pendiente && g.desde && Date.now() - g.desde >= AVISO_MINUTOS * 60000 && Date.now() - (g.ultimoAviso || 0) >= AVISO_MINUTOS * 60000){
+      g.ultimoAviso = Date.now(); escribirGuardado(g); mostrar('rato');
+    }
+  };
+  setTimeout(revisa, 3000); setInterval(revisa, 30000);
+}
+/*@@REC_FIN*/
+
 /* Convierte cualquier entrega (antigua de un mundo o nueva con todos) en una lista de entregas por bloque */
 function bloquesDeEntrega(j){
   if (!esEntrega(j)) return [];
@@ -403,21 +458,21 @@ $('fileEntregas').onchange = async (ev) => {
   for (const f of ev.target.files){
     try {
       const j = JSON.parse(await f.text()), partes = bloquesDeEntrega(j);
-      if (!partes.length) continue;
+      if (!partes.length && !(esEntrega(j) && j.laberinto)) continue;
       const cl = j.clave || j.alumno; if (!estado.nombre && claveValida(cl)) estado.nombre = claveKey(cl);
-      partes.forEach(ent => fusionarBloque(estado, ent)); ok++;
+      partes.forEach(ent => fusionarBloque(estado, ent)); fusionarLaberinto(j); ok++;
     } catch(_){}
   }
   ev.target.value = ''; escribirEstado(estado);
   $('nombre').value = estado.nombre ? bonitaClave(estado.nombre) : $('nombre').value; pintaClave(); pinta();
-  alert(ok ? `${ok} archivo(s) cargado(s).` : 'Esos archivos no son entregas de la Máquina Analítica. (Los carnets del Laberinto se cargan dentro del Laberinto.)');
+  alert(ok ? `${ok} archivo(s) cargado(s).` : 'Esos archivos no son entregas de la Máquina Analítica. (Los carnets antiguos del Laberinto se cargan dentro del Laberinto.)');
 };
 $('btnEntregaTotal').onclick = async () => {
   estado = leerEstado();
   if (!claveValida(estado.nombre)){ alert('Escribe primero arriba tu nombre en clave, el de tu tarjeta (por ejemplo «Lovelace 1843»).'); return; }
   const ent = await construirEntregaTotal(estado);
-  if (!Object.keys(ent.bloques).length){ alert('Todavía no has hecho ningún ejercicio de la Máquina Analítica.'); return; }
-  descargar(JSON.stringify(ent, null, 2), nombreArchivoEntrega(ent.alumno));
+  if (!Object.keys(ent.bloques).length && !ent.laberinto){ alert('Todavía no has hecho ningún ejercicio de la Máquina Analítica.'); return; }
+  descargar(JSON.stringify(ent, null, 2), nombreArchivoEntrega(ent.alumno)); marcarDescargado();
 };
 window.addEventListener('storage', (e) => { if (e.key === LS_KEY || e.key === 'laberinto_python_v1'){ estado = leerEstado(); pinta(); } });
 window.addEventListener('pageshow', () => { estado = leerEstado(); pinta(); });

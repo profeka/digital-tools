@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="blanchedalmond">
+<meta name="version" content="blue">
 <meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -59,6 +59,14 @@
   .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
   .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
   .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
+  /* ---------- recordatorio de guardar partida (también en el Laberinto y la portada) ---------- */
+  #recordatorio { position:fixed; right:16px; bottom:16px; z-index:35; width:min(380px, calc(100vw - 32px)); display:none; background:var(--panel); color:var(--ink); border:var(--bw-big) solid var(--ink); border-left:10px solid var(--btn-go); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; animation:exitoPop .3s ease; }
+  #recordatorio.on { display:block; }
+  #recordatorio.clase { border-left-color:var(--bad); }
+  #recordatorio b.t { display:block; font-size:17px; margin-bottom:4px; }
+  #recordatorio p { margin:0 0 10px; font-size:14px; line-height:1.4; }
+  #recordatorio .row { gap:8px; }
+  @media (max-width:760px){ #recordatorio { right:8px; left:8px; width:auto; bottom:calc(70px + env(safe-area-inset-bottom)); } }
   /* ---------- ¡conseguido!: aviso grande con botón para seguir (también lo usa el Laberinto) ---------- */
   #exito { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.55); }
   #exito.on { display:flex; }
@@ -316,6 +324,11 @@
   </section>
 </main>
 
+<div id="recordatorio" role="alert">
+  <b class="t" id="recTit">⏰ Guarda tu partida</b>
+  <p id="recTxt"></p>
+  <div class="row"><button class="btn go" id="recGuardar" type="button">💾 Descargar carnet</button><button class="btn" id="recLuego" type="button">Ahora no</button></div>
+</div>
 <div id="exito" role="dialog" aria-modal="true" aria-labelledby="exitoTit">
   <div class="tarjeta">
     <div class="sello" id="exitoSello">🏁</div>
@@ -339,17 +352,46 @@
 
 <dialog id="dlgCarnet">
   <h2>💾 Tu carnet</h2>
-  <p style="font-size:13px;font-weight:600">Tu progreso se guarda solo en este navegador. Para entregarlo (o seguir en otro ordenador) descarga el carnet y súbelo a Moodle. Puedes cargar un carnet anterior para continuar.</p>
+  <p style="font-size:13px;font-weight:600">Tu progreso del Laberinto también va dentro de la entrega de la Máquina Analítica (📦). Tu progreso se guarda solo en este navegador. Para entregarlo (o seguir en otro ordenador) descarga el carnet y súbelo a Moodle. Puedes cargar un carnet anterior para continuar.</p>
   <div class="row"><button class="btn go" id="btnDown">⬇ Descargar carnet</button>
   <label class="btn alt">📂 Cargar carnet<input type="file" id="fileCarnet" accept=".json" style="display:none"></label>
   <button class="btn reset" id="btnCloseDlg">Cerrar</button></div>
 </dialog>
 
 <script>
+/*@@REC_INI*/
+/* ---- Recordatorios para guardar partida ----
+   1) a una hora fija de cada clase (hora del ordenador); 2) tras 20 minutos con progreso sin descargar. */
+const AVISOS_CLASE = [ { dia:1, hora:'09:10' }, { dia:3, hora:'09:10' }, { dia:2, hora:'13:15' }, { dia:4, hora:'12:20' } ];   // 1 = lunes … 5 = viernes
+const AVISO_MINUTOS = 20;
+const LS_GUARDADO = 'lab_guardado';   // { ultimaDescarga, ultimoAviso, avisosHechos:{ 'AAAA-MM-DD hh:mm':1 } }
+function leerGuardado(){ try { return JSON.parse(localStorage.getItem(LS_GUARDADO)) || {}; } catch(_){ return {}; } }
+function escribirGuardado(g){ try { localStorage.setItem(LS_GUARDADO, JSON.stringify(g)); } catch(_){} }
+function marcarDescargado(){ const g = leerGuardado(); g.ultimaDescarga = Date.now(); g.pendiente = false; escribirGuardado(g); }
+function marcarProgreso(){ const g = leerGuardado(); if (!g.pendiente){ g.pendiente = true; g.desde = Date.now(); } escribirGuardado(g); }
+/* Llama a mostrar(tipo) cuando toca avisar: 'clase' (fin de clase) o 'rato' (20 min sin guardar) */
+function iniciarRecordatorios(mostrar){
+  const revisa = () => {
+    const ahora = new Date(), g = leerGuardado(); g.avisosHechos = g.avisosHechos || {};
+    const hoy = ahora.toISOString().slice(0, 10), min = ahora.getHours() * 60 + ahora.getMinutes();
+    for (const a of AVISOS_CLASE){
+      if (a.dia !== ahora.getDay()) continue;
+      const [h, m] = a.hora.split(':').map(Number), t = h * 60 + m, k = hoy + ' ' + a.hora;
+      if (min >= t && min < t + 10 && !g.avisosHechos[k]){
+        g.avisosHechos = { [k]:1 }; g.ultimoAviso = Date.now(); escribirGuardado(g); mostrar('clase'); return;
+      }
+    }
+    if (g.pendiente && g.desde && Date.now() - g.desde >= AVISO_MINUTOS * 60000 && Date.now() - (g.ultimoAviso || 0) >= AVISO_MINUTOS * 60000){
+      g.ultimoAviso = Date.now(); escribirGuardado(g); mostrar('rato');
+    }
+  };
+  setTimeout(revisa, 3000); setInterval(revisa, 30000);
+}
+
 /* ===================== Interfaz común con la Máquina Analítica =====================
    Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
    y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
-const LAB_VERSION = 'BlanchedAlmond', LAB_VERSION_NUM = 9;
+const LAB_VERSION = 'Blue', LAB_VERSION_NUM = 10;
 const esMovil = () => window.matchMedia('(max-width:760px)').matches;
 
 const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
@@ -470,6 +512,15 @@ function celebrarNivel(estr, concepto, enPresupuesto, lineas){
   pintaHecho();
 }
 function initUI(){
+  iniciarRecordatorios(tipo => {
+    const r = document.getElementById('recordatorio'); r.className = 'on' + (tipo === 'clase' ? ' clase' : '');
+    document.getElementById('recTit').textContent = tipo === 'clase' ? '⏰ La clase está a punto de acabar' : `💾 Llevas ${AVISO_MINUTOS} minutos sin guardar`;
+    document.getElementById('recTxt').textContent = tipo === 'clase' ? 'Descarga tu carnet y súbelo a Moodle antes de irte.' : 'Descarga tu carnet para no perder lo que has hecho.';
+  });
+  document.getElementById('recLuego').onclick = () => document.getElementById('recordatorio').classList.remove('on');
+  document.getElementById('recGuardar').onclick = () => { document.getElementById('recordatorio').classList.remove('on'); document.getElementById('btnDown').click(); };
+  document.getElementById('btnRun').addEventListener('click', marcarProgreso);
+  document.getElementById('btnDown').addEventListener('click', () => { if (estado.usuario) marcarDescargado(); });
   document.getElementById('exitoSig').onclick = irSiguienteNivel; document.getElementById('btnSigHecho').onclick = irSiguienteNivel;
   document.getElementById('exitoQuedar').onclick = () => document.getElementById('exito').classList.remove('on');
   document.getElementById('exito').addEventListener('click', e => { if (e.target.id === 'exito') e.target.classList.remove('on'); });
