@@ -1,79 +1,242 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="bisque">
+<meta name="version" content="black">
+<meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laberinto Python · Ciencias de la Computación</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-  :root { --ink:#000; --paper:#fefce8; --y:#fde047; --p:#f472b6; --c:#67e8f9; --l:#a3e635; --r:#fda4af; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; background:var(--paper);
-         background-image: radial-gradient(#000 1px, transparent 1px); background-size: 24px 24px; color:var(--ink); }
-  .mono { font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace; }
-  header { background:var(--y); border-bottom:4px solid var(--ink); padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; }
-  header h1 { margin:0; font-size:20px; text-transform:uppercase; letter-spacing:-.5px; }
-  header small { display:block; font-weight:700; font-size:12px; }
-  .card { background:#fff; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); border-radius:14px; padding:14px; }
-  .btn { border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink); border-radius:10px; background:#fff; font-weight:800; padding:8px 12px; cursor:pointer; font-size:13px; font-family:inherit; }
-  .btn:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink); }
-  .btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
-  .btn[disabled] { opacity:.45; cursor:not-allowed; }
-  .btn.go { background:var(--l); } .btn.step { background:var(--c); } .btn.reset { background:var(--r); } .btn.alt { background:var(--y); } .btn.pink { background:var(--p); }
-  input[type=text], select { border:2.5px solid var(--ink); border-radius:10px; padding:7px 10px; font-weight:800; font-family:inherit; font-size:14px; background:#fff; }
-  main { max-width:1200px; margin:0 auto; padding:14px; display:grid; gap:16px; grid-template-columns: 1fr; }
-  @media (min-width: 940px) { main { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .span2 { grid-column: 1 / -1; } }
-  .levels { display:flex; flex-wrap:wrap; gap:8px; }
-  .lvl { border:2.5px solid var(--ink); border-radius:10px; padding:6px 10px; font-weight:800; font-size:13px; background:#fff; cursor:pointer; box-shadow:3px 3px 0 var(--ink); text-align:center; min-width:92px; font-family:inherit; }
-  .lvl.cur { background:var(--y); } .lvl.lock { opacity:.4; cursor:not-allowed; } .lvl .st { display:block; font-size:12px; letter-spacing:1px; }
-  h2 { margin:0 0 6px; font-size:16px; text-transform:uppercase; }
-  .brief { font-size:13px; font-weight:600; line-height:1.45; }
-  .brief code, .api code { background:var(--y); border:1.5px solid var(--ink); border-radius:5px; padding:0 4px; font-weight:800; }
-  .api { font-size:12.5px; line-height:1.9; }
-  #boardWrap { display:flex; justify-content:center; }
-  #board { width:100%; max-width:520px; aspect-ratio:1/1; }
-  .editor { display:flex; border:3px solid var(--ink); border-radius:10px; background:#fff; overflow:hidden; height:330px; box-shadow:4px 4px 0 var(--ink); }
-  #gutter { background:#fef3c7; border-right:2.5px solid var(--ink); padding:10px 6px; overflow:hidden; text-align:right; font-size:14px; line-height:21px; user-select:none; min-width:38px; }
-  #gutter div { padding:0 4px; } #gutter div.act { background:var(--p); font-weight:900; } #gutter div.err { background:#f43f5e; color:#fff; font-weight:900; }
-  #code { flex:1; border:0; outline:0; resize:none; padding:10px; font-size:14px; line-height:21px; font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace; white-space:pre; overflow:auto; tab-size:4; background:#fff; font-weight:700; }
-  #console { min-height:84px; max-height:180px; overflow:auto; background:#0f172a; color:#d9f99d; border:3px solid var(--ink); border-radius:10px; padding:10px; font-size:13px; line-height:1.5; white-space:pre-wrap; }
-  #console .e { color:#fda4af; font-weight:800; } #console .ok { color:#a3e635; font-weight:800; } #console .i { color:#7dd3fc; }
-  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .pill { border:2px solid var(--ink); border-radius:999px; padding:2px 10px; font-weight:800; font-size:12px; background:#fff; }
-  table { width:100%; border-collapse:collapse; font-size:12.5px; } th, td { border:2px solid var(--ink); padding:5px 7px; text-align:left; } th { background:var(--y); }
-  .hidden { display:none !important; }
-  dialog { border:4px solid var(--ink); border-radius:14px; box-shadow:8px 8px 0 var(--ink); max-width:640px; }
-  dialog::backdrop { background:rgba(0,0,0,.6); }
 
-  /* ---------- aspecto común con la Máquina Analítica (versión bisque) ---------- */
-  body { font-family:'Space Grotesk','Trebuchet MS',system-ui,sans-serif; font-size:15px; }
-  .mono, #code, #gutter, #console, code { font-family:'JetBrains Mono',Consolas,'DejaVu Sans Mono',monospace !important; }
-  header h1 { font-size:22px; font-weight:700; }
-  header small { font-weight:500; font-style:italic; font-size:13px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-  h2 { font-size:20px; font-weight:700; text-transform:none; letter-spacing:-.3px; }
-  .card { border-radius:12px; }
-  .btn { font-weight:700; font-size:14px; border-radius:12px; text-decoration:none; color:#000; display:inline-block; }
-  .btn.step { background:var(--p); }
-  .brief { font-size:14.5px; font-weight:500; line-height:1.55; }
-  .brief code, .api code { border-width:1.5px; font-weight:700; font-size:.9em; }
-  .api { font-size:13.5px; line-height:1.9; border:2.5px dashed var(--ink); border-radius:12px; padding:8px 12px; background:#fef9c3; }
-  .lvl { border-radius:12px; font-weight:700; text-align:left; display:flex; flex-direction:column; gap:1px; min-width:104px; }
-  .lvl .st { color:#b45309; }
-  .editor { border-width:2.5px; box-shadow:none; height:340px; }
-  #code { font-size:14.5px; font-weight:600; }
-  #console { color:#e2e8f0; font-size:13.5px; line-height:1.55; max-height:260px; min-height:100px; }
-  #console .ok { color:#a3e635; } #console .i { color:#7dd3fc; } #console .e { color:#fda4af; }
-  input[type=text] { font-weight:700; }
-  #claveOk { font-weight:900; min-width:20px; text-align:center; }
+  /* ---------- estructura común (igual en las cuatro webs) ---------- */
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:var(--font); font-size:var(--fs); background:var(--bg); background-image:var(--bg-img); background-size:var(--bg-size); color:var(--ink); }
+  .mono { font-family:var(--font-mono); }
+  header { background:var(--head-bg); color:var(--head-ink); padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-family:var(--font-title); font-size:24px; font-weight:400; }
+  header small { display:block; font-size:13px; opacity:.85; font-style:italic; }
+  .card { background:var(--panel); border:var(--bw-big) var(--bstyle) var(--ink); box-shadow:var(--shadow); border-radius:var(--radius); padding:14px; }
+  .btn { border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--btn); color:var(--btn-ink); font-weight:700; padding:8px 12px; cursor:pointer; font-size:14px; font-family:var(--font); box-shadow:2px 2px 0 var(--ink); text-decoration:none; display:inline-block; }
+  .btn:hover { transform:translate(-1px,-1px); }
+  .btn:active { transform:translate(1px,1px); box-shadow:none; }
+  .btn[disabled] { opacity:.45; cursor:not-allowed; transform:none; }
+  .btn.go { background:var(--btn-go); color:var(--btn-go-ink); } .btn.test { background:var(--btn-test); color:var(--btn-test-ink); }
+  .btn.alt { background:var(--btn-alt); } .btn.cy { background:var(--btn-cy); } .btn.reset { background:var(--btn-reset); }
+  header .btn { box-shadow:none; }
+  input[type=text] { border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; font-weight:700; font-family:var(--font); font-size:14px; background:var(--panel); color:var(--ink); }
+  main { max-width:1280px; margin:0 auto; padding:16px; display:grid; gap:18px; grid-template-columns:1fr; }
+  h2 { margin:0 0 8px; font-family:var(--font-title); font-weight:400; font-size:22px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill { border:1.5px solid currentColor; border-radius:999px; padding:2px 10px; font-weight:700; font-size:12px; white-space:nowrap; }
+  code { background:var(--hl); border-radius:3px; padding:0 4px; font-family:var(--font-mono); font-size:.88em; font-weight:600; }
+  .ficha { border:var(--bw) var(--bstyle) var(--ink); border-radius:var(--radius); padding:10px; }
+  .ficha .big { font-size:36px; float:left; margin-right:10px; line-height:1; }
+  .ficha b.nom { font-family:var(--font-title); font-size:20px; font-weight:400; }
+  .ficha p { font-size:14.5px; line-height:1.45; margin:8px 0 0; clear:both; }
+  .ejs { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px; }
+  .ej { border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; font-weight:700; font-size:14px; background:var(--panel); cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .ej.cur { background:var(--sel); } .ej.reto { border-style:dashed; }
+  .ej .est { font-size:12px; font-family:var(--font-mono); } .ej.done .est { color:var(--ok); }
+  .nota { margin-top:14px; display:flex; align-items:center; justify-content:space-between; border-radius:var(--radius); padding:8px 12px; background:var(--nota-bg); color:var(--nota-ink); font-weight:700; }
+  .nota b { font-size:30px; font-family:var(--font-title); font-weight:400; }
+  .plazo { margin-top:8px; font-size:13px; color:var(--muted); font-style:italic; }
+  .enun { font-size:var(--fs); line-height:1.55; }
+  .encargo { border:var(--bw) solid var(--ink); border-left-width:8px; border-radius:var(--radius); padding:10px 12px; background:var(--panel-2); font-size:calc(var(--fs) + 1px); line-height:1.45; }
+  .encargo .et, .gratis .et { display:block; font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.8; margin-bottom:2px; }
+  .ejemplos { margin:10px 0 0; border-collapse:collapse; font-family:var(--font-mono); font-size:13px; width:auto; }
+  .ejemplos td, .ejemplos th { border:1px solid var(--ink); padding:3px 9px; text-align:left; } .ejemplos th { font-family:var(--font); font-size:12px; }
+  .detalles { margin-top:10px; }
+  .gratis { margin-top:10px; border:1.5px dashed var(--ok); border-radius:var(--radius); padding:8px 12px; font-size:14.5px; line-height:1.45; }
+  #console .tutor { display:block; border-left:4px solid; padding:4px 8px; margin:2px 0 6px; white-space:normal; font-family:var(--font); font-size:14.5px; line-height:1.4; }
+  #console .tutor.b { border-color:var(--con-ok); } #console .tutor.m { border-color:var(--con-i); }
+  #console .tutor code { background:transparent; border:1px solid currentColor; }
+  /* filete decorativo bajo el encargo: la nota en japonés hace de adorno entre dos rayas */
+  .cinta { display:flex; align-items:center; gap:8px; margin:5px 4px 0; font-size:9px; line-height:1; letter-spacing:1px; color:var(--muted); opacity:.55; font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif; user-select:none; white-space:nowrap; overflow:hidden; }
+  .cinta::before, .cinta::after { content:''; flex:1; border-top:1px solid currentColor; min-width:20px; }
+  .notaIA { margin:8px 0 0; font-size:11px; line-height:1.35; color:var(--muted); opacity:.9; }
+  .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
+  .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
+  .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
+  /* ---------- en pantallas anchas: encargo a la izquierda, código y resultado a la derecha, sin scroll de página ---------- */
+  @media (min-width:761px){ #mundoCard { container-type:inline-size; } }
+  @container (min-width:820px){
+    .mundo { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); grid-template-rows:minmax(0,1fr) auto; gap:8px 18px; height:calc(100dvh - var(--head-h, 90px) - 66px); min-height:540px; }
+    #pEnc { grid-row:1 / span 2; overflow:auto; padding-right:8px; scrollbar-width:thin; }
+    #pCod { grid-column:2; grid-row:1; display:flex; flex-direction:column; min-height:0; }
+    #pCod .editor { flex:1 1 auto; height:auto; min-height:140px; margin-top:0; }
+    #pCod .datos { flex:0 0 auto; max-height:34%; overflow:auto; }
+    #pRes { grid-column:2; grid-row:2; }
+    #pRes #console { height:min(28vh, 250px); min-height:100px; max-height:none; margin-top:0; }
+    #pRes .barra { margin:0 0 6px; }
+  }
+  /* ---------- selector de retos: panel lateral izquierdo (en el móvil sigue siendo la pestaña Ejercicios) ---------- */
+  :root { --menu-w:340px; }
+  body { transition:padding-left .25s ease, padding-right .25s ease; }
+  .mhead { display:flex; align-items:flex-start; gap:10px; margin:-14px -14px 12px; padding:12px 14px; background:var(--head-bg); color:var(--head-ink); }
+  .mhead > div { flex:1; min-width:0; }
+  .mhead h3 { margin:0; font-family:var(--font-title); font-weight:400; font-size:22px; line-height:1.1; }
+  .mhead small { display:block; font-size:13px; opacity:.85; font-style:italic; margin-top:2px; }
+  #mCerrar { border:2px solid currentColor; background:transparent; color:inherit; border-radius:var(--radius); font:inherit; font-weight:700; font-size:16px; padding:2px 9px; cursor:pointer; }
+  .navEj { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+  .navEj button { border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--btn); color:var(--btn-ink); font:inherit; font-weight:700; padding:3px 10px; cursor:pointer; }
+  .navEj button[disabled] { opacity:.35; cursor:default; }
+  .navEj span { font-family:var(--font-mono); font-size:13px; font-weight:700; }
+  .tituloFila { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  #btnMenu.on { background:var(--sel); color:var(--ink); }
+  @media (min-width:761px){
+    #pEjs { position:fixed; top:0; left:0; bottom:0; width:var(--menu-w); z-index:29; overflow:auto; border-radius:0; border-top:0; border-bottom:0; border-left:0; transform:translateX(-105%); visibility:hidden; transition:transform .25s ease, visibility 0s linear .25s; }
+    body.menu-on #pEjs { transform:none; visibility:visible; transition:transform .25s ease; }
+    body.menu-on { padding-left:var(--menu-w); }
+  }
+  @media (max-width:760px){ #mCerrar, #btnMenu { display:none; } }
+  /* ---------- libreta de comandos: panel lateral derecho ---------- */
+  :root { --lib-w:min(420px, 36vw); }
+  body { transition:padding-right .25s ease; }
+  #libretaPanel { position:fixed; top:0; right:0; bottom:0; width:var(--lib-w); z-index:30; display:flex; flex-direction:column; background:var(--panel); color:var(--ink); border-left:var(--bw-big) var(--bstyle) var(--ink); transform:translateX(105%); visibility:hidden; transition:transform .25s ease, visibility 0s linear .25s; }
+  body.lib-on #libretaPanel { transform:none; visibility:visible; transition:transform .25s ease; }
+  @media (min-width:761px){ body.lib-on { padding-right:var(--lib-w); } }
+  @media (max-width:760px){ #libretaPanel { left:0; right:auto; width:100vw; border-left:0; } }
+  #libretaPanel .lhead { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; }
+  #libretaPanel .lhead h3 { margin:0; font-family:var(--font-title); font-weight:400; font-size:24px; line-height:1.1; }
+  #libretaPanel .lhead small { display:block; font-size:13px; opacity:.85; font-style:italic; margin-top:2px; }
+  #libretaPanel .lhead > div { flex:1; min-width:0; }
+  #libretaPanel #lCerrar { border:2px solid currentColor; background:transparent; color:inherit; border-radius:var(--radius); font:inherit; font-weight:700; font-size:16px; padding:2px 9px; cursor:pointer; }
+  #libretaCont { flex:1; overflow:auto; padding:6px 16px 24px 20px; position:relative; }
+  #libretaPanel .lgrupo { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.8; margin:16px 0 4px; }
+  #libretaPanel .cmd { border:1.5px solid var(--ink); border-radius:var(--radius); padding:7px 10px; margin:6px 0; background:var(--panel); transition:outline-color .3s; }
+  #libretaPanel .cmd.nuevo { background:var(--sel); }
+  #libretaPanel .cmd.flash { outline:3px solid var(--ok); outline-offset:2px; }
+  #libretaPanel .cmd b.n { font-family:var(--font-mono); font-size:14.5px; }
+  #libretaPanel .cmd .tag { font-size:11px; font-weight:700; border:1px solid currentColor; border-radius:3px; padding:0 5px; margin-left:8px; text-transform:uppercase; }
+  #libretaPanel .cmd pre { margin:6px 0 5px; padding:5px 8px; background:var(--ed-bg); color:var(--ed-ink); border-radius:3px; font-family:var(--font-mono); font-size:13px; white-space:pre-wrap; }
+  #libretaPanel .cmd pre, #libretaPanel .cmd p { overflow-wrap:anywhere; }
+  #libretaPanel .cmd p { margin:0; font-size:14.5px; line-height:1.45; }
+  #libretaPanel i.hueco, .estrena i.hueco { font-style:italic; opacity:.75; font-weight:400; }
+  #libretaPanel i.hueco::before { content:'‹'; } #libretaPanel i.hueco::after { content:'›'; }
+  #libretaPanel .lintro { font-size:13px; opacity:.75; margin:8px 0 0; }
+  #btnLibreta.on { background:var(--sel); color:var(--ink); }
+  details { margin-top:8px; font-size:14px; border:1.5px dashed var(--ink); border-radius:var(--radius); padding:6px 10px; }
+  summary { cursor:pointer; font-weight:700; }
+  .editor { display:flex; border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--ed-bg); overflow:hidden; height:340px; margin-top:12px; }
+  #gutter { background:var(--gut-bg); color:var(--muted); border-right:var(--bw) solid var(--ink); padding:10px 6px; overflow:hidden; text-align:right; font-family:var(--font-mono); font-size:14px; line-height:21px; user-select:none; min-width:42px; }
+  #gutter div { padding:0 4px; } #gutter div.err { background:var(--bad); color:#fff; font-weight:700; }
+  #code { flex:1; border:0; outline:0; resize:none; padding:10px; font-size:14.5px; line-height:21px; font-family:var(--font-mono); white-space:pre; overflow:auto; tab-size:4; background:var(--ed-bg); color:var(--ed-ink); font-weight:600; }
+  .datos { margin-top:10px; border:var(--bw) dashed var(--ink); border-radius:var(--radius); padding:8px 10px; background:var(--panel-2); }
+  .datos label { font-size:13px; font-weight:700; display:block; margin-bottom:4px; }
+  .datosCab { font-size:14px; margin-bottom:6px; } .datosCab span { font-size:13px; color:var(--muted); }
+  .campo { display:flex; align-items:center; gap:8px; margin:4px 0; font-family:var(--font-mono); font-size:13.5px; }
+  .campo .num { font-family:var(--font); font-size:12px; font-weight:700; color:var(--muted); min-width:74px; }
+  .campo .pr { white-space:pre; }
+  .campo input { flex:1; min-width:60px; max-width:260px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:5px 8px; font-family:var(--font-mono); font-size:14px; background:var(--ed-bg); color:var(--ed-ink); }
+  .btn.mini { padding:4px 9px; font-size:12.5px; box-shadow:1.5px 1.5px 0 var(--ink); }
+  .ejemplos tr.probar { cursor:pointer; } .ejemplos tr.probar:hover td { background:var(--sel); }
+  .ejemplos td.prob { font-family:var(--font); font-size:12px; font-weight:700; white-space:nowrap; }
+  #datos { width:100%; height:54px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:6px 10px; font-family:var(--font-mono); font-size:13.5px; resize:vertical; background:var(--ed-bg); color:var(--ed-ink); }
+  #console { min-height:110px; max-height:340px; overflow:auto; background:var(--con-bg); color:var(--con-ink); border:var(--bw) solid var(--con-border); border-radius:var(--radius); padding:10px; font-family:var(--font-mono); font-size:13.5px; line-height:1.55; white-space:pre-wrap; margin-top:10px; }
+  #console .e { color:var(--con-e); font-weight:700; } #console .ok { color:var(--con-ok); font-weight:700; } #console .i { color:var(--con-i); } #console .dim { color:var(--con-dim); }
+  #console .exito { display:inline-block; font-size:15px; margin-bottom:4px; }
+  .barra { height:10px; border:1.5px solid var(--ink); border-radius:999px; overflow:hidden; margin-top:8px; }
+  .barra i { display:block; height:100%; background:var(--btn-test); width:0; transition:width .15s; }
+  dialog { border:var(--bw-big) var(--bstyle) var(--ink); border-radius:var(--radius); max-width:660px; width:92vw; background:var(--panel); color:var(--ink); font-family:var(--font); }
+  dialog::backdrop { background:rgba(0,0,0,.65); }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0; } th, td { border:1.5px solid var(--ink); padding:5px 7px; text-align:left; } th { background:var(--sel); }
+  #pyEstado.cargando { opacity:.7; } #pyEstado.fallo { background:var(--bad); color:#fff; }
+  #candado { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; padding:20px; }
+  #candado .card { max-width:520px; text-align:center; }
+  /* ---------- móvil (en el ordenador no cambia nada) ---------- */
+  #simbolos, #navMovil, .solo-movil { display:none; }
   @media (max-width:760px){
-    header { padding:6px 10px; gap:6px; } header h1 { font-size:18px; }
-    header .row { width:100%; } #codigo { flex:1; width:auto !important; font-size:16px; }
-    main { padding:8px; gap:10px; grid-template-columns:minmax(0,1fr); } .card { padding:12px; min-width:0; }
-    header small { display:none; } .brief { overflow-wrap:anywhere; } #board { max-width:100%; }
-    .levels { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; } .lvl { flex:0 0 auto; }
-    #code { font-size:16px; }
+    header { padding:6px 10px; gap:6px; }
+    header h1 { font-size:18px; } header small { display:none; }
+    header > .row { width:100%; gap:6px; } #nombre { order:-1; flex:1 1 100%; width:auto !important; min-width:0; font-size:16px; }
+    #pyEstado { flex:1; text-align:center; }
+    header .btn { padding:6px 8px; font-size:13px; }
+    main { padding:8px 8px 120px; gap:10px; }
+    body[data-tab="cod"] main { padding-bottom:180px; }
+    .card { padding:12px; }
+    body:not([data-tab="ejs"]) #pEjs { display:none; }
+    body[data-tab="ejs"] main > section { display:none; }
+    body:not([data-tab="enc"]) #pEnc, body:not([data-tab="cod"]) #pCod, body:not([data-tab="res"]) #pRes { display:none; }
+    .solo-movil { display:block; }
+    .editor { height:38vh; margin-top:0; }
+    #code { font-size:16px; line-height:23px; padding:8px; } #gutter { font-size:14px; line-height:23px; padding:8px 4px; min-width:32px; }
+    #datos, .campo input { font-size:16px; } .campo { flex-wrap:wrap; } .campo .num { min-width:0; }
+    #pCod .row .btn { flex:1 1 auto; text-align:center; }
+    #console { max-height:none; min-height:50vh; font-size:14px; margin-top:0; }
+    .ejemplos { width:100%; }
+    #navMovil { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:15; background:var(--panel); border-top:var(--bw) solid var(--ink); padding:4px 4px calc(4px + env(safe-area-inset-bottom)); }
+    #navMovil button { flex:1; border:0; background:transparent; color:var(--ink); font:inherit; font-size:20px; padding:4px 0; border-radius:var(--radius); position:relative; }
+    #navMovil button span { display:block; font-size:11px; font-weight:700; }
+    #navMovil button.on { background:var(--sel); }
+    #navMovil #badgeRes { position:absolute; top:2px; right:18%; width:10px; height:10px; border-radius:50%; display:none; }
+    #navMovil #badgeRes.ok { display:block; background:var(--ok); } #navMovil #badgeRes.mal { display:block; background:var(--bad); }
+    body[data-tab="cod"] #simbolos { display:flex; }
+    #simbolos { position:fixed; left:0; right:0; bottom:var(--sim-bottom, 62px); z-index:16; gap:4px; padding:5px 6px; overflow-x:auto; background:var(--panel-2); border-top:var(--bw) solid var(--ink); -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    #simbolos button { flex:0 0 auto; min-width:40px; height:38px; border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--ed-bg); color:var(--ed-ink); font-family:var(--font-mono); font-size:16px; font-weight:700; padding:0 8px; }
+    body.teclado #navMovil { display:none; }
+  }
+
+  /* ---------- piel de esta web ---------- */
+  
+      :root{ --bg:#fefce8; --bg-img:radial-gradient(#000 1px, transparent 1px); --bg-size:24px 24px;
+        --panel:#ffffff; --panel-2:#fef9c3; --ink:#000; --muted:#52525b; --bw:2.5px; --bstyle:solid; --bw-big:3px; --radius:12px; --shadow:6px 6px 0 #000;
+        --font:'Space Grotesk', 'Trebuchet MS', system-ui, sans-serif; --font-title:'Space Grotesk', 'Trebuchet MS', sans-serif; --font-mono:'JetBrains Mono', Consolas, monospace; --fs:15.5px;
+        --hl:#fde047; --btn:#fff; --btn-ink:#000; --btn-go:#a3e635; --btn-go-ink:#000; --btn-test:#f472b6; --btn-test-ink:#000; --btn-alt:#fde047; --btn-cy:#67e8f9; --btn-reset:#fda4af;
+        --head-bg:#fde047; --head-ink:#000; --sel:#fde047; --ok:#15803d; --bad:#e11d48;
+        --con-bg:#0f172a; --con-ink:#e2e8f0; --con-ok:#a3e635; --con-e:#fda4af; --con-i:#7dd3fc; --con-dim:#94a3b8; --con-border:#000;
+        --ed-bg:#fff; --ed-ink:#000; --gut-bg:#fef3c7; --nota-bg:#a3e635; --nota-ink:#000; }
+      header{ border-bottom:4px solid #000; }
+      header h1{ font-weight:700; text-transform:uppercase; letter-spacing:-.5px; font-size:22px; }
+      .btn{ box-shadow:3px 3px 0 #000; font-weight:700; }
+      .ficha{ background:var(--panel-2); }
+      code{ border:1.5px solid #000; }
+    
+  /* ---------- piel del selector y del cuaderno ---------- */
+  
+      #libretaPanel{ background:#fff; background-image:linear-gradient(#dbeafe 1px, transparent 1px); background-size:100% 28px; border-left:3px solid #000; box-shadow:-6px 0 0 #000; }
+      #libretaPanel::before{ content:''; position:absolute; left:-15px; top:70px; bottom:10px; width:26px; background:radial-gradient(circle at 13px 13px, #fff 0 5px, #000 5.5px 8px, transparent 8.5px) 0 0/26px 34px repeat-y; pointer-events:none; }
+      #libretaPanel .lhead{ background:#fde047; border-bottom:3px solid #000; }
+      #libretaPanel .lgrupo{ display:inline-block; background:#000; color:#fde047; padding:3px 10px; border-radius:6px; transform:rotate(-1.5deg); opacity:1; }
+      #libretaPanel .cmd{ border:2.5px solid #000; border-radius:10px; box-shadow:4px 4px 0 #000; background:#fff; margin:10px 4px 12px 0; }
+      #libretaPanel .cmd.nuevo{ background:#ecfccb; }
+      #libretaPanel .cmd .tag{ background:#f472b6; color:#000; border:2px solid #000; border-radius:999px; transform:rotate(4deg); display:inline-block; }
+      #libretaPanel .cmd pre{ background:#0f172a; color:#e2e8f0; border-radius:6px; }
+    
+      #pEjs{ box-shadow:6px 0 0 #000 !important; }
+      .ejs{ counter-reset:nv; } .ej{ counter-increment:nv; box-shadow:3px 3px 0 #000; }
+      .ej > span:first-child::before{ content:counter(nv, decimal-leading-zero) '  '; font-family:'JetBrains Mono',monospace; font-size:12px; opacity:.6; }
+    
+  /* ---------- propio del Laberinto: mapa y código lado a lado ---------- */
+  main { grid-template-columns:minmax(0,1fr); }
+  .ej.lock { opacity:.45; cursor:not-allowed; }
+  .ej .est { letter-spacing:1px; color:#b45309; } .ej.done .est { color:#b45309; }
+  #boardWrap { display:flex; justify-content:center; margin-top:10px; }
+  #board { width:100%; max-width:520px; aspect-ratio:1/1; }
+  #pillsNivel { margin-top:8px; }
+  #pillsNivel .pill { background:var(--panel); }
+  #gutter div.act { background:var(--btn-test); color:#000; font-weight:700; }
+  #pCod .row { margin-top:10px; }
+  select { border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:6px 8px; font-weight:700; font-family:var(--font); font-size:14px; background:var(--panel); color:var(--ink); }
+  #console { min-height:84px; max-height:240px; }
+  .brief code { border:1.5px solid #000; }
+  #pCod #console { margin-top:10px; }
+  @media (min-width:1100px){
+    main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; }
+    #pNiv, #pCod { height:calc(100dvh - var(--head-h, 90px) - 34px); min-height:560px; display:flex; flex-direction:column; }
+    #pNiv > * { flex:0 0 auto; }
+    #pNiv #boardWrap { flex:1 1 auto; min-height:200px; }
+    #pNiv #board { height:100%; width:auto; max-width:100%; max-height:100%; aspect-ratio:1/1; }
+    #pCod .editor { flex:1 1 auto; height:auto; min-height:160px; }
+    #pCod #console { flex:0 0 auto; height:min(26vh, 230px); max-height:none; }
+  }
+  @media (max-width:760px){
+    #codigo { order:-1; flex:1 1 100%; width:auto !important; min-width:0; font-size:16px; }
+    #semilla { display:none; }
+    body:not([data-tab="niv"]) #pNiv, body:not([data-tab="cod"]) #pCod { display:none; }
+    #console { min-height:84px; max-height:none; margin-top:10px; }
+    #board { max-width:100%; }
   }
 </style>
 </head>
@@ -81,51 +244,67 @@
 <header>
   <div>
     <h1>🧭 Laberinto Python</h1>
-    <small>Tutorial · 10 niveles · Escribe el programa y mira cómo se mueve <span id="punto"></span></small>
+    <small>La puerta de entrada · 10 niveles para guiar al robot <span id="ver"></span></small>
   </div>
   <div class="row">
-    <label for="codigo" style="font-weight:800;font-size:13px">Tu nombre en clave:</label>
-    <input type="text" id="codigo" placeholder="Ej.: Lovelace 1843" autocomplete="off" spellcheck="false" style="width:200px">
-    <span id="claveOk" title="Tu nombre en clave">—</span>
+    <input type="text" id="codigo" placeholder="Nombre en clave (Lovelace 1843)" autocomplete="off" spellcheck="false" style="width:230px" aria-label="Tu nombre en clave"><span id="claveOk" class="pill" title="Tu nombre en clave">—</span>
     <span class="pill mono" id="semilla">semilla —</span>
     <button class="btn alt" id="btnCarnet">💾 Carnet</button>
-    <a class="btn" style="background:var(--c)" href="maquina_analitica/maquina_analitica.html">🚪 Puertas</a>
+    <button class="btn alt" id="btnMenu" type="button" title="Elegir nivel">🧭 Niveles <span id="menuN"></span></button>
+    <button class="btn alt" id="btnLibreta" type="button" title="Abrir el cuaderno de órdenes">📒 Cuaderno <span class="libN"></span></button>
+    <a class="btn cy" href="maquina_analitica/maquina_analitica.html">🚪 Puertas</a>
   </div>
 </header>
 
 <main>
-  <section class="card span2">
-    <div class="levels" id="levels"></div>
-  </section>
+  <aside class="card" id="pEjs" aria-label="Mapa de niveles">
+    <div class="mhead"><div><h3>Mapa de niveles</h3><small>Consigue las tres estrellas</small></div><button id="mCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
+    <div class="ficha"><span class="big">🧭</span><b class="nom">Laberinto Python</b><br><b style="font-size:13px">secuencia · for · def · while · if · variables</b>
+      <p>Escribe un programa en Python y mira cómo lo sigue el robot hasta la meta 🏁. Cada nivel estrena algo nuevo: ★ por llegar, ★★ por usar lo que se estrena y ★★★ por hacerlo en pocas líneas.</p></div>
+    <ul class="ejs" id="ejs"></ul>
+    <div class="nota"><span>Estrellas</span><b id="notaBloque">0</b></div>
+    <div class="plazo">Cuando superes los 10 niveles se abren las puertas de Boole y Ada en la Máquina Analítica. Para entregar, descarga tu carnet (💾) y súbelo a Moodle.</div>
+  </aside>
 
-  <section class="card">
-    <h2 id="tituloNivel">Nivel</h2>
-    <div class="brief" id="brief"></div>
-    <div id="boardWrap" style="margin-top:10px"><div id="board"></div></div>
-    <div class="row" style="margin-top:8px; font-size:12px; font-weight:800">
-      <span class="pill" id="pillKey" style="background:#bae6fd">🔑 Llaves: 0</span>
+  <section class="card" id="pNiv">
+    <div class="tituloFila"><h2 id="tituloNivel">Nivel</h2><div class="navEj"><button id="ejPrev" type="button" title="Nivel anterior">◀</button><span id="ejPos"></span><button id="ejNext" type="button" title="Nivel siguiente">▶</button></div></div>
+    <div class="enun brief" id="brief"></div>
+    <div id="estrena"></div>
+    <div id="boardWrap"><div id="board"></div></div>
+    <div class="row" id="pillsNivel">
+      <span class="pill" id="pillKey">🔑 Llaves: 0</span>
       <span class="pill" id="pillSteps">Pasos: 0</span>
       <span class="pill" id="pillLines">Líneas: 0</span>
       <span class="pill" id="pillBudget">Objetivo: —</span>
     </div>
+    <div id="console" class="mono"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="pCod">
     <h2>Tu programa</h2>
-    <div class="editor"><div id="gutter" class="mono"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
-    <div class="row" style="margin-top:10px">
+    <div class="editor"><div id="gutter" class="mono"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Tu programa"></textarea></div>
+    <div class="row">
       <button class="btn go" id="btnRun">▶ Ejecutar</button>
-      <button class="btn step" id="btnStep">⏭ Paso a paso</button>
+      <button class="btn test" id="btnStep">⏭ Paso a paso</button>
       <button class="btn reset" id="btnReset">⟲ Reiniciar</button>
-      <label style="font-size:12px;font-weight:800">Velocidad
+      <label style="font-size:13px;font-weight:700">Velocidad
         <select id="speed"><option value="600">Lenta</option><option value="280" selected>Normal</option><option value="90">Rápida</option><option value="0">Instantánea</option></select>
       </label>
     </div>
-    <div id="console" class="mono" style="margin-top:10px"></div>
-    <div class="api" style="margin-top:10px" id="api"></div>
+    <button class="btn alt" id="btnLibreta2" type="button" style="margin-top:10px">📒 Cuaderno · todo lo aprendido <span class="libN"></span></button>
   </section>
-
 </main>
+
+<nav id="navMovil">
+  <button data-tab="ejs">🧭<span>Niveles</span></button>
+  <button data-tab="niv">🗺️<span>Mapa</span></button>
+  <button data-tab="cod">✏️<span>Código</span></button>
+</nav>
+
+<aside id="libretaPanel" aria-label="Cuaderno del explorador" aria-hidden="true">
+  <div class="lhead"><div><h3>Cuaderno del explorador</h3><small>Las órdenes que ya conoces</small></div><button id="lCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
+  <div id="libretaCont"></div>
+</aside>
 
 <dialog id="dlgCarnet">
   <h2>💾 Tu carnet</h2>
@@ -135,6 +314,128 @@
   <button class="btn reset" id="btnCloseDlg">Cerrar</button></div>
 </dialog>
 
+<script>
+/* ===================== Interfaz común con la Máquina Analítica =====================
+   Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
+   y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
+const LAB_VERSION = 'Black', LAB_VERSION_NUM = 8;
+const esMovil = () => window.matchMedia('(max-width:760px)').matches;
+
+const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
+const CUADERNO = [
+  { g:0, n:1, nombre:'avanzar( )', forma:'avanzar()\navanzar(⟨casillas⟩)',
+    que:'El robot avanza hacia donde mira. Sin nada entre paréntesis, una casilla; con un número, esas casillas seguidas. Si hay una pared delante, el programa se para con un error.' },
+  { g:0, n:1, nombre:'girar_derecha( ) / izquierda( )', forma:'girar_derecha()\ngirar_izquierda()',
+    que:'El robot gira 90° sin moverse de su casilla. Piensa siempre hacia dónde mira <b>el robot</b>, no hacia dónde miras tú: su derecha puede ser tu izquierda.' },
+  { g:1, n:1, nombre:'Una orden por línea', forma:'⟨orden⟩\n⟨orden⟩\n⟨orden⟩',
+    que:'Un programa es una lista de órdenes que se ejecutan de arriba abajo, una detrás de otra. Cada orden lleva sus paréntesis, aunque estén vacíos. Python distingue mayúsculas: <code>Avanzar()</code> no existe.' },
+  { g:1, n:1, nombre:'Comentarios  #', forma:'# ⟨nota para ti⟩',
+    que:'Lo que va detrás de <code>#</code> es una nota para personas: el robot no lo lee. No cuenta como línea para las estrellas.' },
+  { g:0, n:2, nombre:'interactuar( )', forma:'interactuar()',
+    que:'Actúa sobre la casilla que el robot tiene <b>justo delante</b>: si hay una llave 🔑 la coge, y si hay una puerta 🚪 la abre (solo si lleva una llave). Si delante no hay nada con lo que interactuar, el programa se para con un error.' },
+  { g:2, n:3, nombre:'for … in range( )', forma:'for ⟨variable⟩ in range(⟨veces⟩):\n    ⟨lo que se repite⟩',
+    que:'Repite las órdenes que van debajo <b>con sangría</b> tantas veces como diga el número. Lo que va después, sin sangría, se hace una sola vez al terminar. Antes de escribirlo, busca qué trozo del camino se repite y cuántas veces.' },
+  { g:1, n:3, nombre:'Sangría y dos puntos', forma:'⟨línea que abre un bloque⟩:\n    ⟨dentro del bloque⟩\n⟨fuera del bloque⟩',
+    que:'Las líneas que terminan en <b>dos puntos</b> (<code>for</code>, <code>def</code>, <code>while</code>, <code>if</code>…) abren un bloque. Las órdenes de dentro van movidas <b>4 espacios</b> (la tecla Tab los pone). Al volver al borde, sales del bloque.' },
+  { g:3, n:4, nombre:'def  (crear una función)', forma:'def ⟨nombre⟩():\n    ⟨órdenes⟩',
+    que:'Crea una orden nueva inventada por ti, hecha de otras órdenes. Escribirla no mueve al robot: solo la guarda. El nombre va sin espacios ni tildes, y la función tiene que estar escrita <b>antes</b> de usarla.' },
+  { g:3, n:4, nombre:'Llamar a tu función', forma:'⟨nombre⟩()',
+    que:'Para que el robot haga tu función, escribe su nombre con paréntesis, como cualquier otra orden. Puedes llamarla todas las veces que quieras, también dentro de un bucle.' },
+  { g:2, n:5, nombre:'while', forma:'while ⟨condición⟩:\n    ⟨lo que se repite⟩',
+    que:'Repite su bloque <b>mientras</b> la condición sea verdadera, sin saber de antemano cuántas veces. Antes de cada vuelta vuelve a mirar la condición. Si nunca deja de cumplirse, el programa no acaba y se para por tiempo.' },
+  { g:4, n:5, nombre:'hay_pared( ) · en_meta( )', forma:'hay_pared()\nen_meta()',
+    que:'Sensores: no mueven al robot, responden <code>True</code> o <code>False</code>. <code>hay_pared()</code> mira la casilla de delante (muro, borde, puerta cerrada o pedestal). <code>en_meta()</code> dice si el robot ya está en la meta.' },
+  { g:4, n:5, nombre:'tengo_llave( )', forma:'tengo_llave()',
+    que:'Sensor: responde <code>True</code> si el robot lleva al menos una llave.' },
+  { g:5, n:5, nombre:'if / else', forma:'if ⟨condición⟩:\n    ⟨si se cumple⟩\nelse:\n    ⟨si no se cumple⟩',
+    que:'Decide: si la condición es verdadera hace el primer bloque; si no, el del <code>else</code>, que es opcional. Solo hace uno de los dos.' },
+  { g:5, n:5, nombre:'not', forma:'not ⟨condición⟩',
+    que:'Le da la vuelta a una condición: lo verdadero pasa a falso y al revés. Se lee «no».' },
+  { g:6, n:6, nombre:'Variables', forma:'⟨nombre⟩ = ⟨número⟩',
+    que:'Una caja con nombre que guarda un número. Después puedes usar el nombre en lugar del número, también dentro de una orden: <code>avanzar(⟨nombre⟩)</code>.' },
+  { g:6, n:6, nombre:'+=  (cambiar una variable)', forma:'⟨nombre⟩ += ⟨cantidad⟩',
+    que:'Suma una cantidad a lo que ya guardaba la variable. Dentro de un bucle, hace que el número cambie en cada vuelta.' },
+  { g:3, n:7, nombre:'Funciones con parámetro', forma:'def ⟨nombre⟩(⟨parámetro⟩):\n    ⟨órdenes que usan el parámetro⟩\n\n⟨nombre⟩(⟨valor⟩)',
+    que:'El parámetro es una variable que recibe un valor distinto cada vez que llamas a la función. Así una sola función sirve para casos parecidos de distinto tamaño.' },
+  { g:2, n:8, nombre:'Bucle dentro de bucle', forma:'for ⟨a⟩ in range(⟨…⟩):\n    for ⟨b⟩ in range(⟨…⟩):\n        ⟨…⟩',
+    que:'El bucle de dentro da <b>todas</b> sus vueltas por cada vuelta del de fuera. La sangría dice qué va en cada uno: lo que va en el de fuera, pero no en el de dentro, se hace una vez por vuelta de fuera.' },
+  { g:6, n:8, nombre:'%  y  ==', forma:'⟨número⟩ % ⟨número⟩\n⟨dato⟩ == ⟨dato⟩',
+    que:'<code>%</code> da el resto de una división: un número es par si su resto entre 2 es 0. <code>==</code> pregunta si dos cosas son iguales y responde <code>True</code> o <code>False</code>. Ojo: un <code>=</code> guarda; dos <code>==</code> comparan.' },
+  { g:2, n:9, nombre:'while dentro de while', forma:'while ⟨condición⟩:\n    while ⟨otra condición⟩:\n        ⟨…⟩\n    ⟨…⟩',
+    que:'Igual que con los <code>for</code>: el de dentro se repite hasta que su condición deja de cumplirse, y entonces sigue el de fuera.' },
+  { g:4, n:10, nombre:'hay_llave( ) · hay_puerta( )', forma:'hay_llave()\nhay_puerta()',
+    que:'Sensores de la casilla de delante: <code>hay_llave()</code> si hay un pedestal con llave, <code>hay_puerta()</code> si hay una puerta cerrada.' },
+  { g:5, n:10, nombre:'and / or', forma:'⟨condición⟩ and ⟨condición⟩\n⟨condición⟩ or ⟨condición⟩',
+    que:'Unen condiciones. <code>and</code>: se tienen que cumplir las dos. <code>or</code>: basta con una. Cada lado tiene que ser una condición completa.' },
+];
+
+function libForma(f){ return f.replace(/[&<>]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c])).replace(/⟨([^⟩]+)⟩/g, '<i class="hueco">$1</i>'); }
+function estrenaHTML(n){
+  const nuevas = CUADERNO.filter(c => c.n === n);
+  if (!nuevas.length) return '';
+  return `<div class="estrena"><span class="et">🆕 Aquí estrenas</span>` +
+    nuevas.map(c => `<button type="button" data-cmd="${CUADERNO.indexOf(c)}" title="Ver en el cuaderno">${esc(c.nombre)}</button>`).join('') +
+    `<span style="font-size:13px;opacity:.8"> · toca uno para ver qué hace</span></div>`;
+}
+function pintaLibreta(n){
+  const vistas = CUADERNO.filter(c => c.n <= n);
+  document.querySelectorAll('.libN').forEach(x => x.textContent = `(${vistas.length})`);
+  let h = '<p class="lintro">Todo lo que has ido aprendiendo hasta este nivel. Las partes en ‹cursiva› son huecos: ahí van tus propios números o nombres.</p>';
+  CUADERNO_GRUPOS.forEach((g, i) => {
+    const cs = vistas.filter(c => c.g === i); if (!cs.length) return;
+    h += `<div class="lgrupo">${g}</div>` + cs.map(c => `<div class="cmd${c.n === n ? ' nuevo' : ''}" id="cmd${CUADERNO.indexOf(c)}"><b class="n">${esc(c.nombre)}</b>${c.n === n ? '<span class="tag">¡Nuevo!</span>' : ''}<pre>${libForma(c.forma)}</pre><p>${c.que.replace(/⟨([^⟩]+)⟩/g, '<i class="hueco">$1</i>')}</p></div>`).join('');
+  });
+  document.getElementById('libretaCont').innerHTML = h;
+}
+function libreta(abrir){
+  const on = abrir ?? !document.body.classList.contains('lib-on');
+  document.body.classList.toggle('lib-on', on);
+  document.getElementById('libretaPanel').setAttribute('aria-hidden', on ? 'false' : 'true');
+  document.querySelectorAll('#btnLibreta, #btnLibreta2').forEach(b => b.classList.toggle('on', on));
+  try { localStorage.setItem('ma_libreta', on ? '1' : '0'); } catch (e) {}
+}
+function abrirEnLibreta(i){
+  libreta(true);
+  const el = document.getElementById('cmd' + i); if (!el) return;
+  setTimeout(() => { el.scrollIntoView({ behavior:'smooth', block:'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); }, 260);
+}
+function menu(abrir){
+  const on = abrir ?? !document.body.classList.contains('menu-on');
+  document.body.classList.toggle('menu-on', on);
+  document.getElementById('btnMenu').classList.toggle('on', on);
+  try { localStorage.setItem('ma_menu', on ? '1' : '0'); } catch (e) {}
+}
+function irTab(t){
+  document.body.dataset.tab = t;
+  document.querySelectorAll('#navMovil button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  window.scrollTo(0, 0);
+}
+function initUI(){
+  const $ = id => document.getElementById(id);
+  $('btnMenu').onclick = () => menu(); $('mCerrar').onclick = () => menu(false);
+  $('btnLibreta').onclick = () => libreta(); $('btnLibreta2').onclick = () => libreta(); $('lCerrar').onclick = () => libreta(false);
+  $('ejPrev').onclick = () => { if (estado.nivel > 1) irANivel(estado.nivel - 1); };
+  $('ejNext').onclick = () => { if (estado.nivel < Math.min(NIVELES.length, nivelesDesbloqueados())) irANivel(estado.nivel + 1); };
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.body.classList.contains('lib-on')) libreta(false); else if (document.body.classList.contains('menu-on')) menu(false); });
+  document.querySelectorAll('#navMovil button').forEach(b => b.onclick = () => irTab(b.dataset.tab));
+  irTab('niv');
+  // la consola va con el código en el ordenador y con el mapa en el móvil (para ver el resultado al ejecutar)
+  const colocaConsola = () => { const c = $('console'); if (esMovil()) $('pillsNivel').after(c); else $('pCod').querySelector('.row').after(c); };
+  colocaConsola(); window.matchMedia('(max-width:760px)').addEventListener('change', colocaConsola);
+  try { const m = localStorage.getItem('ma_menu'); if (!esMovil() && (m === '1' || (m === null && window.innerWidth >= 1200))) menu(true); } catch (e) {}
+  try { if (localStorage.getItem('ma_libreta') === '1' && !esMovil()) libreta(true); } catch (e) {}
+  { const h = document.querySelector('header'); const f = () => document.documentElement.style.setProperty('--head-h', h.offsetHeight + 'px'); f(); try { new ResizeObserver(f).observe(h); } catch (e) { addEventListener('resize', f); } }
+  // punto de versión y comprobación del nombre en clave
+  const s = document.createElement('span');
+  s.title = `Versión ${LAB_VERSION_NUM} · ${LAB_VERSION}`; s.setAttribute('aria-label', s.title);
+  s.style.cssText = `display:inline-block;width:14px;height:14px;border-radius:50%;background:${LAB_VERSION.toLowerCase()};border:2px solid currentColor;vertical-align:middle;cursor:help;margin-left:6px`;
+  $('ver').appendChild(s);
+  const pinta = () => { const v = $('codigo').value, ok = claveValida(v), el = $('claveOk');
+    el.textContent = ok ? '✓' : (v.trim() ? '✗' : '—'); el.title = ok ? 'Nombre en clave correcto' : (v.trim() ? 'No está en la lista: escríbelo como en tu tarjeta' : 'Escribe tu nombre en clave'); };
+  $('codigo').addEventListener('input', pinta); setTimeout(pinta, 0);
+}
+
+</script>
 <script>
 /* =====================================================================
    1. UTILIDADES
@@ -903,14 +1204,21 @@ function nivelesDesbloqueados(){ const T = NIVELES.length; let max = 1; for (let
 
 function consola(html){ $('console').innerHTML = html; }
 function pintaNiveles(){
-  const maxN = nivelesDesbloqueados(); const cont = $('levels'); cont.innerHTML = '';
+  const maxN = nivelesDesbloqueados(); const cont = $('ejs'); cont.innerHTML = '';
+  let total = 0;
   NIVELES.forEach(nv => {
-    const d = estado.carnet.niveles[nv.n]; const b = document.createElement('button');
-    b.className = 'lvl' + (nv.n===estado.nivel?' cur':'') + (nv.n>maxN?' lock':'');
-    b.innerHTML = `${nv.n>maxN?'🔒 ':''}${nv.titulo.split('·')[0].trim()}<span class="st">${'★'.repeat(d?d.estrellas:0)}${'☆'.repeat(3-(d?d.estrellas:0))}</span><span style="font-size:11px;font-weight:700">${esc(nv.titulo.split('·')[1]||'')}</span>`;
-    b.onclick = () => { if (nv.n>maxN) return; irANivel(nv.n); };
-    cont.appendChild(b);
+    const d = estado.carnet.niveles[nv.n]; const e = d ? d.estrellas : 0; total += e;
+    const li = document.createElement('li');
+    li.className = 'ej' + (nv.n===estado.nivel?' cur':'') + (nv.n>maxN?' lock':'') + (d && d.ok ? ' done' : '');
+    li.innerHTML = `<span>${nv.n>maxN?'🔒 ':''}${esc((nv.titulo.split('·')[1]||nv.titulo).trim())}</span><span class="est">${'★'.repeat(e)}${'☆'.repeat(3-e)}</span>`;
+    li.title = nv.n>maxN ? 'Supera el nivel anterior para abrir este' : nv.titulo;
+    li.onclick = () => { if (nv.n>maxN) return; irANivel(nv.n); if (esMovil()) irTab('niv'); };
+    cont.appendChild(li);
   });
+  $('notaBloque').textContent = total + '/' + (NIVELES.length*3);
+  const n = estado.nivel, T = NIVELES.length;
+  $('ejPos').textContent = n + '/' + T; $('menuN').textContent = n + '/' + T;
+  $('ejPrev').disabled = n <= 1; $('ejNext').disabled = n >= Math.min(T, maxN);
 }
 function irANivel(n){
   guardaCodigoActual();
@@ -929,11 +1237,8 @@ function irANivel(n){
   actualizaGutter(); actualizaLineas();
   consola('<span class="i">Escribe tu programa y pulsa ▶ Ejecutar.</span>');
 }
-function pintaApi(n){
-  let h = '<b>Funciones que ya conoces:</b><br>';
-  API_TXT.forEach((a,i) => { if (API_DESDE[i] <= n) h += `<code>${esc(a[0])}</code> ${esc(a[1])}<br>`; });
-  $('api').innerHTML = h;
-}
+function pintaApi(n){ pintaLibreta(n); $('estrena').innerHTML = estrenaHTML(n);
+  document.querySelectorAll('.estrena button[data-cmd]').forEach(bt => bt.onclick = () => abrirEnLibreta(bt.dataset.cmd)); }
 function guardaCodigoActual(){ if (!nivelActual) return; const d = datosNivel(estado.nivel); d.codigo = $('code').value; guardarLS(); }
 function reiniciarVista(){
   detener();
@@ -1034,8 +1339,8 @@ $('code').addEventListener('keydown', (e) => {
   if (e.key === 'Tab'){ e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.slice(0,s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s+4; t.dispatchEvent(new Event('input')); }
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); ejecutarPrograma('auto'); }
 });
-$('btnRun').onclick = () => ejecutarPrograma('auto');
-$('btnStep').onclick = siguientePaso;
+$('btnRun').onclick = () => { if (esMovil()) irTab('niv'); ejecutarPrograma('auto'); };
+$('btnStep').onclick = () => { if (esMovil()) irTab('niv'); siguientePaso(); };
 $('btnReset').onclick = () => { reiniciarVista(); consola('<span class="i">Tablero reiniciado.</span>'); };
 $('btnCarnet').onclick = () => { guardaCodigoActual(); $('dlgCarnet').showModal(); };
 $('btnCloseDlg').onclick = () => $('dlgCarnet').close();
@@ -1061,23 +1366,11 @@ $('fileCarnet').onchange = (e) => {
 };
 
 /* ------------ inicio ------------ */
+initUI();
 cargarLS();
 $('codigo').value = estado.usuario || '';
 pintaSemilla();
 irANivel(estado.nivel || 1);
-</script>
-<script>
-/* Versión: punto con el color; al pasar el ratón, número y nombre (como en la Máquina Analítica) */
-(function(){
-  const nombre = 'bisque', num = 7;
-  const s = document.createElement('span');
-  s.title = 'Versión ' + num + ' · Bisque'; s.setAttribute('aria-label', s.title); s.id = 'version';
-  s.style.cssText = 'display:inline-block;width:14px;height:14px;border-radius:50%;background:' + nombre + ';border:2px solid #000;cursor:help;margin-left:4px';
-  document.getElementById('punto').appendChild(s);
-  const pinta = () => { const v = document.getElementById('codigo').value, ok = claveValida(v), el = document.getElementById('claveOk');
-    el.textContent = ok ? '✓' : (v.trim() ? '✗' : '—'); el.title = ok ? 'Nombre en clave correcto' : (v.trim() ? 'No está en la lista: escríbelo como en tu tarjeta' : 'Escribe tu nombre en clave'); };
-  document.getElementById('codigo').addEventListener('input', pinta); pinta();
-})();
 </script>
 </body>
 </html>
