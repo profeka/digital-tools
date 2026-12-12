@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="black">
+<meta name="version" content="blanchedalmond">
 <meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -59,6 +59,26 @@
   .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
   .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
   .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
+  /* ---------- ¡conseguido!: aviso grande con botón para seguir (también lo usa el Laberinto) ---------- */
+  #exito { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.55); }
+  #exito.on { display:flex; }
+  #exito .tarjeta { position:relative; max-width:460px; width:100%; text-align:center; background:var(--panel); color:var(--ink); border:var(--bw-big) var(--bstyle) var(--ink); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 22px 18px; animation:exitoPop .35s cubic-bezier(.2,1.6,.4,1); overflow:hidden; }
+  #exito .sello { font-size:64px; line-height:1; animation:exitoSello .6s ease .1s both; }
+  #exito h2 { margin:8px 0 2px; font-size:32px; color:var(--ok); }
+  #exito .frase { font-size:16px; margin:4px 0 8px; }
+  #exito .exdatos { font-family:var(--font-mono); font-size:14px; opacity:.85; }
+  #exito .abre { margin:12px 0 0; padding:8px 10px; border:2px dashed var(--ok); border-radius:var(--radius); font-weight:700; }
+  #exito .botones { display:grid; gap:8px; margin-top:16px; }
+  #exito .botones .btn { font-size:17px; padding:12px 14px; text-align:center; }
+  #exito .botones .btn.sec { font-size:14px; padding:7px 10px; background:transparent; box-shadow:none; }
+  #exito i.conf { position:absolute; top:-12px; width:9px; height:14px; border-radius:2px; animation:exitoCae 1.6s ease-in forwards; pointer-events:none; }
+  @keyframes exitoPop { from { transform:scale(.6); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes exitoSello { 0% { transform:scale(2.4) rotate(-20deg); opacity:0; } 60% { transform:scale(.9) rotate(4deg); opacity:1; } 100% { transform:none; } }
+  @keyframes exitoCae { to { transform:translateY(520px) rotate(540deg); opacity:.2; } }
+  @media (prefers-reduced-motion:reduce){ #exito .tarjeta, #exito .sello, #exito i.conf { animation:none; } #exito i.conf { display:none; } }
+  .hecho { display:none; margin-top:10px; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border:var(--bw) solid var(--ok); border-left-width:8px; border-radius:var(--radius); padding:8px 12px; font-weight:700; color:var(--ok); background:var(--panel); }
+  .hecho.on { display:flex; }
+  .hecho .btn { color:var(--btn-go-ink); }
   /* ---------- en pantallas anchas: encargo a la izquierda, código y resultado a la derecha, sin scroll de página ---------- */
   @media (min-width:761px){ #mundoCard { container-type:inline-size; } }
   @container (min-width:820px){
@@ -268,6 +288,7 @@
 
   <section class="card" id="pNiv">
     <div class="tituloFila"><h2 id="tituloNivel">Nivel</h2><div class="navEj"><button id="ejPrev" type="button" title="Nivel anterior">◀</button><span id="ejPos"></span><button id="ejNext" type="button" title="Nivel siguiente">▶</button></div></div>
+    <div class="hecho" id="hecho"><span id="hechoTxt">✅ Nivel superado</span><button class="btn go" id="btnSigHecho" type="button">Siguiente nivel ➜</button></div>
     <div class="enun brief" id="brief"></div>
     <div id="estrena"></div>
     <div id="boardWrap"><div id="board"></div></div>
@@ -295,6 +316,16 @@
   </section>
 </main>
 
+<div id="exito" role="dialog" aria-modal="true" aria-labelledby="exitoTit">
+  <div class="tarjeta">
+    <div class="sello" id="exitoSello">🏁</div>
+    <h2 id="exitoTit">¡Meta alcanzada!</h2>
+    <div class="frase" id="exitoFrase"></div>
+    <div class="exdatos" id="exitoDatos"></div>
+    <div class="abre" id="exitoAbre" style="display:none"></div>
+    <div class="botones"><button class="btn go" id="exitoSig" type="button">Siguiente nivel ➜</button><button class="btn sec" id="exitoQuedar" type="button">Quedarme en este nivel</button></div>
+  </div>
+</div>
 <nav id="navMovil">
   <button data-tab="ejs">🧭<span>Niveles</span></button>
   <button data-tab="niv">🗺️<span>Mapa</span></button>
@@ -318,7 +349,7 @@
 /* ===================== Interfaz común con la Máquina Analítica =====================
    Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
    y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
-const LAB_VERSION = 'Black', LAB_VERSION_NUM = 8;
+const LAB_VERSION = 'BlanchedAlmond', LAB_VERSION_NUM = 9;
 const esMovil = () => window.matchMedia('(max-width:760px)').matches;
 
 const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
@@ -410,7 +441,39 @@ function irTab(t){
   document.querySelectorAll('#navMovil button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   window.scrollTo(0, 0);
 }
+/* ---------- ¡meta alcanzada! ---------- */
+function pintaHecho(){
+  const d = estado.carnet.niveles[estado.nivel], ok = !!(d && d.ok), $ = id => document.getElementById(id);
+  $('hecho').classList.toggle('on', ok);
+  if (ok) $('hechoTxt').textContent = `✅ Nivel superado ${'★'.repeat(d.estrellas)}${'☆'.repeat(3 - d.estrellas)}`;
+  $('btnSigHecho').textContent = estado.nivel < NIVELES.length ? `Siguiente: ${(NIVELES[estado.nivel].titulo.split('·')[1] || '').trim()} ➜` : '🚪 Ir a la Máquina Analítica ➜';
+}
+function irSiguienteNivel(){
+  document.getElementById('exito').classList.remove('on');
+  if (estado.nivel < NIVELES.length){ irANivel(estado.nivel + 1); if (esMovil()) irTab('niv'); }
+  else location.href = 'maquina_analitica/maquina_analitica.html';
+}
+function celebrarNivel(estr, concepto, enPresupuesto, lineas){
+  const $ = id => document.getElementById(id), n = estado.nivel, ultimo = n >= NIVELES.length;
+  $('exitoSello').textContent = estr === 3 ? '🏆' : '🏁';
+  $('exitoTit').textContent = ultimo ? '¡Has salido del gran laberinto!' : '¡Meta alcanzada!';
+  $('exitoFrase').innerHTML = `<span style="font-size:34px;letter-spacing:4px;color:#d97706">${'★'.repeat(estr)}${'☆'.repeat(3 - estr)}</span>`;
+  $('exitoDatos').textContent = !concepto ? `Para la 2.ª estrella: ${NIVELES[n-1].concepto}.` : !enPresupuesto ? `Para la 3.ª estrella: hazlo en ${nivelActual.presupuesto} líneas o menos (ahora ${lineas}).` : '¡Programa redondo!';
+  $('exitoAbre').style.display = ultimo ? '' : 'none';
+  $('exitoAbre').textContent = ultimo ? '🔓 Con los 10 niveles superados se abren Boole y Ada en la Máquina Analítica.' : '';
+  $('exitoSig').textContent = ultimo ? '🚪 Ir a la Máquina Analítica ➜' : `Siguiente: ${(NIVELES[n].titulo.split('·')[1] || '').trim()} ➜`;
+  $('exitoQuedar').textContent = estr < 3 ? `Quedarme y buscar la ${estr + 1}.ª estrella` : 'Quedarme en este nivel';
+  const t = $('exito').querySelector('.tarjeta'); t.querySelectorAll('i.conf').forEach(x => x.remove());
+  const cols = ['var(--ok)','var(--btn-go)','var(--btn-test)','var(--hl)','var(--btn-cy)','var(--bad)'];
+  for (let k = 0; k < 28; k++){ const c = document.createElement('i'); c.className = 'conf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = cols[k % cols.length]; c.style.animationDelay = (Math.random() * .5) + 's'; t.appendChild(c); }
+  setTimeout(() => { $('exito').classList.add('on'); $('exitoSig').focus(); }, 350);
+  pintaHecho();
+}
 function initUI(){
+  document.getElementById('exitoSig').onclick = irSiguienteNivel; document.getElementById('btnSigHecho').onclick = irSiguienteNivel;
+  document.getElementById('exitoQuedar').onclick = () => document.getElementById('exito').classList.remove('on');
+  document.getElementById('exito').addEventListener('click', e => { if (e.target.id === 'exito') e.target.classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('exito').classList.remove('on'); });
   const $ = id => document.getElementById(id);
   $('btnMenu').onclick = () => menu(); $('mCerrar').onclick = () => menu(false);
   $('btnLibreta').onclick = () => libreta(); $('btnLibreta2').onclick = () => libreta(); $('lCerrar').onclick = () => libreta(false);
@@ -1231,7 +1294,7 @@ function irANivel(n){
   const d = datosNivel(n);
   $('code').value = d.codigo || nv.plantilla;
   $('pillBudget').textContent = 'Objetivo: ≤ ' + nivelActual.presupuesto + ' líneas';
-  pintaApi(n);
+  pintaApi(n); pintaHecho();
   pintaNiveles();
   reiniciarVista();
   actualizaGutter(); actualizaLineas();
@@ -1291,7 +1354,7 @@ function terminarVista(){
     else if (!enPresupuesto) html += `<span class="i">Para la 3.ª estrella: consigue hacerlo en ${nivelActual.presupuesto} líneas o menos (ahora ${lineas}).</span>\n`;
     else html += `<span class="ok">¡Programa redondo!</span>\n`;
     if (estado.nivel < NIVELES.length) html += `<span class="i">Ya puedes pasar al siguiente nivel.</span>`;
-    consola(html); return;
+    consola(html); celebrarNivel(estr, concepto, enPresupuesto, lineas); return;
   }
   html += `<span class="e">El programa ha terminado, pero no has llegado a la meta 🏁.</span>`;
   consola(html);
