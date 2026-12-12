@@ -313,9 +313,9 @@
 </nav>
 
 <dialog id="dlgEntrega">
-  <h2>📦 Entrega del bloque</h2>
+  <h2>📦 Tu entrega</h2>
   <div id="resumenEntrega"></div>
-  <p style="font-size:14px">Tu progreso se guarda solo en este navegador. Para entregar (o seguir en otro ordenador) descarga el archivo y súbelo a Moodle. Se entrega tu <b>mejor intento</b> de cada ejercicio, junto con cuántos intentos has hecho, cuánto texto has pegado en el editor y cuántas pistas has pedido a una IA. Puedes cargar un archivo anterior para continuar.</p>
+  <p style="font-size:14px"><b>Un solo archivo con todo:</b> lleva tu progreso de <b>todos los mundos</b>, no solo de este. Descárgalo al acabar cada clase y súbelo a Moodle <b>sustituyendo el anterior</b>: así nunca se pierde lo que hiciste en otro mundo. Se entrega tu mejor intento de cada ejercicio, con cuántos intentos has hecho, cuánto texto has pegado y cuántas pistas has pedido a una IA. Tu progreso solo se guarda en este navegador: para seguir en otro ordenador, carga aquí tu último archivo.</p>
   <div class="row">
     <button class="btn go" id="btnDescargarEntrega">⬇ Descargar entrega</button>
     <label class="btn alt">📂 Cargar entrega<input type="file" id="fileEntrega" accept=".json" style="display:none"></label>
@@ -404,7 +404,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'Brown';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'BurlyWood';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -586,6 +586,41 @@ function leerEstado(){
   return e;
 }
 function escribirEstado(e){ try { localStorage.setItem(LS_KEY, JSON.stringify(e)); } catch(_){} }
+/* ---- Entrega única: un solo archivo con el progreso de todos los mundos ----
+   version 3: { tipo, version:3, alumno, clave, fecha, bloques:{ bid:{ personaje, nota, ejercicios, huella } } }
+   Cada bloque lleva su propia huella (igual que las entregas antiguas de un solo mundo, version 2). */
+async function construirEntregaTotal(e){
+  const alumno = bonitaClave(e.nombre), bloques = {};
+  for (const b of BLOQUES){
+    const ejercicios = {};
+    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0 }; });
+    if (!Object.keys(ejercicios).length) continue;
+    bloques[b.id] = { personaje:b.personaje, nota:notaBloque(b, ejercicios), ejercicios };
+    bloques[b.id].huella = await huellaDe({ alumno, bloque:b.id, ejercicios });
+  }
+  return { tipo:TIPO_ENTREGA, version:3, alumno, clave:e.nombre, fecha:new Date().toISOString(), bloques };
+}
+/* Convierte cualquier entrega (antigua de un mundo o nueva con todos) en una lista de entregas por bloque */
+function bloquesDeEntrega(j){
+  if (!esEntrega(j)) return [];
+  const ids = new Set(BLOQUES.map(b => b.id));
+  if (j.bloques) return Object.keys(j.bloques).filter(bid => ids.has(bid) && j.bloques[bid] && j.bloques[bid].ejercicios)
+    .map(bid => Object.assign({ tipo:j.tipo, version:j.version, alumno:j.alumno, clave:j.clave, fecha:j.fecha, bloque:bid }, j.bloques[bid]));
+  return j.bloque && j.ejercicios && ids.has(j.bloque) ? [j] : [];
+}
+/* Mezcla una entrega de bloque en el progreso: se queda con lo mejor de cada ejercicio */
+function fusionarBloque(e, ent){
+  const pb = e.progreso[ent.bloque] = e.progreso[ent.bloque] || {};
+  for (const id in ent.ejercicios){
+    const x = ent.ejercicios[id], p = pb[id] || (pb[id] = { codigo:null, mejor:null, intentos:0 });
+    if (!p.mejor || x.superadas > p.mejor.superadas) p.mejor = { codigo:x.codigo, superadas:x.superadas, total:x.total, fecha:x.fecha };
+    if (p.codigo == null) p.codigo = x.codigo;
+    p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
+    p.pegado = { veces:Math.max((p.pegado||{}).veces||0, (x.pegado||{}).veces||0), chars:Math.max((p.pegado||{}).chars||0, (x.pegado||{}).chars||0) };
+    p.ayudasIA = Math.max(p.ayudasIA || 0, x.ayudasIA || 0);
+  }
+}
+function nombreArchivoEntrega(alumno){ return `maquina_analitica_${normName(alumno).replace(/[^a-z0-9]+/g,'_')}.json`; }
 function mejoresDe(e, bid){ const o = {}; const p = e.progreso[bid] || {}; for (const k in p) if (p[k] && p[k].mejor) o[k] = p[k].mejor; return o; }
 function notaDe(e, bid){ const b = BLOQUES.find(x => x.id === bid); return b ? notaBloque(b, mejoresDe(e, bid)) : 0; }
 const REQUISITOS = { taller:[], boole:['taller'], ada:['taller'], turing:['boole','ada'], hopper:['boole','ada'] };
@@ -1209,7 +1244,7 @@ function prog(bid, eid){
 /* ---------------- pintar ---------------- */
 function pintaFicha(){
   $('ficha').innerHTML = `<span class="big">${B.emoji}</span><b class="nom">${esc(B.personaje)}</b><br><span style="font-size:13px;font-weight:700">${esc(B.tema)}</span><p>${B.intro || ''}</p>`;
-  $('plazo').textContent = 'Cuando lo termines, descarga tu entrega (📦) y súbela a Moodle.';
+  $('plazo').textContent = 'Tu entrega es un solo archivo con todos los mundos: descárgalo (📦) al acabar la clase y súbelo a Moodle sustituyendo el anterior.';
 }
 function pintaLista(){
   $('ejs').innerHTML = '';
@@ -1447,33 +1482,23 @@ async function evaluar(){
 }
 
 /* ---------------- entrega ---------------- */
-async function construirEntrega(){
-  const ejercicios = {};
-  B.ejercicios.forEach(ej => { const x = (estado.progreso[B.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0 }; });
-  const ent = { tipo:TIPO_ENTREGA, version:2, alumno:bonitaClave(estado.nombre), clave:estado.nombre, bloque:B.id, personaje:B.personaje, fecha:new Date().toISOString(), nota:notaBloque(B, ejercicios), ejercicios };
-  ent.huella = await huellaDe(ent);
-  return ent;
-}
 function abrirEntrega(){
   guardaCodigo();
   const g = mejoresDe(estado, B.id);
   let h = `<table><thead><tr><th>Ejercicio</th><th>Pruebas</th><th>📋 Pegado</th><th>🤖 Pistas IA</th><th>Peso</th></tr></thead><tbody>`;
   B.ejercicios.forEach(ej => { const m = g[ej.id], p = prog(B.id, ej.id); h += `<tr><td>${esc(ej.titulo)}</td><td class="mono">${m ? m.superadas + '/' + m.total + (m.superadas === m.total ? ' ✓' : '') : '— sin intentar'}</td><td class="mono">${p.pegado.chars} car.</td><td class="mono">${p.ayudasIA}</td><td>${ej.peso}</td></tr>`; });
   h += `</tbody></table><div class="nota" style="margin:0 0 8px"><span>${esc(B.emoji + ' ' + B.personaje)} · ${esc(estado.nombre ? bonitaClave(estado.nombre) : 'sin nombre en clave')}</span><b>${notaDe(estado, B.id).toLocaleString('es-ES')}</b></div>`;
+  h += `<p style="font-size:14px;margin:12px 0 4px"><b>Tu archivo lleva todos los mundos:</b></p><table><thead><tr><th>Mundo</th><th>Completos</th><th>Nota</th></tr></thead><tbody>`;
+  BLOQUES.forEach(b => { const gg = mejoresDe(estado, b.id), n = b.ejercicios.filter(ej => gg[ej.id] && gg[ej.id].superadas === gg[ej.id].total).length, alguno = Object.keys(gg).length;
+    h += `<tr${b.id === B.id ? ' style="font-weight:700"' : ''}><td>${esc(b.emoji + ' ' + b.personaje)}</td><td class="mono">${alguno ? n + '/' + b.ejercicios.length : '—'}</td><td class="mono">${alguno ? notaDe(estado, b.id).toLocaleString('es-ES') : '—'}</td></tr>`; });
+  h += `</tbody></table>`;
   $('resumenEntrega').innerHTML = h;
   $('dlgEntrega').showModal();
 }
 function fusionarEntrega(j){
-  if (!esEntrega(j) || !j.ejercicios || !BLOQUES.some(b => b.id === j.bloque)) return false;
+  const partes = bloquesDeEntrega(j); if (!partes.length) return false;
   const cl = j.clave || j.alumno; if (!estado.nombre && claveValida(cl)){ estado.nombre = claveKey(cl); $('nombre').value = bonitaClave(cl); pintaClave(); }
-  for (const id in j.ejercicios){
-    const x = j.ejercicios[id], p = prog(j.bloque, id);
-    if (!p.mejor || x.superadas > p.mejor.superadas) p.mejor = { codigo:x.codigo, superadas:x.superadas, total:x.total, fecha:x.fecha };
-    if (p.codigo == null) p.codigo = x.codigo;
-    p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
-    if (x.pegado){ p.pegado.veces = Math.max(p.pegado.veces, x.pegado.veces||0); p.pegado.chars = Math.max(p.pegado.chars, x.pegado.chars||0); }
-    p.ayudasIA = Math.max(p.ayudasIA, x.ayudasIA || 0);
-  }
+  partes.forEach(ent => fusionarBloque(estado, ent));
   guardarLS(); return true;
 }
 async function cargarArchivosEntrega(files){
@@ -1483,8 +1508,9 @@ async function cargarArchivosEntrega(files){
 }
 $('btnDescargarEntrega').onclick = async () => {
   if (!claveValida(estado.nombre)){ alert('Escribe primero arriba tu nombre en clave, el de tu tarjeta (por ejemplo «Lovelace 1843»).'); return; }
-  const ent = await construirEntrega();
-  descargar(JSON.stringify(ent, null, 2), `maquina_${ent.bloque}_${normName(ent.alumno).replace(/[^a-z0-9]+/g,'_')}.json`);
+  guardaCodigo();
+  const ent = await construirEntregaTotal(estado);
+  descargar(JSON.stringify(ent, null, 2), nombreArchivoEntrega(ent.alumno));
 };
 $('fileEntrega').onchange = async (e) => {
   const n = await cargarArchivosEntrega([...e.target.files]); e.target.value = '';

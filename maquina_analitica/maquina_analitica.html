@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Máquina Analítica">
 <link rel="apple-touch-icon" href="icono-192.png"><link rel="icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Cinzel:wght@800&family=Special+Elite&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Cinzel:wght@800&family=Special+Elite&family=VT323&family=Saira+Stencil+One&display=swap">
 <style>
   :root { --ink:#000; --paper:#fefce8; --y:#fde047; --p:#f472b6; --c:#67e8f9; --l:#a3e635; --r:#fda4af; }
   * { box-sizing:border-box; }
@@ -24,37 +24,42 @@
   .btn:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink); }
   main { max-width:1180px; margin:0 auto; padding:18px 14px 40px; }
   .intro { background:#fff; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); border-radius:14px; padding:14px 16px; font-weight:600; font-size:14.5px; line-height:1.5; }
-  /* siempre una sola fila: en pantallas estrechas se desliza en horizontal */
-  .camino { display:grid; gap:14px; margin-top:20px; grid-auto-flow:column; grid-auto-columns:minmax(178px, 1fr); overflow-x:auto; padding:0 8px 10px 0; counter-reset:paso; }
+  /* tres pasos; en cada paso, dos puertas lado a lado (en el móvil, una debajo de otra) */
+  .camino { display:grid; gap:22px; margin-top:20px; }
+  .paso { display:grid; grid-template-columns:150px 1fr 1fr; gap:16px; align-items:stretch; }
+  .paso .etq { align-self:center; font-weight:800; font-size:13px; line-height:1.35; }
+  .paso .etq b { display:block; font-size:28px; line-height:1; margin-bottom:4px; }
   .puerta { border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; background:#fff; position:relative; }
-  .puerta .cab { padding:10px 34px 10px 12px; display:flex; gap:8px; align-items:center; min-height:74px; position:relative; }
-  .puerta .cab .em { font-size:26px; line-height:1; }
-  .puerta .cab h2 { margin:0; font-weight:400; font-size:17px; line-height:1.08; overflow-wrap:break-word; }
-  .puerta .cab .sem { font-size:11px; font-weight:800; opacity:.85; margin-top:3px; font-family:"Trebuchet MS",system-ui,sans-serif; }
-  .puerta .cab::before { content:attr(data-paso); position:absolute; right:7px; top:5px; font:900 11px "Trebuchet MS",sans-serif; border:2px solid currentColor; border-radius:999px; width:20px; height:20px; display:grid; place-items:center; opacity:.8; }
-  .puerta .cuerpo { padding:10px 12px 12px; display:grid; gap:6px; font-size:12.5px; font-weight:600; flex:1; align-content:start; line-height:1.35; }
-  .puerta .cuerpo .tema { color:#333; }
+  .puerta .cab { height:78px; padding:10px 14px; display:flex; gap:10px; align-items:center; position:relative; flex:none; }
+  .puerta .cab .em { font-size:30px; line-height:1; }
+  .puerta .cab h2 { margin:0; font-weight:400; font-size:19px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .puerta .cab .sem { font-size:12px; font-weight:800; opacity:.85; margin-top:4px; font-family:"Trebuchet MS",system-ui,sans-serif; }
+  .puerta .cab > div:last-child { min-width:0; }
+  .puerta .cuerpo { padding:12px 14px 14px; display:flex; flex-direction:column; gap:8px; font-size:13.5px; font-weight:600; flex:1; line-height:1.4; }
+  .puerta .cuerpo .tema { color:#333; min-height:2.8em; }
+  .puerta .accion { margin-top:auto; display:grid; gap:6px; padding-top:4px; }
+  .puerta .accion .req { font-size:12.5px; min-height:3.6em; }
+  .puerta .accion .btn { text-align:center; padding:8px 12px; }
+  @media (max-width:760px){ .paso { grid-template-columns:1fr; gap:12px; } .paso .etq { align-self:start; } .puerta .cab h2 { white-space:normal; } }
   .fila { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .entre { justify-content:space-between; }
   .estado { font-weight:900; font-size:12px; }
   .nota { font-size:22px; font-weight:900; line-height:1; }
   .barra { height:10px; border:2px solid var(--ink); border-radius:999px; background:#fff; overflow:hidden; }
   .barra i { display:block; height:100%; background:var(--l); }
-  .puerta .btn { text-align:center; padding:6px 10px; margin-top:auto; }
-  .puerta .cuerpo > .btn:last-child { margin-top:4px; }
   .puerta.cerrada .cab { filter:grayscale(.85) brightness(.7); }
   .msg { min-height:1em; font-weight:800; font-size:12px; }
   .final { margin-top:18px; border:3px dashed var(--ink); border-radius:12px; padding:10px 14px; background:#fff; font-weight:600; font-size:13.5px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   .final b.t { text-transform:uppercase; font-size:14px; }
   @media (max-width:760px){ header h1 { font-size:18px; } header .fila { width:100%; } #nombre { flex:1; width:auto !important; font-size:16px; } main { padding:12px 10px 30px; } .intro { font-size:13.5px; } }
-  .t-taller .cab { background:var(--l); color:var(--ink); } .t-taller h2 { font-family:'Space Grotesk','Trebuchet MS',sans-serif; font-weight:700 !important; text-transform:uppercase; font-size:14px !important; }
-  .t-lab .cab { background:var(--y); color:var(--ink); } .t-lab h2 { font-family:"Trebuchet MS",sans-serif; font-weight:900 !important; text-transform:uppercase; font-size:14px !important; }
+  .t-taller .cab { background:#2b2f35; color:#f3f4f6; border-bottom:8px solid; border-image:repeating-linear-gradient(-45deg, #facc15 0 12px, #111 12px 24px) 8; } .t-taller h2 { font-family:'Saira Stencil One', Impact, sans-serif; text-transform:uppercase; letter-spacing:1px; }
+  .t-lab .cab { background:var(--y); color:var(--ink); } .t-lab h2 { font-family:"Trebuchet MS",sans-serif; font-weight:900 !important; text-transform:uppercase; }
   .estrellas { color:#d97706; letter-spacing:1px; font-size:13px; }
   /* cabeceras con la estética de cada web */
   .t-boole .cab { background:#2b1d0e; color:#efe4cc; } .t-boole h2 { font-family:'IM Fell English SC', Georgia, serif; }
-  .t-ada .cab { background:linear-gradient(180deg,#d6a94a,#9a6f22); color:#1d1409; } .t-ada h2 { font-family:'Cinzel', Georgia, serif; font-weight:800 !important; font-size:14px !important; }
-  .t-turing .cab { background:#3b4224; color:#efe9d2; } .t-turing h2 { font-family:'Special Elite', 'Courier New', monospace; font-size:15px !important; }
-  .t-hopper .cab { background:#070b07; color:#9dff95; } .t-hopper h2 { font-family:'VT323', monospace; font-size:20px !important; }
+  .t-ada .cab { background:linear-gradient(180deg,#d6a94a,#9a6f22); color:#1d1409; } .t-ada h2 { font-family:'Cinzel', Georgia, serif; font-weight:800 !important; }
+  .t-turing .cab { background:#3b4224; color:#efe9d2; } .t-turing h2 { font-family:'Special Elite', 'Courier New', monospace; }
+  .t-hopper .cab { background:#070b07; color:#9dff95; } .t-hopper h2 { font-family:'VT323', monospace; font-size:25px !important; }
 </style>
 </head>
 <body>
@@ -67,13 +72,14 @@
     <label for="nombre" style="font-weight:800;font-size:13px">Tu nombre en clave:</label>
     <input type="text" id="nombre" placeholder="Lovelace 1843" autocomplete="off" spellcheck="false" style="width:200px">
     <span id="claveOk" style="font-weight:900">—</span>
-    <label class="btn" title="Carga tus entregas de cualquier mundo para seguir donde lo dejaste">📂 Cargar entregas<input type="file" id="fileEntregas" accept=".json" multiple style="display:none"></label>
+    <button class="btn" id="btnEntregaTotal" style="background:var(--l)" title="Un solo archivo con tu progreso de todos los mundos">📦 Descargar entrega</button>
+    <label class="btn" title="Carga tu último archivo de entrega para seguir donde lo dejaste">📂 Cargar entrega<input type="file" id="fileEntregas" accept=".json" multiple style="display:none"></label>
   </div>
 </header>
 <main>
   <div class="intro">
     Recorres la historia de la computación programando en Python, a tu ritmo. Empiezas en el Laberinto para repasar y en el Taller para aprender las piezas básicas. Después, los mundos se abren <b>de dos en dos</b>: cada uno tiene su personaje, sus ejercicios y un reto final.
-    <br><br><b>Cómo se avanza:</b> con un <b id="umbral">5</b> en el Taller (o el Laberinto completo) se abren Boole y Ada; con un 5 en Boole y en Ada se abren Bletchley Park y el Mark II. El profe también puede abrir una puerta con un código. Cuando termines un mundo, descarga tu entrega y súbela a Moodle.
+    <br><br><b>Cómo se avanza:</b> con un <b id="umbral">5</b> en el Taller (o el Laberinto completo) se abren Boole y Ada; con un 5 en Boole y en Ada se abren Bletchley Park y el Mark II. El profe también puede abrir una puerta con un código. <b>La entrega es un solo archivo con todos los mundos:</b> descárgalo al acabar cada clase (aquí o con «📦 Entrega» dentro de cualquier mundo) y súbelo a Moodle sustituyendo el anterior.
   </div>
   <div class="camino" id="camino"></div>
   <div class="final"><span style="font-size:24px">🎯</span><b class="t">Al final · Tu encargo</b><span>Proyecto final libre: eliges qué programar usando todo lo anterior. Además, entregas tu <b>diario de Python</b>.</span></div>
@@ -89,7 +95,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'Brown';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'BurlyWood';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -271,6 +277,41 @@ function leerEstado(){
   return e;
 }
 function escribirEstado(e){ try { localStorage.setItem(LS_KEY, JSON.stringify(e)); } catch(_){} }
+/* ---- Entrega única: un solo archivo con el progreso de todos los mundos ----
+   version 3: { tipo, version:3, alumno, clave, fecha, bloques:{ bid:{ personaje, nota, ejercicios, huella } } }
+   Cada bloque lleva su propia huella (igual que las entregas antiguas de un solo mundo, version 2). */
+async function construirEntregaTotal(e){
+  const alumno = bonitaClave(e.nombre), bloques = {};
+  for (const b of BLOQUES){
+    const ejercicios = {};
+    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0 }; });
+    if (!Object.keys(ejercicios).length) continue;
+    bloques[b.id] = { personaje:b.personaje, nota:notaBloque(b, ejercicios), ejercicios };
+    bloques[b.id].huella = await huellaDe({ alumno, bloque:b.id, ejercicios });
+  }
+  return { tipo:TIPO_ENTREGA, version:3, alumno, clave:e.nombre, fecha:new Date().toISOString(), bloques };
+}
+/* Convierte cualquier entrega (antigua de un mundo o nueva con todos) en una lista de entregas por bloque */
+function bloquesDeEntrega(j){
+  if (!esEntrega(j)) return [];
+  const ids = new Set(BLOQUES.map(b => b.id));
+  if (j.bloques) return Object.keys(j.bloques).filter(bid => ids.has(bid) && j.bloques[bid] && j.bloques[bid].ejercicios)
+    .map(bid => Object.assign({ tipo:j.tipo, version:j.version, alumno:j.alumno, clave:j.clave, fecha:j.fecha, bloque:bid }, j.bloques[bid]));
+  return j.bloque && j.ejercicios && ids.has(j.bloque) ? [j] : [];
+}
+/* Mezcla una entrega de bloque en el progreso: se queda con lo mejor de cada ejercicio */
+function fusionarBloque(e, ent){
+  const pb = e.progreso[ent.bloque] = e.progreso[ent.bloque] || {};
+  for (const id in ent.ejercicios){
+    const x = ent.ejercicios[id], p = pb[id] || (pb[id] = { codigo:null, mejor:null, intentos:0 });
+    if (!p.mejor || x.superadas > p.mejor.superadas) p.mejor = { codigo:x.codigo, superadas:x.superadas, total:x.total, fecha:x.fecha };
+    if (p.codigo == null) p.codigo = x.codigo;
+    p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
+    p.pegado = { veces:Math.max((p.pegado||{}).veces||0, (x.pegado||{}).veces||0), chars:Math.max((p.pegado||{}).chars||0, (x.pegado||{}).chars||0) };
+    p.ayudasIA = Math.max(p.ayudasIA || 0, x.ayudasIA || 0);
+  }
+}
+function nombreArchivoEntrega(alumno){ return `maquina_analitica_${normName(alumno).replace(/[^a-z0-9]+/g,'_')}.json`; }
 function mejoresDe(e, bid){ const o = {}; const p = e.progreso[bid] || {}; for (const k in p) if (p[k] && p[k].mejor) o[k] = p[k].mejor; return o; }
 function notaDe(e, bid){ const b = BLOQUES.find(x => x.id === bid); return b ? notaBloque(b, mejoresDe(e, bid)) : 0; }
 const REQUISITOS = { taller:[], boole:['taller'], ada:['taller'], turing:['boole','ada'], hopper:['boole','ada'] };
@@ -309,39 +350,40 @@ function progresoLaberinto(){
 function pinta(){
   const c = $('camino'); c.innerHTML = '';
   const lab = progresoLaberinto();
-  c.insertAdjacentHTML('beforeend', `
-    <div class="puerta t-lab" data-paso="1">
-      <div class="cab" data-paso="1"><div class="em">🧭</div><div><h2>Laberinto Python</h2><div class="sem">Tutorial</div></div></div>
+  const tarjetaLab = `
+    <div class="puerta t-lab">
+      <div class="cab"><div class="em">🧭</div><div><h2>Laberinto Python</h2><div class="sem">Tutorial · repaso</div></div></div>
       <div class="cuerpo">
         <div class="tema">Secuencias, for, def, while e if moviendo un robot. Repaso de variables, print e input.</div>
         <div class="fila entre"><span class="estado">${lab.ok}/10 niveles</span><span class="estrellas">★ ${lab.est}/30</span></div>
         <div class="barra"><i style="width:${lab.est / 30 * 100}%"></i></div>
-        <a class="btn" style="background:var(--l)" href="../laberinto_python.html">${lab.ok ? 'Seguir ➜' : 'Entrar ➜'}</a>
+        <div class="accion"><a class="btn" style="background:var(--l)" href="../laberinto_python.html">${lab.ok ? 'Seguir ➜' : 'Entrar ➜'}</a></div>
       </div>
-    </div>`);
-  BLOQUES.forEach((b, i) => {
+    </div>`;
+  const tarjeta = b => {
     const abierta = puertaAbierta(estado, b.id);
     const g = mejoresDe(estado, b.id);
     const hechos = b.ejercicios.filter(ej => g[ej.id] && g[ej.id].superadas === g[ej.id].total).length;
     const nota = notaDe(estado, b.id);
-    const prev = BLOQUES[i-1];
-    const div = document.createElement('div');
-    div.className = `puerta t-${b.id}` + (abierta ? '' : ' cerrada');
-    div.dataset.paso = { taller:1, boole:2, ada:2, turing:3, hopper:3 }[b.id] || '';
-    div.innerHTML = `
-      <div class="cab" data-paso="${{ taller:1, boole:2, ada:2, turing:3, hopper:3 }[b.id]}"><div class="em">${abierta ? b.emoji : '🔒'}</div><div><h2>${esc(NOMBRES_WEB[b.id])}</h2><div class="sem">${esc(b.personaje)}</div></div></div>
+    return `<div class="puerta t-${b.id}${abierta ? '' : ' cerrada'}">
+      <div class="cab"><div class="em">${abierta ? b.emoji : '🔒'}</div><div><h2 title="${esc(NOMBRES_WEB[b.id])}">${esc(NOMBRES_WEB[b.id])}</h2><div class="sem">${esc(b.personaje)}</div></div></div>
       <div class="cuerpo">
         <div class="tema">${esc(b.tema)}</div>
         <div class="fila entre"><span class="estado">${hechos}/${b.ejercicios.length} completos</span><span class="nota">${nota.toLocaleString('es-ES')}</span></div>
         <div class="barra"><i style="width:${nota * 10}%"></i></div>
-        ${abierta
-          ? `<a class="btn" style="background:var(--l)" href="${WEBS[b.id]}">Entrar ➜</a>`
-          : `<div style="font-size:12px">Se abre con ${textoRequisito(estado, b.id)}.</div>
-             <div class="fila"><input type="text" data-b="${b.id}" placeholder="Código" style="width:100px;flex:1;text-transform:uppercase;padding:5px 8px;font-size:12.5px" autocomplete="off"><button class="btn" style="margin:0" data-abrir="${b.id}">Abrir</button></div>
-             <div class="msg" id="msg-${b.id}"></div>`}
-      </div>`;
-    c.appendChild(div);
-  });
+        <div class="accion">${abierta
+          ? `<a class="btn" style="background:var(--l)" href="${WEBS[b.id]}">${hechos ? 'Seguir ➜' : 'Entrar ➜'}</a>`
+          : `<div class="req">Se abre con ${textoRequisito(estado, b.id)}.</div>
+             <div class="fila"><input type="text" data-b="${b.id}" placeholder="Código" style="width:100px;flex:1;text-transform:uppercase;padding:7px 8px;font-size:13px" autocomplete="off"><button class="btn" style="margin:0" data-abrir="${b.id}">Abrir</button></div>
+             <div class="msg" id="msg-${b.id}"></div>`}</div>
+      </div>
+    </div>`;
+  };
+  const B_ = id => BLOQUES.find(b => b.id === id);
+  c.innerHTML = `
+    <div class="paso"><div class="etq"><b>1</b>Para empezar: repasa en el Laberinto y aprende las piezas en el Taller.</div>${tarjetaLab}${tarjeta(B_('taller'))}</div>
+    <div class="paso"><div class="etq"><b>2</b>Se abren juntos con un ${UMBRAL} en el Taller (o el Laberinto completo).</div>${tarjeta(B_('boole'))}${tarjeta(B_('ada'))}</div>
+    <div class="paso"><div class="etq"><b>3</b>Se abren juntos con un ${UMBRAL} en Boole y en Ada.</div>${tarjeta(B_('turing'))}${tarjeta(B_('hopper'))}</div>`;
   c.querySelectorAll('[data-abrir]').forEach(btn => btn.onclick = async () => {
     const bid = btn.dataset.abrir, inp = c.querySelector(`input[data-b="${bid}"]`);
     const ok = await probarCodigo(estado, bid, inp.value);
@@ -360,24 +402,22 @@ $('fileEntregas').onchange = async (ev) => {
   estado = leerEstado(); let ok = 0;
   for (const f of ev.target.files){
     try {
-      const j = JSON.parse(await f.text());
-      if (!esEntrega(j) || !j.ejercicios || !BLOQUES.some(b => b.id === j.bloque)) continue;
+      const j = JSON.parse(await f.text()), partes = bloquesDeEntrega(j);
+      if (!partes.length) continue;
       const cl = j.clave || j.alumno; if (!estado.nombre && claveValida(cl)) estado.nombre = claveKey(cl);
-      estado.progreso[j.bloque] = estado.progreso[j.bloque] || {};
-      for (const id in j.ejercicios){
-        const x = j.ejercicios[id], p = estado.progreso[j.bloque][id] || (estado.progreso[j.bloque][id] = { codigo:null, mejor:null, intentos:0 });
-        if (!p.mejor || x.superadas > p.mejor.superadas) p.mejor = { codigo:x.codigo, superadas:x.superadas, total:x.total, fecha:x.fecha };
-        if (p.codigo == null) p.codigo = x.codigo;
-        p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
-        p.pegado = { veces:Math.max((p.pegado||{}).veces||0, (x.pegado||{}).veces||0), chars:Math.max((p.pegado||{}).chars||0, (x.pegado||{}).chars||0) };
-        p.ayudasIA = Math.max(p.ayudasIA || 0, x.ayudasIA || 0);
-      }
-      ok++;
+      partes.forEach(ent => fusionarBloque(estado, ent)); ok++;
     } catch(_){}
   }
   ev.target.value = ''; escribirEstado(estado);
   $('nombre').value = estado.nombre ? bonitaClave(estado.nombre) : $('nombre').value; pintaClave(); pinta();
-  alert(ok ? `${ok} entrega(s) cargada(s).` : 'Esos archivos no son entregas de la Máquina Analítica. (Los carnets del Laberinto se cargan dentro del Laberinto.)');
+  alert(ok ? `${ok} archivo(s) cargado(s).` : 'Esos archivos no son entregas de la Máquina Analítica. (Los carnets del Laberinto se cargan dentro del Laberinto.)');
+};
+$('btnEntregaTotal').onclick = async () => {
+  estado = leerEstado();
+  if (!claveValida(estado.nombre)){ alert('Escribe primero arriba tu nombre en clave, el de tu tarjeta (por ejemplo «Lovelace 1843»).'); return; }
+  const ent = await construirEntregaTotal(estado);
+  if (!Object.keys(ent.bloques).length){ alert('Todavía no has hecho ningún ejercicio de la Máquina Analítica.'); return; }
+  descargar(JSON.stringify(ent, null, 2), nombreArchivoEntrega(ent.alumno));
 };
 window.addEventListener('storage', (e) => { if (e.key === LS_KEY || e.key === 'laberinto_python_v1'){ estado = leerEstado(); pinta(); } });
 window.addEventListener('pageshow', () => { estado = leerEstado(); pinta(); });
