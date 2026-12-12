@@ -1,7 +1,7 @@
-/* Service worker de La Máquina Analítica (versión Blue)
+/* Service worker de La Máquina Analítica (versión BlueViolet)
    - Páginas: primero la red (para recibir cambios) y, sin conexión, la copia guardada.
    - Python (Pyodide) y tipografías: se guardan la primera vez y después salen del móvil. */
-const CACHE = 'maquina-analitica-Blue';
+const CACHE = 'maquina-analitica-BlueViolet';
 const PAGINAS = ["maquina_analitica.html","../laberinto_python.html","taller_python.html","tribunal_boole.html","telar_lovelace.html","bletchley_turing.html","mark2_hopper.html","manifest.webmanifest","icono-192.png","icono-512.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PAGINAS)).catch(() => {}));
