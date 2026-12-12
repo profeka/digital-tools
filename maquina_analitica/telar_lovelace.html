@@ -438,7 +438,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'Chartreuse';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'Chocolate';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -1582,10 +1582,10 @@ function abrirEntrega(){
   B.ejercicios.forEach(ej => { const m = g[ej.id], p = prog(B.id, ej.id); h += `<tr><td>${esc(ej.titulo)}</td><td class="mono">${m ? m.superadas + '/' + m.total + (m.superadas === m.total ? ' ✓' : '') : '— sin intentar'}</td><td class="mono">${p.pegado.chars} car.</td><td class="mono">${p.ayudasIA}</td><td>${ej.peso}</td></tr>`; });
   h += `</tbody></table><div class="nota" style="margin:0 0 8px"><span>${esc(B.emoji + ' ' + B.personaje)} · ${esc(estado.nombre ? bonitaClave(estado.nombre) : 'sin nombre en clave')}</span><b>${notaDe(estado, B.id).toLocaleString('es-ES')}</b></div>`;
   h += `<p style="font-size:14px;margin:12px 0 4px"><b>Tu archivo lleva todos los mundos:</b></p><table><thead><tr><th>Mundo</th><th>Completos</th><th>Nota</th></tr></thead><tbody>`;
-  BLOQUES.forEach(b => { const gg = mejoresDe(estado, b.id), n = b.ejercicios.filter(ej => gg[ej.id] && gg[ej.id].superadas === gg[ej.id].total).length, alguno = Object.keys(gg).length;
-    h += `<tr${b.id === B.id ? ' style="font-weight:700"' : ''}><td>${esc(b.emoji + ' ' + b.personaje)}</td><td class="mono">${alguno ? n + '/' + b.ejercicios.length : '—'}</td><td class="mono">${alguno ? notaDe(estado, b.id).toLocaleString('es-ES') : '—'}</td></tr>`; });
   const lab = laberintoParaEntrega();
   if (lab){ let ok = 0, est = 0; for (const n in lab.niveles){ if (lab.niveles[n].ok) ok++; est += lab.niveles[n].estrellas || 0; } h += `<tr><td>🧭 Laberinto Python</td><td class="mono">${ok}/10</td><td class="mono">★ ${est}/30</td></tr>`; }
+  BLOQUES.forEach(b => { const gg = mejoresDe(estado, b.id), n = b.ejercicios.filter(ej => gg[ej.id] && gg[ej.id].superadas === gg[ej.id].total).length, alguno = Object.keys(gg).length;
+    h += `<tr${b.id === B.id ? ' style="font-weight:700"' : ''}><td>${esc(b.emoji + ' ' + b.personaje)}</td><td class="mono">${alguno ? n + '/' + b.ejercicios.length : '—'}</td><td class="mono">${alguno ? notaDe(estado, b.id).toLocaleString('es-ES') : '—'}</td></tr>`; });
   h += `</tbody></table>`;
   $('resumenEntrega').innerHTML = h;
   $('dlgEntrega').showModal();
