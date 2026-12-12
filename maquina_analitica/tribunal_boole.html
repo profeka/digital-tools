@@ -437,7 +437,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'Coral';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'CornflowerBlue';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -1631,8 +1631,8 @@ $('codigoPuerta').addEventListener('keydown', e => { if (e.key === 'Enter') $('b
 $('fileEntregaCandado').onchange = async (e) => { const n = await cargarArchivosEntrega([...e.target.files]); e.target.value = ''; $('candadoMsg').textContent = n ? `${n} entrega(s) cargada(s).` : 'No son entregas válidas.'; pintaTodo(); revisarCandado(); };
 
 /* ---------------- IA como tutor ---------------- */
-const MIN_AVISO = 40;
-/* Al pegar DENTRO de la app, la nota en japonés se quita: solo viaja si el texto sale fuera */
+/* La nota en japonés al copiar se quitó en la versión cornflowerblue. Si alguien pega un texto copiado
+   con una versión anterior, la nota se limpia al pegar dentro de la app. */
 function sinAviso(t){
   if (!t || t.indexOf(AVISO_JP) < 0) return t;
   return t.replace('\n\n# ' + AVISO_JP + '\n', '').replace('\n\n# ' + AVISO_JP, '').replace('\n\n' + AVISO_JP, '').replace(AVISO_JP, '');
@@ -1646,15 +1646,6 @@ document.addEventListener('paste', (e) => {
   el.setRangeText(limpio, el.selectionStart, el.selectionEnd, 'end');
   el.dispatchEvent(new Event('input'));
 }, true);
-document.addEventListener('copy', (e) => {
-  if (e.target && e.target.id === 'datos') return;
-  const ed = $('code');
-  const sel = (e.target === ed) ? ed.value.slice(ed.selectionStart, ed.selectionEnd) : String(document.getSelection());
-  if (sel.trim().length < MIN_AVISO) return;   // lo corto (una palabra, una línea) se copia tal cual
-  const aviso = (e.target === ed) ? '\n\n# ' + AVISO_JP + '\n' : '\n\n' + AVISO_JP;
-  e.clipboardData.setData('text/plain', sel + aviso);
-  e.preventDefault();
-});
 async function pedirPistaIA(){
   guardaCodigo();
   const ej = ejActual(), p = prog(B.id, ej.id);
