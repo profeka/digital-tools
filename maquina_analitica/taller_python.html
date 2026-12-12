@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>El Taller de Python · La Máquina Analítica</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fde047">
+<meta name="theme-color" content="#2b2f35">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Máquina Analítica">
 <link rel="apple-touch-icon" href="icono-192.png"><link rel="icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
   /* ---------- estructura común (igual en las cuatro webs) ---------- */
   * { box-sizing:border-box; }
@@ -61,6 +61,18 @@
   .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
   .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
   .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
+  /* ---------- en pantallas anchas: encargo a la izquierda, código y resultado a la derecha, sin scroll de página ---------- */
+  @media (min-width:761px){ #mundoCard { container-type:inline-size; } }
+  @container (min-width:820px){
+    .mundo { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); grid-template-rows:minmax(0,1fr) auto; gap:8px 18px; height:calc(100dvh - var(--head-h, 90px) - 66px); min-height:540px; }
+    #pEnc { grid-row:1 / span 2; overflow:auto; padding-right:8px; scrollbar-width:thin; }
+    #pCod { grid-column:2; grid-row:1; display:flex; flex-direction:column; min-height:0; }
+    #pCod .editor { flex:1 1 auto; height:auto; min-height:140px; margin-top:0; }
+    #pCod .datos { flex:0 0 auto; max-height:34%; overflow:auto; }
+    #pRes { grid-column:2; grid-row:2; }
+    #pRes #console { height:min(28vh, 250px); min-height:100px; max-height:none; margin-top:0; }
+    #pRes .barra { margin:0 0 6px; }
+  }
   /* ---------- selector de retos: panel lateral izquierdo (en el móvil sigue siendo la pestaña Ejercicios) ---------- */
   :root { --menu-w:340px; }
   body { transition:padding-left .25s ease, padding-right .25s ease; }
@@ -169,33 +181,41 @@
   }
   /* ---------- piel de esta web ---------- */
   
-      :root{ --bg:#fefce8; --bg-img:radial-gradient(#000 1px, transparent 1px); --bg-size:24px 24px;
-        --panel:#ffffff; --panel-2:#fef9c3; --ink:#000; --muted:#52525b; --bw:2.5px; --bstyle:solid; --bw-big:3px; --radius:12px; --shadow:6px 6px 0 #000;
-        --font:'Space Grotesk', 'Trebuchet MS', system-ui, sans-serif; --font-title:'Space Grotesk', 'Trebuchet MS', sans-serif; --font-mono:'JetBrains Mono', Consolas, monospace; --fs:15.5px;
-        --hl:#fde047; --btn:#fff; --btn-ink:#000; --btn-go:#a3e635; --btn-go-ink:#000; --btn-test:#f472b6; --btn-test-ink:#000; --btn-alt:#fde047; --btn-cy:#67e8f9; --btn-reset:#fda4af;
-        --head-bg:#fde047; --head-ink:#000; --sel:#fde047; --ok:#15803d; --bad:#e11d48;
-        --con-bg:#0f172a; --con-ink:#e2e8f0; --con-ok:#a3e635; --con-e:#fda4af; --con-i:#7dd3fc; --con-dim:#94a3b8; --con-border:#000;
-        --ed-bg:#fff; --ed-ink:#000; --gut-bg:#fef3c7; --nota-bg:#a3e635; --nota-ink:#000; }
-      header{ border-bottom:4px solid #000; }
-      header h1{ font-weight:700; text-transform:uppercase; letter-spacing:-.5px; font-size:22px; }
-      .btn{ box-shadow:3px 3px 0 #000; font-weight:700; }
-      .ficha{ background:var(--panel-2); }
-      code{ border:1.5px solid #000; }
+      :root{ --bg:#b9bec5; --bg-img:repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 3px, transparent 3px 14px), repeating-linear-gradient(-45deg, rgba(0,0,0,.07) 0 3px, transparent 3px 14px); --bg-size:auto;
+        --panel:#eceef1; --panel-2:#dde1e6; --ink:#1f2328; --muted:#4b5563; --bw:2px; --bstyle:solid; --bw-big:3px; --radius:4px; --shadow:0 4px 0 #1f2328;
+        --font:'Saira Condensed', 'Arial Narrow', system-ui, sans-serif; --font-title:'Saira Stencil One', 'Saira Condensed', Impact, sans-serif; --font-mono:'JetBrains Mono', Consolas, monospace; --fs:16.5px;
+        --hl:#fcd34d; --btn:#d5d9df; --btn-ink:#111; --btn-go:#f97316; --btn-go-ink:#111; --btn-test:#facc15; --btn-test-ink:#111; --btn-alt:#cfd4da; --btn-cy:#93c5fd; --btn-reset:#fca5a5;
+        --head-bg:#2b2f35; --head-ink:#f3f4f6; --sel:#fde68a; --ok:#15803d; --bad:#dc2626;
+        --con-bg:#15181c; --con-ink:#e5e7eb; --con-ok:#4ade80; --con-e:#fca5a5; --con-i:#fbbf24; --con-dim:#9ca3af; --con-border:#1f2328;
+        --ed-bg:#fbfbfc; --ed-ink:#111; --gut-bg:#d5d9df; --nota-bg:#f97316; --nota-ink:#111; }
+      header{ border-bottom:10px solid; border-image:repeating-linear-gradient(-45deg, #facc15 0 14px, #111 14px 28px) 10; }
+      header h1{ letter-spacing:1px; text-transform:uppercase; font-size:24px; }
+      header .btn{ border-color:#111; }
+      .card{ background-image:radial-gradient(circle at 9px 9px, #8b929b 3px, #5b626b 3.5px, transparent 4px), radial-gradient(circle at calc(100% - 9px) 9px, #8b929b 3px, #5b626b 3.5px, transparent 4px); background-repeat:no-repeat; }
+      .btn{ box-shadow:0 3px 0 #111; font-weight:700; letter-spacing:.3px; text-transform:uppercase; font-size:14.5px; }
+      .btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #111; }
+      .ficha{ background:var(--panel-2); border-left:6px solid #f97316; }
+      .encargo{ border-left-color:#f97316; }
+      h2{ text-transform:uppercase; letter-spacing:.5px; }
+      code{ border:1px solid #1f2328; background:#fde68a; }
     
   /* ---------- piel de la libreta en este mundo ---------- */
   
-      #libretaPanel{ background:#fff; background-image:linear-gradient(#dbeafe 1px, transparent 1px); background-size:100% 28px; border-left:3px solid #000; box-shadow:-6px 0 0 #000; }
-      #libretaPanel::before{ content:''; position:absolute; left:-15px; top:70px; bottom:10px; width:26px; background:radial-gradient(circle at 13px 13px, #fff 0 5px, #000 5.5px 8px, transparent 8.5px) 0 0/26px 34px repeat-y; pointer-events:none; }
-      #libretaPanel .lhead{ background:#fde047; border-bottom:3px solid #000; }
-      #libretaPanel .lgrupo{ display:inline-block; background:#000; color:#fde047; padding:3px 10px; border-radius:6px; transform:rotate(-1.5deg); opacity:1; }
-      #libretaPanel .cmd{ border:2.5px solid #000; border-radius:10px; box-shadow:4px 4px 0 #000; background:#fff; margin:10px 4px 12px 0; }
-      #libretaPanel .cmd.nuevo{ background:#ecfccb; }
-      #libretaPanel .cmd .tag{ background:#f472b6; color:#000; border:2px solid #000; border-radius:999px; transform:rotate(4deg); display:inline-block; }
-      #libretaPanel .cmd pre{ background:#0f172a; color:#e2e8f0; border-radius:6px; }
+      #libretaPanel{ background:#17406b; color:#eaf2fb; background-image:linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px); background-size:22px 22px; border-left:3px solid #1f2328; box-shadow:-6px 0 0 rgba(0,0,0,.35); }
+      #libretaPanel .lhead{ background:#2b2f35; color:#f3f4f6; border-bottom:8px solid; border-image:repeating-linear-gradient(-45deg, #facc15 0 12px, #111 12px 24px) 8; }
+      #libretaPanel .lhead h3{ text-transform:uppercase; letter-spacing:1px; }
+      #libretaPanel .lgrupo{ color:#facc15; opacity:1; font-family:'Saira Stencil One', sans-serif; font-size:15px; }
+      #libretaPanel .cmd{ background:rgba(234,242,251,.06); border:1.5px dashed #9cc3ea; color:#eaf2fb; border-radius:2px; }
+      #libretaPanel .cmd.nuevo{ background:rgba(250,204,21,.14); border:2px solid #facc15; }
+      #libretaPanel .cmd b.n{ color:#fff; }
+      #libretaPanel .cmd .tag{ background:#facc15; color:#111; border-color:#111; }
+      #libretaPanel .cmd pre{ background:#0d2a48; color:#d6e9ff; border:1px solid #5a8bbd; }
+      #libretaPanel .cmd code{ background:#0d2a48; color:#fde68a; border-color:#5a8bbd; }
     
-      #pEjs{ box-shadow:6px 0 0 #000 !important; }
-      .ejs{ counter-reset:nv; } .ej{ counter-increment:nv; box-shadow:3px 3px 0 #000; }
-      .ej > span:first-child::before{ content:counter(nv, decimal-leading-zero) '  '; font-family:'JetBrains Mono',monospace; font-size:12px; opacity:.6; }
+      .mhead{ border-bottom:8px solid; border-image:repeating-linear-gradient(-45deg, #facc15 0 12px, #111 12px 24px) 8; }
+      .ejs{ counter-reset:nv; } .ej{ counter-increment:nv; border-left:6px solid #6b7280; }
+      .ej.cur{ border-left-color:#f97316; } .ej.done{ border-left-color:#15803d; }
+      .ej > span:first-child::before{ content:'PIEZA ' counter(nv, decimal-leading-zero) ' · '; font-family:'JetBrains Mono',monospace; font-size:11px; opacity:.65; }
     
 </style>
 </head>
@@ -210,27 +230,28 @@
     <input type="text" id="nombre" placeholder="Nombre en clave (Lovelace 1843)" autocomplete="off" spellcheck="false" style="width:230px" aria-label="Tu nombre en clave"><span id="claveOk" class="pill" title="Tu nombre en clave">—</span>
     <span class="pill" id="pyEstado">🐍 Python…</span>
     <button class="btn alt" id="btnEntrega">📦 Entrega</button>
-    <button class="btn alt" id="btnMenu" type="button" title="Elegir reto">🎮 Niveles <span id="menuN"></span></button>
-    <button class="btn alt" id="btnLibreta" type="button" title="Abrir la libreta de comandos">📕 Manual <span class="libN"></span></button>
+    <button class="btn alt" id="btnMenu" type="button" title="Elegir reto">🔩 Piezas <span id="menuN"></span></button>
+    <button class="btn alt" id="btnLibreta" type="button" title="Abrir la libreta de comandos">📘 Manual <span class="libN"></span></button>
     <a class="btn cy" href="maquina_analitica.html">🚪 Puertas</a>
   </div>
 </header>
 
 <main>
-  <aside class="card" id="pEjs" aria-label="Selección de nivel">
-    <div class="mhead"><div><h3>Selección de nivel</h3><small>Elige pantalla y dale a jugar</small></div><button id="mCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
+  <aside class="card" id="pEjs" aria-label="Banco de trabajo">
+    <div class="mhead"><div><h3>Banco de trabajo</h3><small>Piezas por montar</small></div><button id="mCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
     <div class="ficha" id="ficha"></div>
     <ul class="ejs" id="ejs"></ul>
     <div class="nota"><span>Nota del bloque</span><b id="notaBloque">0</b></div>
     <div class="plazo" id="plazo"></div>
   </aside>
 
-  <section class="card">
+  <section class="card" id="mundoCard">
+    <div class="mundo">
     <div class="panel" id="pEnc">
     <div class="tituloFila"><h2 id="tituloEj">Ejercicio</h2><div class="navEj"><button id="ejPrev" type="button" title="Reto anterior">◀</button><span id="ejPos"></span><button id="ejNext" type="button" title="Reto siguiente">▶</button></div></div>
     <div class="enun" id="enun"></div>
     <details id="pistaBox"><summary>💡 Otra pista</summary><div id="pista" style="margin-top:6px"></div></details>
-    <button class="btn alt" id="btnLibreta2" style="margin-top:10px">📕 Manual · todo lo aprendido <span class="libN"></span></button>
+    <button class="btn alt" id="btnLibreta2" style="margin-top:10px">📘 Manual · todo lo aprendido <span class="libN"></span></button>
     <button class="btn go solo-movil" id="btnACodigo" style="margin-top:12px;width:100%">✏️ Ir al código</button>
     </div>
 
@@ -261,6 +282,7 @@
     <div class="panel" id="pRes">
     <div class="barra" id="barra" style="display:none"><i id="barraIn"></i></div>
     <div id="console"></div>
+    </div>
     </div>
   </section>
 </main>
@@ -309,8 +331,8 @@
   </div>
 </div>
 
-<aside id="libretaPanel" aria-label="Manual del jugador" aria-hidden="true">
-  <div class="lhead"><div><h3>Manual del jugador</h3><small>Los comandos que has desbloqueado</small></div><button id="lCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
+<aside id="libretaPanel" aria-label="Manual del taller" aria-hidden="true">
+  <div class="lhead"><div><h3>Manual del taller</h3><small>El plano de cada comando</small></div><button id="lCerrar" type="button" title="Cerrar (Esc)">✕</button></div>
   <div id="libretaCont"></div>
 </aside>
 <script type="text/x-python" id="harness">import sys, io, builtins, traceback, json
@@ -374,7 +396,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'BlueViolet';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'Brown';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -1196,6 +1218,7 @@ function pintaLista(){
   $('ejPos').textContent = `${i + 1}/${n}`; $('menuN').textContent = `${i + 1}/${n}`;
   $('ejPrev').disabled = i === 0; $('ejNext').disabled = i === n - 1;
 }
+(function(){ const h = document.querySelector('header'); const f = () => document.documentElement.style.setProperty('--head-h', h.offsetHeight + 'px'); f(); try { new ResizeObserver(f).observe(h); } catch (e) { addEventListener('resize', f); } })();
 function irEj(id){
   if (ocupado || !id) return;
   guardaCodigo(); estado.ejActual[B.id] = id; guardarLS(); pintaLista(); pintaEjercicio();
@@ -1219,7 +1242,7 @@ function estrenaHTML(ej){
 function pintaLibreta(ej){
   const { vistas, nuevas } = libretaVista(B.id, ej.id);
   document.querySelectorAll('.libN').forEach(x => x.textContent = `(${vistas.length})`);
-  const tarjeta = c => `<div class="cmd${nuevas.includes(c) ? ' nuevo' : ''}" id="cmd${LIBRETA.indexOf(c)}"><b class="n">${esc(c.nombre)}</b>${nuevas.includes(c) ? '<span class="tag">¡Nuevo!</span>' : ''}` +
+  const tarjeta = c => `<div class="cmd${nuevas.includes(c) ? ' nuevo' : ''}" id="cmd${LIBRETA.indexOf(c)}"><b class="n">${esc(c.nombre)}</b>${nuevas.includes(c) ? '<span class="tag">Nuevo</span>' : ''}` +
     `<pre>${libretaForma(c.forma)}</pre><p>${c.que.replace(/⟨([^⟩]+)⟩/g, '<i class="hueco">$1</i>')}</p></div>`;
   let h = '<p class="lintro">Todo lo que has ido aprendiendo hasta este ejercicio. Las partes en ‹cursiva› son huecos: ahí van tus propios datos o variables.</p>';
   LIBRETA_GRUPOS.forEach((g, i) => {
