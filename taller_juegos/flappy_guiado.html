@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="aliceblue">
+<meta name="version" content="antiquewhite">
 <meta name="theme-color" content="#87f2ff">
 <title>Juego guiado 1 · Flappy Bird · Taller de juegos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -167,8 +167,79 @@ function claveValida(t){ const k = claveKey(t); return !!k && CLAVES_OK.has(hash
 /* «lovelace1843» → «Lovelace 1843» */
 function bonitaClave(t){ const k = claveKey(t), m = k.match(/^([a-z]+)(\d+)$/); return m ? m[1][0].toUpperCase() + m[1].slice(1) + ' ' + m[2] : String(t||''); }
 
+/* ===================== ¿Quién eres? =====================
+   Elegir el nombre en clave con dos clics (personaje + año) en lugar de escribirlo.
+   El año hace de PIN: se comprueba con la huella, así que solo vale la pareja correcta.
+   Lo usan la Máquina Analítica, el Laberinto y el Taller de juegos. */
+const QUIEN_PERSONAJES = [
+  ['lovelace','Ada','Lovelace'], ['babbage','Charles','Babbage'], ['turing','Alan','Turing'], ['hopper','Grace','Hopper'],
+  ['boole','George','Boole'], ['vonneumann','John','von Neumann'], ['pascal','Blaise','Pascal'], ['leibniz','Gottfried','Leibniz'],
+  ['jacquard','Joseph-Marie','Jacquard'], ['hollerith','Herman','Hollerith'], ['zuse','Konrad','Zuse'], ['shannon','Claude','Shannon'],
+  ['bernerslee','Tim','Berners-Lee'], ['ritchie','Dennis','Ritchie'], ['hamilton','Margaret','Hamilton'], ['johnson','Katherine','Johnson'],
+  ['napier','John','Napier'], ['lamarr','Hedy','Lamarr'], ['jennings','Jean','Jennings'], ['torresquevedo','Leonardo','Torres Quevedo'],
+].sort((a, b) => a[2].localeCompare(b[2], 'es'));
+const QUIEN_ANIOS = [1614,1642,1679,1804,1822,1843,1854,1890,1912,1936,1941,1942,1945,1946,1948,1952,1962,1969,1972,1989];
+function quienBonito(k){ const p = QUIEN_PERSONAJES.find(x => k.startsWith(x[0])); return p ? p[2] + ' ' + k.slice(p[0].length) : k; }
+
+function abrirQuien(alElegir, opciones){
+  opciones = opciones || {};
+  const viejo = document.getElementById('quienFondo'); if (viejo) viejo.remove();
+  const f = document.createElement('div'); f.id = 'quienFondo';
+  f.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px';
+  const caja = 'background:var(--panel, #fffdf5);color:var(--ink, #111);border:3px solid var(--ink, #111);border-radius:14px;box-shadow:6px 6px 0 var(--ink, #111);max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;font-family:var(--font, system-ui, sans-serif)';
+  const boton = 'border:2px solid var(--ink, #111);border-radius:10px;background:#fff;color:#111;padding:8px 10px;cursor:pointer;font:inherit;text-align:left;line-height:1.2';
+  let elegido = null;
+  const pinta = () => {
+    f.innerHTML = `<div style="${caja}" role="dialog" aria-modal="true" aria-labelledby="quienTit">
+      <h2 id="quienTit" style="margin:0 0 4px;font-size:24px">${elegido ? '🔢 ¿Cuál es tu año?' : '👤 ¿Quién eres?'}</h2>
+      <p style="margin:0 0 12px;font-size:14.5px">${opciones.motivo ? opciones.motivo + ' ' : ''}${elegido ? `Eres <b>${elegido[1]} ${elegido[2]}</b>. Ahora toca el año que viene en tu tarjeta.` : 'Toca el personaje de tu tarjeta. Después te pediremos el año.'}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${elegido ? 90 : 150}px,1fr));gap:8px">${elegido
+        ? QUIEN_ANIOS.map(a => `<button data-a="${a}" style="${boton};text-align:center;font-weight:700;font-size:17px">${a}</button>`).join('')
+        : QUIEN_PERSONAJES.map(p => `<button data-k="${p[0]}" style="${boton}"><b style="font-size:15.5px">${p[2]}</b><br><span style="font-size:12.5px;opacity:.75">${p[1]}</span></button>`).join('')}</div>
+      <div id="quienMsg" style="min-height:22px;margin-top:10px;font-weight:700;color:#b91c1c"></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:6px">
+        ${elegido ? `<button id="quienAtras" style="${boton}">◀ Cambiar personaje</button>` : '<span></span>'}
+        <button id="quienCerrar" style="${boton}">${opciones.obligatorio ? 'Lo escribo yo' : 'Cerrar'}</button>
+      </div></div>`;
+    f.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { elegido = QUIEN_PERSONAJES.find(p => p[0] === b.dataset.k); pinta(); });
+    f.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const k = elegido[0] + b.dataset.a;
+      if (claveValida(k)){ f.remove(); alElegir(k, quienBonito(k)); }
+      else { b.style.background = '#fecaca'; f.querySelector('#quienMsg').textContent = 'Ese no es tu año: mira bien tu tarjeta.'; }
+    });
+    const at = f.querySelector('#quienAtras'); if (at) at.onclick = () => { elegido = null; pinta(); };
+    f.querySelector('#quienCerrar').onclick = () => f.remove();
+  };
+  pinta();
+  f.addEventListener('click', ev => { if (ev.target === f && !opciones.obligatorio) f.remove(); });
+  document.body.appendChild(f);
+}
+function quienGuardado(){
+  const prueba = [];
+  try { prueba.push(localStorage.getItem('ccom_quien')); } catch(_){}
+  try { prueba.push((JSON.parse(localStorage.getItem('maquina_analitica_v1')) || {}).nombre); } catch(_){}
+  try { prueba.push((JSON.parse(localStorage.getItem('laberinto_python_v1')) || {}).usuario); } catch(_){}
+  for (const k of prueba) if (k && claveValida(k)) return claveKey(k);
+  return '';
+}
+/* Pone un botón «👤» junto al campo del nombre en clave. Al elegir, rellena el campo y avisa a la página
+   como si lo hubieran escrito. Si al entrar no hay un nombre válido, pregunta solo. */
+function engancharQuien(inputId, opciones){
+  const inp = document.getElementById(inputId); if (!inp) return;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '👤 ¿Quién eres?'; b.className = 'btn alt'; b.id = 'btnQuien';
+  b.title = 'Elige tu nombre en clave con dos clics';
+  const ok = opciones && opciones.despuesDe ? document.getElementById(opciones.despuesDe) : inp; (ok || inp).after(b);
+  const poner = (k, bonito) => { inp.value = bonito; inp.dispatchEvent(new Event('input', { bubbles:true })); inp.dispatchEvent(new Event('change', { bubbles:true })); };
+  b.onclick = () => abrirQuien(poner);
+  /* Si otra web (Máquina, Laberinto…) ya sabe quién eres, se usa ese nombre sin preguntar */
+  if (!claveValida(inp.value)){ const k = quienGuardado(); if (k) setTimeout(() => poner(k, quienBonito(k)), 0); }
+  inp.addEventListener('input', () => { if (claveValida(inp.value)) try { localStorage.setItem('ccom_quien', claveKey(inp.value)); } catch(_){} });
+  window.preguntarQuien = motivo => abrirQuien(poner, { motivo });
+  if (!(opciones && opciones.noPreguntar)) setTimeout(() => { if (!claveValida(inp.value) && !document.getElementById('quienFondo')) abrirQuien(poner, { motivo:'Para guardar tu partida necesitamos saber quién eres.' }); }, 400);
+}
+
 const SAL = 'taller-juegos-ccom-2027';
-const VERSION = 'AliceBlue', VERSION_NUM = 1;
+const VERSION = 'AntiqueWhite', VERSION_NUM = 2;
 const LS = 'taller_juegos_flappy_v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -530,6 +601,7 @@ $('clave').value = E.clave || (() => { try { const j = JSON.parse(localStorage.g
 E.clave = $('clave').value;
 $('clave').oninput = () => { E.clave = $('clave').value; guardar(); pintaClave(); pintaEstado(); pintaLista(); };
 pintaClave();
+engancharQuien('clave', { despuesDe:'claveOk' });
 { const s = document.createElement('span'); s.title = `Versión ${VERSION_NUM} · ${VERSION}`; s.style.cssText = `display:inline-block;width:13px;height:13px;border-radius:50%;background:${VERSION.toLowerCase()};border:2px solid #111;vertical-align:middle;margin-left:6px;cursor:help`; $('ver').appendChild(s); }
 if (window.innerWidth >= 1300) menu(true);
 pintaPaso();
