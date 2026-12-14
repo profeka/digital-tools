@@ -200,7 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .wcard{background:var(--paper);color:var(--ink);border:4px solid #111;box-shadow:10px 10px 0 #111;padding:22px 26px;max-width:760px;width:100%;text-align:center}
 .wlogo{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:20px}
 .wcard h2{font-size:clamp(28px,4vw,40px);margin:6px 0 16px;line-height:1.05}
-.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.wgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .wb{min-height:56px;font-size:17px}
 #wAdj{margin-top:20px}
 .wb.sel{background:var(--g);color:#111;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
@@ -211,12 +211,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .hello{position:fixed;left:50%;top:45%;z-index:45;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);border:4px solid #111;box-shadow:8px 8px 0 #111;padding:18px 28px;font:700 30px "Space Grotesk",Inter,sans-serif;animation:pop 1.4s ease forwards;pointer-events:none}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}20%{transform:translate(-50%,-50%) scale(1.08);opacity:1}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.hello{animation:none}.welcome{transition:none}}
-@media(max-width:600px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:600px){.wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
-  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:beige"></i>beige</span></div>
+  <div class="ttl"><h1>✏️ Diagrama del lápiz</h1><span class="ver" title="Versión"><i style="background:bisque"></i>bisque</span></div>
   <div class="alias">
     <span class="who" id="who"></span>
     <button class="btn" id="changeBtn">Cambiar</button>
@@ -235,7 +235,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </div></div>
 <div class="welcome" id="welcome">
   <div class="wcard">
-    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:beige"></i>beige</div>
+    <div class="wlogo">✏️ Diagrama del lápiz</div><div class="ver wver"><i style="background:bisque"></i>bisque</div>
     <h2 id="wTitle">¿Quién eres?</h2>
     <div class="wgrid" id="wAnim"></div>
     <div class="wgrid" id="wAdj"></div>
@@ -298,9 +298,9 @@ const MAPS={"d1":[["######","#>..M#","######"],["##########","#>......M#","#####
 {
 // ================= Datos generales =================
 const DX=[1,0,-1,0], DY=[0,1,0,-1], CS=36, LIMIT=5000;
-const ANIMALES=["Lobo","Búho","Zorro","Tigre","Panda","Pulpo","Lince","Tortuga"];
-const ADJS=["Veloz","Valiente","Feliz","Azul","Audaz","Ágil","Fuerte","Rebelde"];
-const EMO={Lobo:"🐺",Búho:"🦉",Zorro:"🦊",Tigre:"🐯",Panda:"🐼",Pulpo:"🐙",Lince:"🐈",Tortuga:"🐢"};
+const ANIMALES=["Lobo","Búho","Zorro","Tigre","Panda","Pulpo","Lince","Tortuga","Rana","Oso","Águila","Delfín"];
+const ADJS=["Veloz","Valiente","Feliz","Azul","Audaz","Ágil","Fuerte","Rebelde","Brillante","Leal","Tenaz","Genial"];
+const EMO={Lobo:"🐺",Búho:"🦉",Zorro:"🦊",Tigre:"🐯",Panda:"🐼",Pulpo:"🐙",Lince:"🐈",Tortuga:"🐢",Rana:"🐸",Oso:"🐻",Águila:"🦅",Delfín:"🐬"};
 const COND={
   meta:{l:["¿En la","meta?"],si:"estoy en la meta",hasta:"esté en la meta"},
   muroDel:{l:["¿Muro","delante?"],si:"hay muro delante",hasta:"haya muro delante"},
@@ -514,7 +514,7 @@ function corridor(segs){
   g[-my][-mx]=">"; const e=cells[cells.length-1]; g[e[1]-my][e[0]-mx]="M"; return g.map(r=>r.join(""));
 }
 // ================= Guardado =================
-const VERSION="beige";
+const VERSION="bisque";
 const SK="diagrama-lapiz-v1";
 let save={v:3,alias:{animal:"",adj:""},levels:{},cur:"b1"};
 try{const d=JSON.parse(localStorage.getItem(SK)); if(d&&d.levels)save=d;}catch(e){}
