@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Servidor de Rafa · consola</title>
+<style id="neo-base">
+:root{
+  --ink:#111;--paper:#fff7e0;--white:#fff;--yellow:#ffe14d;--orange:#ff8a3d;--cyan:#6ee7f9;
+  --lime:#a3e635;--pink:#ff7ab8;--violet:#c4b5fd;--muted:#555;--highlight:#fff3cc;--zebra:#fffaf0;
+  --disabled-bg:#ddd;--disabled-ink:#777;--term-bg:#0b0b0b;--term-ink:#e5e5e5;
+  --bw:3px;--bw-thick:4px;--bw-thin:2px;
+  --shadow:6px 6px 0 #111;--shadow-sm:4px 4px 0 #111;--shadow-xs:3px 3px 0 #111;--shadow-modal:10px 10px 0 #111;
+  --font:'Trebuchet MS','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --mono:ui-monospace,'Cascadia Code','SFMono-Regular',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(#11111122 1px,transparent 1px);background-size:18px 18px;line-height:1.5;font-size:16px}
+h1,h2,h3,h4{font-weight:900;text-transform:uppercase;letter-spacing:-.4px;line-height:1.15;margin:0 0 10px}
+h1{font-size:clamp(1.5rem,4vw,2.2rem)}h2{font-size:clamp(1.25rem,3vw,1.6rem)}h3{font-size:1.1rem}
+a{color:var(--ink);font-weight:800;text-underline-offset:3px}a:hover{background:var(--yellow)}
+code{font-family:var(--mono);font-size:.9em;border:var(--bw-thin) solid var(--ink);background:#fff;padding:0 4px}
+.topbar{background:var(--yellow);border-bottom:var(--bw-thick) solid var(--ink);padding:12px 20px}
+.topbar .in{max-width:1100px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:48px;height:48px;display:grid;place-items:center;font-size:26px;background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-xs)}
+.topbar .t{font-weight:900;text-transform:uppercase;font-size:1.2rem}
+.topbar .sub{font-size:.85rem;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+.card{background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow);padding:18px}
+.card.violet{background:var(--violet)}.card.yellow{background:var(--yellow)}.card.ink{background:var(--ink);color:#fff}
+.btn{font-family:var(--font);font-weight:900;text-transform:uppercase;letter-spacing:.3px;font-size:1rem;
+  border:var(--bw) solid var(--ink);background:#fff;color:var(--ink);padding:10px 18px;box-shadow:var(--shadow-sm);
+  cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.btn.primary{background:var(--orange)}.btn.secondary{background:var(--cyan)}.btn.success{background:var(--lime)}
+.btn.danger{background:var(--pink)}.btn.yellow{background:var(--yellow)}.btn.sm{font-size:.8rem;padding:6px 10px}
+.btn:disabled{background:var(--disabled-bg);color:var(--disabled-ink);box-shadow:none;cursor:not-allowed;transform:none}
+label{font-weight:800;display:block;margin-bottom:4px}
+input[type=text],input[type=password],select{font-family:var(--font);font-size:1rem;border:var(--bw) solid var(--ink);border-radius:0;padding:9px 12px;background:#fff;width:100%}
+input:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--orange)}
+:focus-visible{outline:4px solid var(--violet);outline-offset:2px}
+.pill{display:inline-flex;gap:6px;align-items:center;border:var(--bw) solid var(--ink);background:#fff;padding:3px 10px;font-size:.85rem;font-weight:800;box-shadow:var(--shadow-xs)}
+.pill.lime{background:var(--lime)}.pill.cyan{background:var(--cyan)}.pill.violet{background:var(--violet)}.pill.orange{background:var(--orange)}
+.note{border:var(--bw) solid var(--ink);padding:10px 14px;background:var(--cyan);font-weight:700}
+.note.ok{background:var(--lime)}.note.warn{background:var(--yellow)}.note.error{background:var(--pink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:-3px;position:relative;z-index:1}
+.tab{font-family:var(--font);font-weight:900;text-transform:uppercase;letter-spacing:.3px;border:var(--bw) solid var(--ink);background:#fff;padding:8px 14px;cursor:pointer}
+.tab.on{background:var(--yellow);border-bottom-color:var(--yellow)}
+.tab:disabled{background:var(--disabled-bg);color:var(--disabled-ink);cursor:not-allowed}
+.panel{border:var(--bw) solid var(--ink);background:#fff;box-shadow:var(--shadow);padding:16px}
+.term{background:var(--term-bg);color:var(--term-ink);font-family:var(--mono);font-size:.9rem;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:14px;white-space:pre-wrap;word-break:break-word}
+.term .p{color:var(--lime)}.term .e{color:var(--pink)}.term .y{color:var(--yellow)}.term .c{color:var(--cyan)}
+.hidden{display:none!important}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--lime);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:10px 16px;font-weight:900;z-index:50}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+@media (max-width:600px){.card{padding:14px}}
+</style>
+<style>
+/* propios de la consola */
+#termOut{min-height:280px;max-height:52vh;overflow:auto}
+.termline{display:flex;gap:8px;background:var(--term-bg);border:var(--bw) solid var(--ink);border-top:0;padding:8px 14px}
+.termline span{color:var(--lime);font-family:var(--mono);font-size:.9rem;white-space:nowrap}
+.termline input{flex:1;background:transparent;border:0;color:var(--term-ink);font-family:var(--mono);font-size:.9rem;padding:0;width:auto}
+.termline input:focus{box-shadow:none}
+.bios{background:#0000a8;color:#e5e5e5;font-family:var(--mono);font-size:.92rem;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);padding:16px;min-height:340px;white-space:pre-wrap}
+.bios.black{background:var(--term-bg)}
+.bios .hl{background:#e5e5e5;color:#0000a8}
+.bios .w{color:#fff;font-weight:700}.bios .yl{color:#ffff55}.bios .rd{color:#ff7ab8}.bios .gr{color:#a3e635}
+.bios button{font-family:var(--mono);font-size:.9rem;background:#e5e5e5;color:#0000a8;border:2px solid #fff;padding:2px 8px;cursor:pointer;margin:2px}
+.bios button:hover{background:#ffff55}
+.bios input{font-family:var(--mono);font-size:.92rem;width:4.2em;padding:1px 4px;border:2px solid #fff;background:#0000a8;color:#fff}
+.bios .btabs{display:flex;gap:0;margin:-16px -16px 12px;background:#e5e5e5}
+.bios .btabs button{border:0;margin:0;background:#e5e5e5;color:#0000a8;padding:4px 14px;font-weight:700}
+.bios .btabs button.on{background:#0000a8;color:#fff}
+.bootlist{list-style:none;padding:0;margin:8px 0}
+.bootlist li{display:flex;gap:10px;align-items:center;padding:2px 0}
+.postit{background:var(--yellow);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-xs);padding:12px 14px;font-family:'Comic Sans MS','Segoe Print',var(--font);transform:rotate(-1deg)}
+.postit:nth-child(even){transform:rotate(1deg);background:#fff3cc}
+.tree{list-style:none;padding-left:0;margin:0}
+.tree li{border:var(--bw-thin) solid var(--ink);background:#fff;padding:10px 12px;margin-bottom:10px}
+.tree .msg{font-family:var(--mono);background:var(--term-bg);color:var(--term-ink);padding:2px 6px;display:inline-block;margin:2px 0}
+.keybox{font-family:var(--mono);font-size:1.4rem;font-weight:900;letter-spacing:3px;background:#fff;border:var(--bw) solid var(--ink);padding:6px 12px;display:inline-block;box-shadow:var(--shadow-xs)}
+.hintlist li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <div class="logo">🗄️</div>
+  <div><div class="t">Servidor de Rafa</div><div class="sub" id="subtitle">Consola de técnicos · acceso restringido</div></div>
+  <div class="spacer"></div>
+  <div class="row" id="whoPills"></div>
+</div></header>
+
+<main class="wrap">
+  <!-- LOGIN -->
+  <section id="login" class="grid g2">
+    <div class="card">
+      <h2>🔐 Acceso de técnico</h2>
+      <p>Escribe el usuario y la contraseña de tu tarjeta de credenciales. Tus compañeros/as tienen otras distintas: <b>cada uno entra solo en su ordenador</b>.</p>
+      <div class="grid" style="gap:12px">
+        <div><label for="lu">Usuario</label><input id="lu" type="text" autocomplete="off" placeholder="p. ej. CPU Azul"></div>
+        <div><label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="off"></div>
+        <div class="row"><button class="btn primary" id="btnLogin">ENTRAR ➔</button>
+          <label class="btn sm" style="margin:0">📂 CARGAR PARTIDA<input type="file" id="loadFile" accept=".json" class="hidden"></label></div>
+        <div id="loginMsg"></div>
+      </div>
+    </div>
+    <div class="card violet">
+      <h3>Mensaje recibido</h3>
+      <p><i>Este trimestre habéis trabajado como técnicos: habéis montado equipos y preparado escritorios para clientes. Alguien ha estado mirando.</i></p>
+      <p><b>“Necesito técnicos de confianza. Hay un servidor viejo en un garaje y nadie sabe abrirlo. Os he dejado una cuenta a cada uno.”</b></p>
+      <p style="text-align:right;font-weight:900">— R.</p>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="app" class="hidden">
+    <div class="tabs" id="tabs"></div>
+    <div class="panel" id="views">
+      <div data-view="terminal"></div>
+      <div data-view="servidor"></div>
+      <div data-view="manual"></div>
+      <div data-view="tiendas"></div>
+      <div data-view="llaves"></div>
+    </div>
+  </section>
+</main>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const DATA = {"salt":"nullbyte-2012-35724a10011f","iter":150000,"users":[{"s":"IX+CJLv5BoTq7ksE9lnu0A==","iv":"zt2JWn/xoqBrV8FO","ct":"QMQPrKb5MeR90rOpx5jvMO88u1XvAWJ2XmytlEwiOEWQfRmGUI9QF/Z6OalZHeLHgAHoGl53IGcpBz4Aqv5+w3SI6Zglx46B1tALh587sgp7Te+DbBX6UkwJK3+VQYx37lRovh7gyB8trH09vbhCNm3gJfvGhZ1cKh9BPT281wDlyveerC7+0k5oGkT9gXjg8vpIjz5E548oSGKPdOc7Sfg7q/tXKv3VsceW8QOh21QPlsfMyw4nzjzcuNlgfKaiqlHiEZyScUr9Rngb35Wu47QeHbqdhTVQ1QmGmmnNZAqefm44SebAMMIZj2/zAPsnPb2DwaijuXBnv5uRHGocX/qvs20pYr063zrzUhk4I2x3WdJ3cKJQtySMGnEXckaCiedT3foA3Rcl288XP+ZePds+IACCc6p4KDKo3T5rY5uzygy+b74Yp4LU8xyyXocFcyIqgeamHRxdcN5/m/p9wVAwjcx6mPhVqjppJdpKNBuJFqLyffv6Jxjr7hVOO06FKgwQoAVXFA9q7xh4T5coZehtjTeegVuViqob5FVuMsf5gwhAbHeRW0EBlVftTs3GJoCoyuoaRYwTf0dwRDlJN6d3Vho90j2CWfEpFBd8MV548dwkjFXskebFq+uVHylC6eGh1JDQlca9yfqsyEdSq9E0OsqTK7syx+J2k4njmKnEEThvg0Xlu8mXENCM8BLD5mob2NwV5tHC7lLdiEuy7CegOQXQKa3zpZANsRXj4R9RXszEYx4D34vZji926v4nXYWkVejisF9I7b50K2lQfu7gCVWEaH+e2BcBrcc1MXx2wOXz60CF+H3f2LrYT/pu510qvP9iy37N/Jb8GEFikxhLu1f2u634ejmBWRi+Si/Ic/qt6BriJ6ZOSH84dUeUkAhDnlamHqLQjxAvX+DMpEtHkBlR8hMJOOaoIbcaMLzt1X094J1W7gYEKkWlV9kT7HQyZvr8VeBuE7dXBmK/yirQOKgVJ0BWxKvSFNWxK+eud3WZ6BHRL/QWRcEo4zFLo/cVFWofwwLOSWVBHJenJaMzsc1EQ2d+G7VRgf4e6UcRV5R/aLvma84S52Ix9ZRZNIg9/kQeIklMbxp8F3JXsLgt+NhbxpaQGCfnJuO95BFylg5m5Xq/mpeD9ba9JpT2OgScIIWcccqsOMFNnD2DCZXj3GnCooqHWDgOj53ceQP0ISQCyN7FJx1JQurnL3gBjXvUu8zrlu2dbzRmQjV4l7fOb8zH","id":"b0a22fe0f463f502"},{"s":"drKkLhLQVXg9r0cM/qBQBQ==","iv":"1bbQ4/m2u7uSeEbH","ct":"I5CgwBfbX1a7fQr6Vjt/+StHZ8WwA0bVAzu+/ROiimHam5H5FhCRgv7CVzWsqGwB7RDs6ygCHBE84C0bMIvaXktiKFOOMaqqxtVyRusWFAk8wN9A6YTqgAwOhQL0cIoFerlRY/fGH3TdsMgYg8BtYStn3PkemduFvRlBTL4WVO0D+4K7PDtqNzAgH3MhuComJLg3Lb1oA+8JHEIv42ZO/cQ2pWT/PJmHHm7Rrsxn99qmQ+0EminOuHIqleDo49X/DOKwQRaJkgzu8nmJ66woQLvuOVJ9abLZG9Tf2PIGQJGHqIcctQVl9kh12HxdPLI7YPJhAXsIqd3rJZv/IUWruo1xJ1hl3MMsr6NgMuOHbesri69QIEq2S28T+jYtwqsyBfCPj8TY68kpXkW4EmyBWsSwvywbNfXX8xudvxE7fYxUaYhJV/Ixfohz+j/VKI/vQ2jY+LRPCxTSyoCujo1H6NK+TJjIxHOA/y6dCSgMrWuAHFlvbTLOcfkiv7V2q7Z5wPwkI0ccvGLTF5ZHaPf2f7LwEnGB0uFFJ+vfX80W81Ovo3cpY/xGdOwxQ2VU1Ozv3QNxeAPMcM6w5k5qTpOi8uyKzANlLQ+fXMOc1lOd175iV3tnjTLP2oVRuIe4lkFpRsjUqiQldcXnYTK0ApIS7Zj3XjfUxLCVrXGpu6jxJ5p/qFZYwcNjULJ0Ty4G9oMBodNFBFHAUwSZFylPbBuXTqkQXt/wiMD8H2Sws/WcLnfswf2USV6UZi/qsY7QXC9WOvaDASv6LIool3fj4oc4F6PphGIAos6ABEFQavjLNaiAq1x3ccIAllMPi8fYmGWhnJezJKJqojxITX4ttcbmwgyPCKIUIalVOYbUumBQirRz+o75X58B3fBQJXgeCRW4sZuTFPJcekUO+uegtcpD4Hr2yq/5YV8cau1OUDxkn87RmbNT0yCiLHVzqYqOjg6pNS4V0CvdzoKhNjCsH9n7qtYPeY59a7YNLXkBcZ5cpQ+8KTUjILsgXTnp8pZDWCL1b07yYqrVMIpv8nBYanpWnsyIwqu7IHaOMw+m4ZkjY7eKDmipa/NKmabZaU7D5ekrrbqLxNZMV4ATI7yu5eeBw5cYvEatLZx9KpKsj+/2xit3QYr8E6KGjY6KZFD+lCxhcjk/D5Lsu/FnFwuCticjbEvplrfJSxQr8zRJf69xcp/bMY+uN1kjLoAp+kJr5AzH6N1Vl/USHw/9ekAuvIZyShKcDiIhoD+ZaAgcaEvx5ysvhw==","id":"629c4ef43624532c"},{"s":"DjrPRu4baYOLr49bPvIQOQ==","iv":"qAs1kd1Hsk0UwsxF","ct":"VEndboXZYV8Jeo3ULXaNfxclMwi9SndSnxVmop+pnvDwFZbJeMeOypjI509A4Hi2ESmvSf6rcIBQ98qCOasWEruZFivrzWDo8RxYVejRSiIdcOkhaNo+vzQJHMHZW5e48/KqpFNMB3F+Vvp0Ob0Of9fFXUKpFoPL1Y4G85Iq/CSEpWrL/dH2VaOj3og+Whq00mMGbJjQBsZ9LtTRf8oMFOkfpniaEa/P0XTI5PUUpzYREjr9vL5yDTa21t2xRB6Y/9mLDpvzAbuJwybT7Cz2GELlQ9FK2lAf+OI0mPQgTehzlV0+x+blFIo3itD+iJNpWW91E/CTmWryWZtpiHw13xysXQPoAFHfOrjYJj1vfGkbKLhQMri8EDzMyV2qgyfLmP5U/bEXTWN9S6ohFkxeeJyUbZnuW0YVis+D5s0MBTBknLrmjB+eNr2lD6DWPaxMUEgHhnyCee25y4mrLHc04Syj3ZJ6cbL9+W1cRqpG7Yx9yjNfPAqSY6s/lNKGkkefiWB8EQeNPqp8/W0jxncMSd5WQozNGTxQ0YHQeR8ZJk4SE1WozN3TseiRht+VyckPYzPEBeLcrQOeWBwPxmVWUPX3GgmAMrFWOmF6C+AvPww4CJHzOjRbb98hukrYWWInj4PUyyeXLPcehDp1cLdjWgKxqmdyABitauc/vWOpp1+03jiSizVaD7Nc4DESdggmWlf6Nn4L1R6wrpXjX+KLxPwCWr9aCd3f7Ht0o/0uPlWlaaLfhIGgfksMBE49iigMHPxU6f+5YbxDUqjG2i6Ma9EbjDpP0h5kSJ/MYFiNfTYPXc7skZl7hxBQdhwYOoZ/SS9pdeXdwg/SLOyJj7TExmsPEanxPcGR/YVrDU3RL8RmhmP4TucvlJ9AjMBV+j3EFMpRdIjs56Oi3EVUY14BnK0A+KT5bxJesbbadG/JbP+7ktPc0gxMCB+It8mFXqZNnm35e42A/bm/70IHnY7szZxaWYJPL0oy/wD36KOmchSg7+KzsoltK2dilAtMHC9nciRW/4W8ODwDvt/i1tUpnc+lwZxOxFhfdnhc+TpmsHPN27pI3geLvFpvwsWr7OqydeIE5v6t2lqbKfxetcykR88efGy1YXyFfUdEvl3RTrVyNYgVsr+raAjOxp+hxZx57w0U4Z2+QCxjRK+1NeMyssV23uXG/BzX6w==","id":"0ce87f7df5c685ce"},{"s":"0PGfywLg2NkAb1XHY6UfnQ==","iv":"KZnTMI5FWDMnUPVh","ct":"HnpAbjREc5g/vkIrjnxzsvZVw49I8G/ryi7n8niZoTaUS4rKyVIC99IUG1UGmWzeFVtzomPSjd6k5brDKnHWqrv01p4ZF3Qvm+4QsbUaV595II6HQMYUIFxuAHjSuPqOmlROWpQ89rhnSLc4d/M8IwvclMG7kz8kfvG0eqq2INiLM0h3kvyNz2BkyRZZWSwOzvl3wly4SbkTIb842bvci7FE3mh+9gG1ayvqUCH+AR1ksj+CDQSiMXo+u+IuxpaqJ3UAzHwuavL1NncLo9HpE+4NVuN6tbHbLH3EF5FktIh3hM6PKI9EsmFvg/CpLeMLQvasVIV0Q+wyYGnMYgIObBMpSSsDAMNH6vEKYW04OK8PUxXqpHbPhalc1jDQQnivBlV7qQsi0Dw/OQ6Z5Eis6GsiV0QiQ7rmdWm3w/BGLccc/lX7b7R4cEOtDDEQ6uvSrgb6O1XxnHleSGjYOpVYXmNKpfMTF0RqOOkwnVburIOEjnO4WLKGogaY1s0uYiKcy53S5dl7j/BAjW5wViPzDXStsZAk6l45ZJdmXAQVOS+1tTyBQf5Qt+RzNsvsCfIH+K3Ci4WfsGEPLxUTcokqGA2lwRtpNEw3rdv3EksAqy+FpezCitfKwf00TzkyWQ4Gq0l+n7k4zb8wwytGCZvY8IS8tMZgAkP10qHQF0vq9eSpUpNqEjaUr1c1HoeBmU7yFnJpJ92+3fRMIF8nzTqZ5WefV0Z/DkbZmxhaPlqcPCSQ1SPnLBpbjkOux9ADEHjeqYGF6Evx2af7f70KaaJHGTOjpDVhEmcO+n6a6BUDGLfrpFvNQ+5Ck8Du05CHH2Ve/CGhM6ERwGWmbu0HHvAYv6ahbA45IdhCDsjP8hzN6t5aqOC4ThJAtA9uLIvM2qKgUbkSLPm6kxfjmF0um3r1aCPyUJuY64fZngDwPtZq74h14Nq4dFniWFDFqmQegLB/JJpfPCSpnOUX1/94Hd98h1TF+5aSEZ/MAu18ct8gcZgdqPtqRd4u1ij3fFNpQRxI65DU3zB2bN+DznyBOElNgryOwnj+/wwsI7LbtO4k9vFf6AjSdkO6c0GYbf//yehhKeizJh6AG3OfcrsfeXQOAKDSuXR1x7QljMeZXkVgJi0wPh+5nMSTRgKRmJj1nUt8r4Gx8OQMuW9QnkKe96PjVf+V8itj","id":"b74b61a26312e615"},{"s":"Du6lfe31JC3l6gy2bNU8xg==","iv":"k24RhFY0z+NaykWj","ct":"MfHwyJWFchYilVToElUyjejGcQRnhHQFBuJacwbmhmFyxwhgWIoqdm+cWHfefHT23Poe5lBTUNrtnvEJS/DfVN+Wj1fmrgyf9Lp5d4H8biPZMDYgvIB4qXLn7eXSo6niMBiYCINMQ1CCxsHyARXlcLLLH3Fuw1aTZ2RThx7bP9hSHll6YG2QTtRlKDA3A//akfM7ryyyr+D3w3NAl23epqqHvBYe5NpJ1bu8e7LtVDXu07f7FXVH7vSon6RovLnMXNZ86DPDeP3MzPRIvO3G+Z1qLQ6ByXadTXfqVHk4RuTExRQgrxXEg9DtXI7BeJAsfc5CV+gvMA7n9MExAYtZpyF+KXy7yhB33bZiiPjf7MXHvacXrrVhJJm6h4rwDEwLTumsysf+Hhlhpa6Wi6IKlws/rBKHTlw+HwQc7StThwVlFVe4hHVxVSUEajoca6io7PJN4LqMkcRSTKfr3fPWUliIR8rZW3VQ7T/fDFliDfuXRkQJuTbxX6DdTzpZxW1Iy3ClTw+jCqiFfaJ5f6jM1NCOfqv9BYklQN/GLmPwIZ9pwB5m6K4ho1DvJElhf8/g+PnxzKffGrDFKow8RBoQIUMe8iyB39m85AAkjoDh3ND116WiEh34RJNajT3L3ESZwlbqU6t3ViGCDJz0sQEe8fETNin2DhcSG6/uktF9Y6CvS/2R53yLZTuXMoly2Y0N1MaUvQQ/cAcxTeZZJTRCaShwBdV4hwjkJ8iAwur1/qhWAIrPdUUoWQ8FYlQp/6CJw1mCs2SCkvy27pR2xnNdqOTZsQjGzK60jHyfJbK4A2Rv8OEAC+F8rLfXbjtjGkNOx9JOMvlb7VXpQ1x9rqPpcjzoO1Ok6D8Zwi9TWpkeDC+ucBEyZ7/9TYHpAN5g2lrnGkV6Z1ETAFks21nbFcYSN7vuM4LRgPJzFgVWZnp2mGgRLTcgbSmUgnLHyV9JsnHKNfhWk4zgHN3aSyK+6oOXY2aWnfbiV8c9/dLRHpmZ5fKMRu+82iWxmMqogycg4z1Jp6xC0DWYgz0UQAjlTWFcUt6cpOGzjDcZ5Ego7kqcX96MPUvSLotSNzxlwzQ64LRyAmZEe+isMOxlDVzbJQ6RKShxqvKF+QxacFmEMxwxPDg3WcNYy0QLn6e5WAJ6MuvFtHqrMaA6CJQoSXA6B5cgb+whVYPtZwmFkg==","id":"4437c8a90afb8aee"}],"blobs":{"hw_pila:operador":{"iv":"UnQl4Amfv3CRcM9S","ct":"kOf0kN5/IJI0doWgssYjCseCrBOPPrvxh2hm87w7H3s/m3l/qA9pFEHGSu4hXTrUyfd0B8wYMo8j9QcblicU8LU7B7oeNRDbFNVPai/91CKnTlbP1dLv0PULaFLO67l8zn/cdzwk7a+2cUCNHp6L10GH2rz+/9FIwCwIjWyz+E0YmLn0/Z+3snt+RMQnXAPo887D4Mx1K40Ke4dFMKMhQDbN80UTXi/njlZLGBvIHmoau4JIuSX7NJYqXpPjkdT/KPrjvAPTLC6LeN5rpzurjhW3g3IP+tRlP2+rjwJmHIabTgE3W3smMqkn6Dmf6e2iLRGYfAneUPN9m7AXOhCRQyO3Ww0DBMPhg7UMBGKczbHYbm8vpQy6/z9cW/AiygOjaZMxKdc40zE2hFumOJkZjPQqkSRhsX4NtxDQhla6mcVcTp58X7hRIssMAHoBGeagkiLsNL5fsSzVEPw/ZDhSX+9vENaZESWYJ1HVHMKBbddo9nfii5kI+QwQOyK0NgGBdL9E9HRcwWWL2lXBIyGBy1UpSi8/utcfQ9egIzQ43pdJqGjZB1KU+aVyFK8SbW9Jg4QlI3WlKnMV7/gLGWtrlJHF6gvXAmxOKtJ1jfFq2+qVPtnuMpMuOAF8enT7vpDyvgVlbb2VYx+TT3y4vfcOoukIY1+Z7ZdfYxYpvhGCuxZy3SHM4FhIMVG7pcc+Z4ffT6JKU5/cfvDHbY2js20uNyR6ovQXcNhX0RoA5dAshFhs7mWttnqxwbRGl6BSgtuSpO24L3lM/8CunMmMOiKNrHbEwEyGhHRC24o1rpz0F+azDJ0cnHievEfWP174G+yMdwf7WEfw2IIcBuRdouQedOFlf8LreV7cr3I2Gzk2vXFXUi/4mt7fXOXG+E4oleAUUE82ubZTkqQ7cR34WcNLaWXjLTQzY+rfo2cNheDFaabCEcOZXkq4PzMKSFvAquBZ/ku8KZ9oQowt5mwrSJMETzFqVfBk/ocaElE8wG3QqNQYpFooSa3r8XoCbWJ20EViDj2EnWZ1wFPsfW9t9IZ8UrIAkexSix1nZrpZjCaZJJ4xqXrGEM5eMN0UB9ppldze2N0bVZ2Lo/OntOtkg+DkgYX6mBo8ZCo0/U65blkIed/FX7+oPIlFRec/6NI02eNmR6pqTDXBkJHRxJg5OJ/k5AVtBSZvgGDxCVCBjXVW18Y9tj8KKccRkhMnx1MMVp69fMLI4LhtVQXu0jo/g24310sZmOx7Rpun3leCzg8Z31ueJdMUln4P3m65k9xP0FyHPwbQ3X/Tyjs0zDfZHPvZXf/nhdx+H7nYjFcITLL65ZJEVkG0AbxLT2eNBpyKuIlOh9eg3xsXWr227+j+DvOvGRuuVmzcyxKQ9Z9wN4yVOWHbzlbKc/Gw6K3bVtugVXn5ZqNyKx6CJsln2wl157Zj6ZHLoaQu3T18y9HHD1kktmxyPkTDDTCFk0x1kFIh/u3ioL4NrZ0nCWCFwwC23a31Pqp0JOsePbpS5ztvGcH2wHBGioEv8qnM1+ettlaM7q2bVsUzRl/qicz0LxM0R4ExhPF1+mqzQL+UzML2lHio+8Dh6kPbD1XCjFns32UqJWlUwhP8uYF3BQSXUGqR0mTkYEs6ywgQYwaxCJEKVxXLpflNlw8Y+JyOBwyYdJnTO2m3b7IvNdNRu6zUsUZKcX6OX+19z698gAq9+Nvfp4iTi3zW1thxQ+GX43/zx/vrH0kdz9venAkxhxdonFUO/8GrtGN6vd7GM5gwphyxCLfLHRBFpQJmnjJHEX3SoDjkLHFktMFRk1+eiqJFZZ+OZOhojXsMNcC+jFvCNAGHVdhsRo3wjIMKsxv/C4M="},"hw_pila:experto":{"iv":"ojAAoEb/XIUrwaqX","ct":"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"},"hw_pila:investigador":{"iv":"Maw/wT1nucSf92tN","ct":"0i2jE2ryiM4Fj99NDRTmyWLwScn7Y2Za6lEarAWvbNSaLRaEnMOplzwj05vzIxf2f3ZApWEgnkP6d7qhJHZg1jl1LwSUh5oR5m7ZBYZyT4vPvNMAIj/wOXoBe9AkBwVEOzldUWuJAHD3BsebEuAdaqxIukd85+aD+pUWwySOgFdgm5MgyUCjYi9M5i3LvDVul47jOWcXEdm0cJ7vWVmfQO4c92q85Ha4DS+He2J08+s30BAS82kmE6QeDkgEsVzlKoxUvFqX3yHi0KAsWVRJpyr9qZtRSj3KRZePZphkktauchxjJLFikhAAVawjEYyvzCbv6+kKjybFvyBRZQHw0zi3eJ18iPQZ0OSJxfnEwL+0VmHqJVolVuIBtD/dd+TRhs63ZBgsx1YW33Tcd/xZibaOkGGv4NqagCJHzebglRkZvaIhwtUdX/HVhbCJ4Seu5capDx2qbHyGLfoAF72IoKqDqIHMUXVhbx3LcXEBpyD12a41k/PT6wyQfUtddzuQD9UZf+AeHreNP0U7Yb2p/CUtan33k08mXhJlWNudOGJCnkkQy3cVBf0bUh13A76EEuhN8XyMWbDOR6EJfUJdQjIDC7tiiFh7yB1sGLEYW6KtFvA9ngNMiN4hrMrTButbR3k1XInWwbqERug3ck492H9FvISv0tukveTyaho4xT11FqfEaenQomsr0U71ESx3ZB0Q/C2/UZs4SB0M6rIdXOrwezEuAC9BnmKxMSJxMqaUz3lHWfMokVB3mmfZ6CoodDEFBzKCEwpcIqPLYDv9Rj53JOg0JIg7hIY1fdUAgwboutX6ItOH/S1niVTCVrqPZSDP8SpfdZiwjlVPGbGNY7QvZqd1Uoe65tp6OyRZaIunOvVEj/fhPTDu9g+Rx6N5gGUVr/+yUzFp+IKKw81AoNo30RRDOT0aYt7Zag5hKSPsU1DPyga6qCSd02HKvb+V89qxE4oePBA2sSYG2hsItT2S9r6rHsMuTWVnt8kEVv1eJd/yI+CNSSLlRAAXhVfP7NC2IwRmz583fTvHNoE+xRCf46fdzn8X1tGfmJAEu519uVv1mtyf18f9Hi0gcNcF5B95BFawae5R8z7zo0o0V/RrQGG6sRe3C5TS8dDiWEEfWmkbJ0sKhvC8GhrjurUOUgIaAtZ2FImGVp3sknK/NVBXQvGPAvTufZhaTE55XrxaJ9S3kcsfKCTl2PPWl7ZR5cK12WZe0pOUjIFBRaBHrGteoq1VX02FxWJWg8lZvr9rJpvZHgirFX4z1Sw6iW7kcHwtGUn2n58F51sZ1OWVuJ8lHARorUAD8JyO0exaNbpf+Kvxod+5A2RXl5lv3q/aodLH0fZJ7CnnxU+BvKchh0dlQmBa2qWwpGIr5pPjos2Fxq3UIv0eJnKjzJ0Wv4alMBfuNv5MSbO+4wv2fteJvZavz/F7xOmtutrQjKJt61hNcJ56mQeGdcWqk1XR8vfTJUR8dq7xR8NhNqtrcmmu9Jv1MZc8qiiFib5eVkqk9KzCjDwFQebEaSLpkz1mePxro0u/Cs3SytVm6FNGYwXYhr9K1XWpeySSMI+fkVjgP7IIc/H6T5jfk9FVOeHHKDDyvRAUlnyooS6XLg2a5XXAs2F35Nzu0llEn4i1ZJGniUIApgu7BVauNvV4We6jBlMaI/9rAGsJySpKxERL++JyWYtN0h8giZFpPSWbCvtjOWnWM1Ze38gwlRg3NX61xIUB"},"disco:operador":{"iv":"uPTn6kBcaEEDbEU2","ct":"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"},"disco:experto":{"iv":"2jSZ9Cqq7JPf6Gmo","ct":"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"},"disco:investigador":{"iv":"3Zz1/P/0Auih5Sb9","ct":"rbTPzMSMXG2dosLrDKOA/R4BOKXH86CSzujW6W1sWPnPMgDwg0YQNXSOuj7Fx7d+7ftAVDJFX5U9nGkl5jtMwAJ9r1W47MzcKtntim+HJTTY7Babo76oSTaXN12tv1P39wdY4PZmQU1suDkiyE31d814sqPGcXTDEFpejqNE0lpmi5+6wNy+GwiYQR/5R+dnhIty9MUUGhagYF5DMlzZfdanbqOBZZVvKqVMQ+4WbFIeE7YEiCJL1FIF+xKTzcJZJYB9HnduqnkrdU0nPGJu44qWB+sV7rK/7KBXk9QmtP1kYZEBwLDWSa7Ht9EU0nLjJanXUaGUF6ywb0HjKH+locaP/kE3xMaelug/+FZ0LISZ/y+u82k4SMq3E33Kr2W4z6zYvqPy0xmYb33QeZ0hG0eFVmM8mOy0n6NS2wGst6vLeeumEIHSUFUZP31zRpt8IkGMgWQquIhwGvDgibSaboHQSgePCxUjJ+H9XxVPIlspYXv7kTh4jG1Ghc5DcWUg9FC2fHgAGdAv0MItuMIquJ2poEPdXBARN8gVrKfNGA5lLFvH1EJa7N1FwimcLmwOoCCRkbX/6HOweF3aQk6vxiAD8zZc5pE7Q8J5DpY6V4HmUEmltyfF7Xyi2rws0sVSiaeQWPryfOCh5FW5VqvcP1+AwvsK5mTusXa9QEHYWoKALhFaVkZnMjrWPAyNgY5LW1MS8nvcBmHou+6zBbK1EUPNQ1U91gK5vR4b4KTcab1lpc6WVwrXLHqNOTKV48D1wfrbnKY36ae+ve4q3XLB2/1cop+CmwP8W02U/rYHH1o4WC3gemGmtB7/3uHlBWChZ952FssssEx7dwHDJrY29rkdyL4sPA0DcIGh8VSYHxiVSBpP8aifVLU2vVSsd3QeV6f2gyWI+ybA8YyYVpuamEf1954od52Kh+acA/tTHX4CRwFif286KIt4paNdBw2e6zgLBxYGDCfmT3fx8AwU2zqNfYLzoJ6iokqXhp877EVzBUhtwzsCi1vMn2E3VzBZ4FR6ogT12CC7cFzDEaO7E217e1LTlpo8jF4fAvhL+rp4Q0v91ifP0a5mYXwyiF84x7bVvK0Tn4T5FAEt37nJa1h5tCHs/i+kE9lI8QF6KNPQjrdIMUFj9O5hMFNQDB1fpJA9uD/SJg9u8m2lAEf3T4bUodPdt5XW4X6XdyK4/48bEe5dJpIUv2kwKo6t55KnjX5HnU8vSDS65fOcHJjgy89R4IeRmR/O2ijRI76ZKppS9xvbTEDkgrAm707sCjKLgMzWa3GlPhsMYpv+TEWwg2pKk1Dd9i80yl6OayCew0KqF35eRfn+rKKAxPD/fTiJHQ9kzl5z6M50u36WCIEyEOg4rMmjfIrhALpCoF7sEpD9eGMS5MBurLriNihzyypO7R895KO8J4FEgiwpGHjhXV6Get1U6Y+05pBSdbCpn1qiHuu/OpBIkUGEa/rEwrKlgn0wtulCSjiMciuAa37xwJfT9hIfNeB94pi4PAlpHMJLr3CDAIfX7HQSx808+/Bir6+Gl2Q="}}};
+</script>
+<style>
+.modcard{border:var(--bw) solid var(--ink);background:#fff;box-shadow:var(--shadow-sm);padding:14px;display:flex;flex-direction:column;gap:8px}
+.modcard.done{background:var(--lime)}.modcard.cur{background:var(--yellow)}.modcard.lock{background:#eee}
+.diag{font-family:var(--mono);font-size:.85rem;background:var(--term-bg);color:var(--term-ink);padding:10px;border:var(--bw) solid var(--ink);white-space:pre;overflow-x:auto}
+.reg{width:100%;border-collapse:collapse;font-size:.92rem}
+.reg th{background:var(--yellow);text-align:left}.reg th,.reg td{border:var(--bw-thin) solid var(--ink);padding:6px 8px}
+.reg tr:nth-child(even) td{background:var(--zebra)}
+.reg td.m{font-family:var(--mono)}
+</style>
+<script>
+"use strict";
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const normUser = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const normAns = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function sha(txt){const h=await crypto.subtle.digest('SHA-256',enc.encode(txt));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+async function check(ans, hash){return (await sha(DATA.salt+':'+normAns(ans)))===hash;}
+async function decryptPw(entry, pw){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(entry.s),iterations:DATA.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(entry.iv)},key,b64(entry.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function decryptKey(blob, keyB64){
+  const key=await crypto.subtle.importKey('raw',b64(keyB64),'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},key,b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),3200);}
+
+/* ============ estado ============ */
+let CFG=null, M={}, S=null, pendingLoad=null, MOD=null;
+const ROLE_NAME={operador:'Operador/a',experto:'Experto/a',investigador:'Investigador/a'};
+const MODS=[['hw','HARDWARE','🗄️'],['diario','DIARIO','📓'],['red','RED','🌐'],['disco','DISCO','💾']];
+function freshState(){return {tool:'archivo-rafa',version:3,user:CFG.user,uid:CFG.uid,team:CFG.team,
+  started:new Date().toISOString(),log:[],hints:{},attempts:{},unlocked:{},frags:{},fragText:{},mod:null,
+  llave:{done:false},hw:{pila:false,biosDate:null,boot:['USB','Red (PXE)','Disco duro'],booted:false,fragment:false},
+  disco:{fragment:false},fs:null};}
+function log(type,data){S.log.push({t:new Date().toISOString(),mod:MOD,type,data:data||null});save();}
+function attempt(k){S.attempts[k]=(S.attempts[k]||0)+1;}
+function save(){try{localStorage.setItem('archivo_rafa_v3_'+CFG.uid,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=localStorage.getItem('archivo_rafa_v3_'+CFG.uid);return s?JSON.parse(s):null;}catch(e){return null;}}
+
+/* ============ login ============ */
+$('#loadFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{try{const j=JSON.parse(r.result);if(j.tool!=='archivo-rafa')throw 0;pendingLoad=j;
+    $('#loginMsg').innerHTML='<div class="note">📂 Partida de <b>'+esc(j.user)+'</b> cargada. Ahora entra con tu usuario y contraseña.</div>';}
+    catch(_){$('#loginMsg').innerHTML='<div class="note error">⚠️ Ese archivo no es una partida del servidor de Rafa.</div>';}};
+  r.readAsText(f);
+});
+$('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+$('#btnLogin').addEventListener('click',doLogin);
+async function doLogin(){
+  const u=normUser($('#lu').value), p=normAns($('#lp').value), msg=$('#loginMsg');
+  if(!u||!p){msg.innerHTML='<div class="note warn">⚠️ Escribe usuario y contraseña.</div>';return;}
+  const uid=(await sha('rafa|'+u)).slice(0,16);
+  const entry=DATA.users.find(x=>x.id===uid);
+  if(!entry){msg.innerHTML='<div class="note error">❌ Ese usuario no existe en el servidor.</div>';return;}
+  try{CFG=await decryptPw(entry,u+':'+p);}catch(e){msg.innerHTML='<div class="note error">❌ Contraseña incorrecta.</div>';return;}
+  CFG.uid=uid;
+  for(const [k,arr] of Object.entries(CFG.k)){M[k]={};for(const o of arr)Object.assign(M[k],await decryptKey(DATA.blobs[o.b],o.k));}
+  S=load();
+  if(pendingLoad&&pendingLoad.uid===uid){S=pendingLoad;}
+  else if(pendingLoad){msg.innerHTML='<div class="note error">⚠️ La partida cargada es de otro usuario.</div>';return;}
+  if(!S||S.version!==3){S=freshState();log('login');} else log('login-again');
+  start();
+}
+
+/* ============ app ============ */
+function role(m){return CFG.roles[m||MOD];}
+function start(){
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  $('#subtitle').textContent='Conectado como '+CFG.display;
+  $('#whoPills').innerHTML='<span class="pill">👤 '+esc(CFG.display)+'</span><span class="pill cyan">👥 Equipo '+esc(CFG.teamName)+(CFG.trio?' (trío)':' (dúo)')+'</span>';
+  MOD=S.mod; if(!S.fs){S.fs=initFS();save();}
+  buildTabs(); go(S.llave.done?'modulos':'terminal');
+}
+function tabsFor(){
+  const t=[['terminal','💻 Terminal'],['modulos','🧩 Módulos']];
+  const r=role();
+  if(MOD==='hw'){
+    if(r==='operador') t.push(['servidor','🗄️ Servidor']);
+    if(r==='experto') t.push(['manual','📘 Manual de Rafa']);
+    if(r==='investigador'||(r==='experto'&&!CFG.trio)) t.push(['tiendas','🛒 Compras']);
+  }
+  if(MOD==='disco'){
+    if(r==='operador') t.push(['copia','💾 La copia']);
+    if(r==='experto') t.push(['recup','📘 Manual de recuperación']);
+    if(r==='investigador'||(r==='experto'&&!CFG.trio)) t.push(['registro','📝 Encargo de Rafa']);
+  }
+  t.push(['llaves','🔑 Llaves y entrega']);
+  return t;
+}
+function buildTabs(){
+  $('#tabs').innerHTML=tabsFor().map(([k,n])=>`<button class="tab" data-go="${k}" ${(!S.llave.done&&k!=='terminal'&&k!=='llaves')?'disabled title="Primero consigue tu llave personal"':''}>${n}</button>`).join('');
+  $('#tabs').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+const VIEWS={terminal:renderTerminal,modulos:renderModulos,servidor:renderServidor,manual:renderManual,tiendas:renderTiendas,
+  copia:renderCopia,recup:renderRecup,registro:renderRegistro,llaves:renderLlaves};
+function go(v){
+  const box=$('#views');
+  box.innerHTML='<div data-view="'+v+'"></div>';
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  VIEWS[v]();
+}
+const VIEW=()=>$('#views>div');
+function roleBanner(){
+  const r=role(), name=MODS.find(m=>m[0]===MOD)[1];
+  const what={
+    hw:{operador:'Tienes el servidor delante: la pantalla de arranque, la BIOS y la torre física. No tienes el manual: pide ayuda a tu equipo.',
+      experto:CFG.trio?'Tienes el manual y las notas de Rafa. No ves el servidor: tu operador/a te dirá lo que aparece. Las compras las hace tu investigador/a.':'Tienes el manual, las notas de Rafa y las tiendas. No ves el servidor: tu operador/a te dirá lo que aparece.',
+      investigador:'Tienes las tiendas y los encargos de Rafa. No ves el servidor ni el manual: tu equipo te dirá qué hace falta.'},
+    disco:{operador:'Tienes la copia del disco de Rafa en tu 💻 Terminal. No sabes qué buscar ni cómo recuperarlo: pregunta a tu equipo.',
+      experto:CFG.trio?'Tienes el manual de recuperación de Rafa. No ves el disco: tu operador/a te dirá lo que aparece. El registro de borrados lo tiene tu investigador/a.':'Tienes el manual de recuperación y el registro de borrados. No ves el disco: tu operador/a te dirá lo que aparece.',
+      investigador:'Tienes el registro de borrados y el encargo de Rafa. No ves el disco ni el manual: guía a tu equipo hacia el archivo correcto.'}}[MOD][r];
+  return `<div class="note warn" style="margin-bottom:14px">🧩 Módulo ${name} · Tu papel: <b>${ROLE_NAME[r].toUpperCase()}</b>. ${what}<br>Equipo: ${CFG.members.map(esc).join(' · ')}</div>`;
+}
+
+/* ============ módulos ============ */
+function modDone(m){return !!S.frags[m];}
+function renderModulos(){
+  const v=VIEW();
+  v.innerHTML=`<h2>🧩 Módulos del servidor</h2><p>El servidor tiene cuatro partes rotas. Para abrir una, pedidle a Albert su sobre: dentro hay un <b>código</b>. Cada uno escribe el código en su ordenador. En cada módulo tendrás un papel distinto.</p>
+  <div class="grid g2">${MODS.map(([k,n,ic])=>{
+    const avail=!!M[k], un=S.unlocked[k], cur=MOD===k, done=modDone(k);
+    const cls=done?'done':(cur?'cur':(avail?'':'lock'));
+    let body='';
+    if(!avail) body='<span class="pill">🔒 Todavía no disponible</span>';
+    else if(!un) body=`<label for="code-${k}">Código del sobre</label><div class="row"><input id="code-${k}" type="text" style="width:10em" autocomplete="off"><button class="btn sm primary" data-unlock="${k}">ABRIR</button></div><div id="umsg-${k}"></div>`;
+    else body=`<div>Tu papel: <b>${ROLE_NAME[role(k)]}</b></div>${done?'<div>✅ Fragmento conseguido</div>':''}<div class="row">${cur?'<span class="pill orange">◀ Estás aquí</span>':`<button class="btn sm secondary" data-enter="${k}">IR A ESTE MÓDULO ➔</button>`}</div>`;
+    return `<div class="modcard ${cls}"><h3>${ic} ${n}</h3>${body}</div>`;}).join('')}</div>`;
+  v.querySelectorAll('[data-unlock]').forEach(b=>b.onclick=async()=>{
+    const k=b.dataset.unlock, val=$('#code-'+k).value; attempt('unlock-'+k);
+    const ok=await check(val,M[k].unlock); log('unlock',{mod:k,ok,val:normAns(val)});
+    if(!ok){$('#umsg-'+k).innerHTML='<div class="note error" style="margin-top:8px">❌ Ese no es el código de este sobre.</div>';return;}
+    S.unlocked[k]=new Date().toISOString(); enterMod(k); toast('🔓 Módulo abierto');});
+  v.querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>enterMod(b.dataset.enter));
+}
+function enterMod(k){
+  MOD=k;S.mod=k;
+  if(k==='disco'&&role('disco')==='operador') addDiskCopy();
+  log('enter',{mod:k});save();buildTabs();
+  const r=role(k);
+  const first={hw:{operador:'servidor',experto:'manual',investigador:'tiendas'},disco:{operador:'copia',experto:'recup',investigador:'registro'}}[k][r];
+  go(first);
+}
+
+/* ============ pistas ============ */
+function hintBox(id,list){
+  const used=S.hints[id]||0;
+  let h=`<div class="card" style="margin-top:14px;box-shadow:var(--shadow-xs)"><div class="row"><b>💡 Pistas</b><span class="pill">${used}/${list.length} usadas</span><div class="spacer"></div>`;
+  h+= used<list.length?`<button class="btn sm yellow" data-hint="${id}">PEDIR PISTA ${used+1}</button>`:'';
+  h+='</div><p style="margin:6px 0 0;font-size:.85rem">Cada pista resta un poco de nota. Úsalas si lleváis un rato atascados.</p>';
+  if(used) h+='<ol class="hintlist" style="margin:10px 0 0">'+list.slice(0,used).map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  return h+'</div>';
+}
+function mountHints(el,id,list,doneFn){
+  const draw=()=>{el.innerHTML=doneFn()?'':hintBox(id,list);
+    el.querySelectorAll('[data-hint]').forEach(b=>b.onclick=()=>{S.hints[id]=(S.hints[id]||0)+1;log('hint',{id,n:S.hints[id]});draw();});};
+  draw();
+}
+
+/* ============ sistema de archivos ============ */
+const DECOD=['','Cómo leer los permisos (lo que sale a la izquierda en ls -l):','',
+  '      -    r w x    r w x    r w x','      │    └─┬─┘    └─┬─┘    └─┬─┘','    tipo   DUEÑO    GRUPO    OTROS',
+  '                (tú)','',
+  '  tipo:  -  es un archivo      d  es una carpeta',
+  '  r = leer    w = escribir    x = ejecutar (en una carpeta: entrar)',
+  '  un guion ( - ) en una casilla = ese permiso NO está','',
+  '  Ejemplo:  -r--r--r--   archivo que todos pueden leer pero nadie modificar','',
+  'Para cambiarlos:  chmod u+r fichero   ->  da al dueño (u) el permiso de leer (r)',
+  '                  chmod u-w fichero   ->  quita al dueño el permiso de escribir'].join('\n');
+function initFS(){
+  const L=CFG.llave;
+  const leeme=['Hola. Soy Rafa.','','Te he creado esta cuenta, pero la he dejado "rota" a propósito:',
+    'quiero saber si sabes moverte por un sistema de verdad.','',
+    'Comandos que te harán falta:','  ls        lista lo que hay en la carpeta','  ls -l     lo mismo, con los permisos, el tamaño y la fecha',
+    '  cat X     muestra el contenido del archivo X','  cd X      entra en la carpeta X (cd .. para volver atrás)',
+    '  chmod     cambia los permisos',DECOD,'',
+    'Dentro de esta carpeta hay una palabra. Es tu llave personal.','','— R.'].join('\n');
+  const home={type:'d',perm:'rwx',items:{'LEEME.txt':{type:'f',perm:'rw-',content:leeme}}};
+  if(L.tipo==='archivo') home.items[L.archivo]={type:'f',perm:'-w-',content:'LLAVE PERSONAL: '+L.palabra};
+  else home.items[L.carpeta]={type:'d',perm:'rw-',items:{[L.archivo]:{type:'f',perm:'rw-',content:'LLAVE PERSONAL: '+L.palabra}}};
+  home.items['.historial_de_rafa']={type:'f',perm:'r--',content:'# cosas que no debería olvidar\n- el servidor siempre arranca desde DISCO DURO\n- comprar pilas de repuesto (la de la placa está ya muy vieja)\n- no borrar NUNCA de verdad: todo a la papelera'};
+  return {cwd:[],root:home};
+}
+function addDiskCopy(){
+  if(S.fs.root.items['copia_disco_rafa']) return;
+  S.fs.root.items['copia_disco_rafa']=JSON.parse(JSON.stringify(M.disco.disk));
+}
+function nodeAt(path){let n=S.fs.root;for(const p of path){if(!n||n.type!=='d')return null;n=n.items[p];}return n;}
+function parsePath(str){
+  let parts, base;
+  if(str.startsWith('~')||str.startsWith('/home/'+CFG.uname)){str=str.replace(/^~\/?/,'').replace(new RegExp('^/home/'+CFG.uname+'/?'),'');base=[];}
+  else if(str.startsWith('/')) return null;
+  else base=S.fs.cwd.slice();
+  parts=str.split('/').filter(x=>x&&x!=='.');
+  for(const p of parts){if(p==='..'){if(base.length)base.pop();}else base.push(p);}
+  return base;
+}
+function canTraverse(path){ // x en cada carpeta del camino (sin contar el destino)
+  let n=S.fs.root;
+  for(let i=0;i<path.length-1;i++){n=n.items[path[i]];if(!n)return 'noexist';if(n.type!=='d')return 'notdir';if(!n.perm.includes('x'))return 'denied';}
+  return 'ok';
+}
+function permStr(it){return (it.type==='d'?'d':'-')+it.perm+(it.g||'r--r--');}
+function sizeOf(it){return it.type==='d'?4096:(it.size!=null?it.size:(it.content||'').length);}
+function prettyPath(path){return '/home/'+CFG.uname+(path.length?'/'+path.join('/'):'');}
+
+/* ============ terminal ============ */
+let histCmd=[],histI=0;
+function renderTerminal(){
+  const v=VIEW();
+  const disk=MOD==='disco'&&role()==='operador';
+  v.innerHTML=(MOD?roleBanner():'')+`<h2>💻 Terminal del servidor</h2>
+  <p>${S.llave.done?(disk?'La copia del disco de Rafa está en la carpeta <code>copia_disco_rafa</code>. Tu equipo sabe qué buscar.':'✅ Ya tienes tu llave personal. Ve a la pestaña 🧩 Módulos.'):'Tu cuenta tiene algo roto. Empieza escribiendo <code>ls</code> y pulsa Enter. Si no sabes qué hacer, escribe <code>ayuda</code>.'}</p>
+  <div class="term" id="termOut" aria-live="polite"></div>
+  <div class="termline"><span id="termPrompt"></span><input id="termIn" autocomplete="off" spellcheck="false" aria-label="Escribe un comando"></div>
+  <div id="termHints"></div>`;
+  const out=$('#termOut');
+  if(!S.termLog) S.termLog=[{c:'c',t:'nullbyte-srv · Linux 3.2.0 (2012) · tty1\nÚltimo acceso: hace mucho tiempo.\n'}];
+  const paint=()=>{out.innerHTML=S.termLog.map(l=>`<span class="${l.c}">${esc(l.t)}</span>`).join('\n');out.scrollTop=out.scrollHeight;};
+  paint();
+  const setPrompt=()=>$('#termPrompt').textContent=CFG.uname+'@nullbyte-srv:~'+(S.fs.cwd.length?'/'+S.fs.cwd.join('/'):'')+'$';
+  setPrompt();
+  const inp=$('#termIn'); setTimeout(()=>inp.focus(),30);
+  inp.onkeydown=e=>{
+    if(e.key==='ArrowUp'){if(histI>0){histI--;inp.value=histCmd[histI]||'';}e.preventDefault();return;}
+    if(e.key==='ArrowDown'){if(histI<histCmd.length){histI++;inp.value=histCmd[histI]||'';}e.preventDefault();return;}
+    if(e.key!=='Enter')return;
+    const cmd=inp.value.trim();inp.value='';if(cmd){histCmd.push(cmd);histI=histCmd.length;}
+    const p=$('#termPrompt').textContent;
+    const res=runCmd(cmd);
+    if(res==='CLEAR'){S.termLog=[];}else{S.termLog.push({c:'p',t:p+' '+cmd});if(res)S.termLog.push(res);}
+    if(S.termLog.length>300)S.termLog=S.termLog.slice(-300);
+    if(cmd)log('cmd',cmd); else save();
+    paint();setPrompt();
+  };
+  const hv=$('#termHints');
+  if(!S.llave.done) mountHints(hv,'llave',CFG.llave.pistas,()=>S.llave.done);
+  else if(disk) mountHints(hv,'disco-op',M.disco.operador.pistas,()=>S.disco.fragment);
+}
+function runCmd(cmd){
+  if(!cmd) return null;
+  const a=cmd.split(/\s+/), c=a[0].toLowerCase();
+  const E=t=>({c:'e',t}), O=t=>({c:'',t});
+  const NE=x=>E(c+': '+x+': No existe el archivo o el directorio');
+  switch(c){
+    case 'ayuda': case 'help':
+      return O('Comandos: ls, ls -l, ls -a, cat ARCHIVO, cd CARPETA, cd .., pwd, whoami, chmod, mv ORIGEN DESTINO, verificar CÓDIGO, clear\nEmpieza por leer el archivo LEEME.txt  ->  cat LEEME.txt');
+    case 'clear': return 'CLEAR';
+    case 'whoami': return O(CFG.uname);
+    case 'pwd': return O(prettyPath(S.fs.cwd));
+    case 'ls': case 'dir':{
+      const flags=a.filter((x,i)=>i>0&&x.startsWith('-')).join('');const longf=flags.includes('l'), all=flags.includes('a');
+      const target=a.find((x,i)=>i>0&&!x.startsWith('-'));
+      const path=target?parsePath(target):S.fs.cwd.slice();
+      if(!path) return NE(target);
+      const tv=canTraverse(path.concat(['_']));
+      if(tv==='denied') return E('ls: no se puede abrir «'+(target||'.')+'»: Permiso denegado');
+      const n=nodeAt(path); if(!n) return E('ls: no se puede acceder a «'+target+'»: No existe el archivo o el directorio');
+      let items;
+      if(n.type==='d'){if(!n.perm.includes('r'))return E('ls: no se puede abrir el directorio «'+(target||'.')+'»: Permiso denegado');items=n.items;}
+      else items={[path[path.length-1]]:n};
+      const names=Object.keys(items).filter(x=>all||!x.startsWith('.')).sort((x,y)=>x.replace(/^\./,'').localeCompare(y.replace(/^\./,'')));
+      if(!names.length) return O('');
+      if(!longf) return O(names.map(x=>items[x].type==='d'?x+'/':x).join('   '));
+      return O(names.map(x=>{const it=items[x];return permStr(it)+'  1 '+CFG.uname+' '+CFG.uname+'  '+String(sizeOf(it)).padStart(5)+'  '+(it.date||'12/01/2012 10:00')+'  '+x+(it.type==='d'?'/':'');}).join('\n'));
+    }
+    case 'cd':{
+      const t=a[1]||'~'; const path=parsePath(t); if(!path) return NE(t);
+      const tv=canTraverse(path.concat(['_'])); if(tv==='denied') return E('cd: '+t+': Permiso denegado');
+      const n=nodeAt(path); if(!n) return NE(t);
+      if(n.type!=='d') return E('cd: '+t+': No es un directorio');
+      S.fs.cwd=path; return null;
+    }
+    case 'cat': case 'type': case 'more': case 'less':{
+      if(!a[1]) return E('cat: falta el nombre del archivo');
+      const path=parsePath(a[1]); if(!path) return NE(a[1]);
+      if(canTraverse(path)==='denied') return E('cat: '+a[1]+': Permiso denegado');
+      const f=nodeAt(path); if(!f) return NE(a[1]);
+      if(f.type==='d') return E('cat: '+a[1]+': Es un directorio');
+      if(!f.perm.includes('r')) return E('cat: '+a[1]+': Permiso denegado');
+      if(f.content.startsWith('LLAVE PERSONAL')&&!S.llave.done) setTimeout(gotLlave,50);
+      if(f.ver) return catVersion(f,path);
+      if(f.bin) return O('cat: '+a[1]+': es un archivo binario (una imagen). No se puede mostrar en la terminal.');
+      return O(f.content);
+    }
+    case 'chmod':{
+      if(a.length<3) return E('chmod: faltan argumentos. Ejemplo: chmod u+r archivo');
+      const mode=a[1], path=parsePath(a[2]);
+      if(!path||!nodeAt(path)) return E('chmod: no se puede acceder a «'+a[2]+'»: No existe el archivo o el directorio');
+      if(canTraverse(path)==='denied') return E('chmod: no se puede acceder a «'+a[2]+'»: Permiso denegado');
+      const it=nodeAt(path); let p=it.perm.split('');
+      if(/^[0-7]{3}$/.test(mode)){const d=+mode[0];p=[d&4?'r':'-',d&2?'w':'-',d&1?'x':'-'];}
+      else{const m=mode.match(/^([ugoa]*)([+\-=])([rwx]+)$/);if(!m)return E('chmod: modo no válido: «'+mode+'»');
+        if(m[1]&&!/[ua]/.test(m[1])){log('chmod',{mode,file:a[2]});return O('(cambiado para el grupo/otros: a ti, como dueño, no te afecta)');}
+        const idx={r:0,w:1,x:2}; if(m[2]==='=')p=['-','-','-'];
+        for(const ch of m[3]) p[idx[ch]]=m[2]==='-'?'-':ch;}
+      it.perm=p.join('');log('chmod',{mode,file:a[2],perm:it.perm});return null;
+    }
+    case 'mv':{
+      if(a.length<3) return E('mv: faltan argumentos. Ejemplo: mv origen destino');
+      const sp=parsePath(a[1]), dp0=parsePath(a[2]);
+      if(!sp||!nodeAt(sp)) return E('mv: no se puede efectuar `stat\' sobre «'+a[1]+'»: No existe el archivo o el directorio');
+      if(!sp.length) return E('mv: no se puede mover la carpeta personal');
+      if(!dp0) return NE(a[2]);
+      let dp=dp0, dn=nodeAt(dp0);
+      if(dn&&dn.type==='d') dp=dp0.concat([sp[sp.length-1]]);
+      const parent=nodeAt(dp.slice(0,-1));
+      if(!parent||parent.type!=='d') return E('mv: no se puede mover «'+a[1]+'» a «'+a[2]+'»: No existe el directorio');
+      if(dp.join('/').startsWith(sp.join('/')+'/')) return E('mv: no se puede mover una carpeta dentro de sí misma');
+      const srcParent=nodeAt(sp.slice(0,-1)), node=srcParent.items[sp[sp.length-1]];
+      delete srcParent.items[sp[sp.length-1]]; parent.items[dp[dp.length-1]]=node;
+      log('mv',{from:sp.join('/'),to:dp.join('/'),ver:node.ver||null});return null;
+    }
+    case 'verificar': case 'checksum':
+      verificar(a[1]).then(r=>{S.termLog.push(r);save();const o=$('#termOut');if(o){o.innerHTML=S.termLog.map(l=>`<span class="${l.c}">${esc(l.t)}</span>`).join('\n');o.scrollTop=o.scrollHeight;}});
+      return {c:'c',t:'Comprobando código de verificación...'};
+    case 'sudo': return E('sudo: '+CFG.uname+' no está en el archivo sudoers. Este incidente será reportado a nullbyte.');
+    case 'rm': return E('rm: Rafa ha desactivado este comando. Aquí no se borra nada.');
+    case 'ipconfig': case 'ip': case 'ping': case 'nslookup': return E(c+': la red del servidor todavía no funciona.');
+    default: return E(c+': no se encontró la orden');
+  }
+}
+function catVersion(f,path){
+  const here=path.join('/'), atOrigin=here===M.disco.original.join('/');
+  log('cat-version',{ver:f.ver,path:here});
+  if(!atOrigin) return {c:'y',t:'cat: este archivo está en la papelera o fuera de su sitio.\nEl sistema de Rafa solo deja abrir un archivo restaurado en su carpeta y con su nombre originales.'};
+  if(f.ver==='rota') return {c:'',t:f.content};
+  return {c:'y',t:'🔒 Archivo restaurado, pero protegido por el sistema de Rafa.\nPara abrirlo hay que comprobar que es el original:  verificar CÓDIGO\n(el código de verificación está en el registro de borrados)'};
+}
+async function verificar(code){
+  const f=nodeAt(M.disco.original);
+  if(!f) return {c:'e',t:'verificar: no hay ningún archivo restaurado en '+M.disco.original.slice(1).join('/')};
+  if(!code) return {c:'e',t:'verificar: falta el código. Ejemplo: verificar 1A2B3C4D'};
+  if(f.ver==='rota'){attempt('verificar');log('verificar',{ver:f.ver,ok:false});return {c:'e',t:'verificar: el archivo está dañado (le faltan datos). Ningún código puede coincidir.'};}
+  const blob=f.ver&&M.disco.verBlobs[f.ver];
+  let res=null; if(blob){try{res=await decryptPw(blob,normAns(code));}catch(_){}}
+  attempt('verificar');log('verificar',{ver:f.ver||null,code:normAns(code),ok:!!res});
+  if(!res) return {c:'e',t:'❌ El código de verificación no coincide con este archivo.'};
+  if(res.good&&!S.disco.fragment){S.disco.fragment=true;S.frags.disco=true;S.fragText.disco=res.fragment;log('frag-shown',{mod:'disco'});toast('💾 ¡Archivo recuperado!');}
+  return {c:'',t:'✅ Código correcto. Archivo original.\n\n'+res.text};
+}
+function gotLlave(){
+  S.llave.done=true;S.llave.t=new Date().toISOString();log('llave',{});
+  toast('🔑 ¡Llave personal conseguida!');
+  S.termLog.push({c:'y',t:'\n🔑 Llave personal conseguida. Apúntala en tu tarjeta: el equipo la necesitará al final.\n   Ahora ve a la pestaña 🧩 Módulos.'});
+  buildTabs(); go('terminal');
+}
+
+/* ============ HARDWARE: servidor (operador) ============ */
+let biosScreen='off', biosTab='main';
+function renderServidor(){
+  const v=VIEW(); const H=M.hw;
+  v.innerHTML=roleBanner()+`<div class="grid g2" style="grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)">
+    <div><div class="bios" id="bios"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>🔧 Cambiar una pieza</h3>
+        <p>Si decidís cambiar una pieza, Rafa exige anotar su número de inventario. Está en una <b>etiqueta pegada junto a la pieza en la torre física</b>.</p>
+        ${S.hw.pila?'<div class="note ok">✅ Pieza cambiada.'+(S.hw.fragment?'':' Ahora hay que volver a configurar la BIOS.')+'</div>':`
+        <label for="inEtq">Número de inventario de la pieza que cambias</label><input id="inEtq" type="text" autocomplete="off" placeholder="Mira la etiqueta en la torre">
+        <label for="inRef" style="margin-top:10px">Referencia de la pieza nueva (la de la tienda)</label><input id="inRef" type="text" autocomplete="off" placeholder="Te la dirá tu equipo">
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="btnInstalar">INSTALAR PIEZA ➔</button></div><div id="instMsg" style="margin-top:10px"></div>`}
+      </div>
+      <div id="srvHints"></div>
+    </div></div>`;
+  mountHints($('#srvHints'),'hw-op',H.operador.pistas,()=>S.hw.fragment);
+  if(!S.hw.pila) $('#btnInstalar').onclick=instalar;
+  drawBios();
+}
+async function instalar(){
+  const H=M.hw, m=$('#instMsg'), e=$('#inEtq').value, r=$('#inRef').value, tk=CFG.trio?'trio':'duo';
+  attempt('instalar'); m.innerHTML='<div class="note">⏳ Comprobando...</div>';
+  const okR=await check(r,H.refHash[tk]);
+  let frag=null;
+  if(okR){try{frag=(await decryptPw(H.fragBlob[tk],normAns(e)+'|'+normAns(r))).fragment;}catch(_){}}
+  log('instalar',{etiqueta:normAns(e),ref:normAns(r),okR,okE:!!frag});
+  if(!okR){const refAny=(await check(r,H.refAny[0]))||(await check(r,H.refAny[1]));
+    m.innerHTML='<div class="note error">❌ '+(refAny?'Esa pieza vale, pero no cumple las condiciones que os ha puesto Rafa a vosotros. Revisad plazo y presupuesto.':'Esa pieza no sirve o la referencia está mal escrita. Hablad con quien tiene las tiendas.')+'</div>';return;}
+  if(!frag){m.innerHTML='<div class="note error">❌ Ese número de inventario no corresponde a la pieza averiada. ¿Habéis mirado la etiqueta correcta en la torre?</div>';return;}
+  S.hw.pila=true;S.hw.fragText=frag;log('pieza-instalada',{});toast('🔧 Pieza instalada');
+  biosScreen='off';renderServidor();
+}
+function drawBios(){
+  const b=$('#bios'); if(!b) return;
+  b.classList.toggle('black',biosScreen!=='setup');
+  if(biosScreen==='off'){
+    b.innerHTML=S.hw.fragment?`<span class="gr">nullbyte-srv está encendido y funcionando.</span>\n\nFragmento de la contraseña de administrador (módulo HARDWARE):\n\n   <span class="yl" style="font-size:1.6rem;letter-spacing:4px">${esc(S.hw.fragText)}</span>\n\nDíctaselo a tu equipo. Cada uno debe apuntarlo en su pestaña 🔑 LLAVES.`
+      :`<span class="w">Servidor apagado.</span>\n\nEs una torre vieja del garaje de Rafa.\n\n<button id="pwr">⏻ ENCENDER</button>`;
+    const p=$('#pwr'); if(p) p.onclick=()=>{log('encender');biosScreen='post';drawBios();};
+    return;
+  }
+  if(biosScreen==='post'){
+    const badClock=!S.hw.pila||!S.hw.biosDate;
+    b.innerHTML=`<span class="w">AwardBIOS v6.00PG, An Energy Star Ally</span>\nCopyright (C) 1984-2011, Award Software, Inc.\n\nMain Processor : Intel(R) Core(TM)2 Duo CPU E7500 @ 2.93GHz\nMemory Testing : 2097152K OK\n\nDetecting IDE/SATA drives ...\n  SATA 1 : WDC WD5000AAKX (500 GB)  <span class="gr">OK</span>\n\n`+
+      (badClock?`<span class="rd">CMOS checksum error - Defaults loaded</span>\n<span class="rd">CMOS battery has failed</span>\n\n`:'')+
+      `<span class="yl">Press ENTER to continue, DEL to enter SETUP</span>\n\n<button id="kEnter">[ ENTER ]</button> <button id="kDel">[ SUPR / DEL ]</button>`;
+    $('#kEnter').onclick=()=>{log('post-enter');tryBoot();};
+    $('#kDel').onclick=()=>{log('setup');biosScreen='setup';biosTab='main';drawBios();};
+    return;
+  }
+  if(biosScreen==='boot'){b.innerHTML=window.__bootText;const r=$('#kRe');if(r)r.onclick=window.__bootNext||(()=>{biosScreen='post';drawBios();});window.__bootNext=null;return;}
+  if(biosScreen==='setup'){
+    const d=S.hw.biosDate||{d:1,m:1,y:2000};
+    const tabs=['main','boot','exit'].map(t=>`<button data-bt="${t}" class="${biosTab===t?'on':''}">${{main:'Main',boot:'Boot',exit:'Exit'}[t]}</button>`).join('');
+    let body='';
+    if(biosTab==='main') body=`<span class="w">CMOS Setup Utility</span>\n\nSystem Date (dd/mm/yyyy):  <input id="bd" value="${d.d}" maxlength="2"> / <input id="bm" value="${d.m}" maxlength="2"> / <input id="by" value="${d.y}" maxlength="4">\nSystem Time            :  ${new Date().toTimeString().slice(0,8)}\n\nSATA 1                 :  WDC WD5000AAKX\nInstalled Memory       :  2048 MB\n\n<span class="yl">Escribe la fecha y ve a Exit para guardar.</span>`;
+    if(biosTab==='boot') body=`<span class="w">Boot Device Priority</span>\n\nUsa ▲ ▼ para cambiar el orden. El primero es desde donde arranca.\n<ul class="bootlist">${S.hw.boot.map((x,i)=>`<li>${i+1}. <span class="${i===0?'hl':''}">${esc(x)}</span> <button data-up="${i}">▲</button><button data-dn="${i}">▼</button></li>`).join('')}</ul>`;
+    if(biosTab==='exit') body=`<span class="w">Exit</span>\n\n<button id="saveExit">Save Changes and Exit</button>\n<button id="discExit">Discard Changes and Exit</button>`;
+    b.innerHTML=`<div class="btabs">${tabs}</div>`+body;
+    b.querySelectorAll('[data-bt]').forEach(x=>x.onclick=()=>{readDate();biosTab=x.dataset.bt;drawBios();});
+    b.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>{const i=+x.dataset.up;if(i>0){[S.hw.boot[i-1],S.hw.boot[i]]=[S.hw.boot[i],S.hw.boot[i-1]];save();drawBios();}});
+    b.querySelectorAll('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;if(i<S.hw.boot.length-1){[S.hw.boot[i+1],S.hw.boot[i]]=[S.hw.boot[i],S.hw.boot[i+1]];save();drawBios();}});
+    const se=$('#saveExit'); if(se) se.onclick=()=>{readDate();log('bios-save',{date:S.hw.biosDate,boot:S.hw.boot.slice()});
+      if(!S.hw.pila){
+        S.hw.biosDate=null;S.hw.boot=['USB','Red (PXE)','Disco duro'];save();
+        window.__bootText=`<span class="w">Guardando cambios... reiniciando...</span>\n\n...\n\nAwardBIOS v6.00PG\n<span class="rd">CMOS checksum error - Defaults loaded</span>\n<span class="rd">CMOS battery has failed</span>\n\n<span class="yl">Vaya. La configuración ha desaparecido otra vez.</span>\n\n<button id="kRe">[ CONTINUAR ]</button>`;
+        biosScreen='boot';drawBios();return;}
+      biosScreen='post';drawBios();};
+    const de=$('#discExit'); if(de) de.onclick=()=>{biosScreen='post';drawBios();};
+  }
+}
+function readDate(){const bd=$('#bd'); if(!bd) return;
+  S.hw.biosDate={d:parseInt(bd.value)||1,m:parseInt($('#bm').value)||1,y:parseInt($('#by').value)||2000};save();}
+function tryBoot(){
+  let t=''; const now=new Date(); const d=S.hw.biosDate;
+  const dateOk=d&&Math.abs(new Date(d.y,d.m-1,d.d)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))<=3*864e5;
+  const first=S.hw.boot[0];
+  if(first!=='Disco duro'){
+    t=first==='USB'?`<span class="w">Booting from USB...</span>\n<span class="rd">No bootable USB device found.</span>\n\n<span class="w">Booting from Red (PXE)...</span>\nIntel(R) Boot Agent GE v1.3.21\n<span class="rd">PXE-E61: Media test failure, check cable</span>\n<span class="rd">PXE-M0F: Exiting Intel Boot Agent.</span>\n\n<span class="rd">Reboot and Select proper Boot device</span>`
+      :`<span class="w">Booting from Red (PXE)...</span>\n<span class="rd">PXE-E61: Media test failure, check cable</span>\n\n<span class="rd">Reboot and Select proper Boot device</span>`;
+    attempt('boot');log('boot-fail',{why:'orden',first});
+  } else if(!S.hw.pila||!dateOk){
+    const shown=d?`${String(d.d).padStart(2,'0')}/${String(d.m).padStart(2,'0')}/${d.y}`:'01/01/2000';
+    t=`<span class="w">Booting from Disco duro...</span>\nGRUB loading.\nLinux 3.2.0-nullbyte ...\n[  0.82] rafa-check: comprobando reloj del sistema\n[  0.83] rafa-check: fecha del sistema = ${shown}\n<span class="rd">[  0.83] rafa-check: ERROR: la fecha no es la de hoy. Un servidor con la hora mal</span>\n<span class="rd">         rompe los registros y los certificados. Arranque detenido.</span>\n[  0.84] -- nullbyte`;
+    attempt('boot');log('boot-fail',{why:S.hw.pila?'fecha':'pila',date:shown});
+  } else {
+    S.hw.booted=true;S.hw.fragment=true;S.frags.hw=true;S.fragText.hw=S.hw.fragText;log('boot-ok',{});
+    t=`<span class="w">Booting from Disco duro...</span>\nGRUB loading.\nLinux 3.2.0-nullbyte ...\n[  0.82] rafa-check: reloj correcto\n[  1.20] montando /dev/sda1 ... ok\n[  2.04] iniciando servicios ... ok\n\n<span class="gr">nullbyte-srv login: _</span>\n\n<span class="yl">¡El servidor ha arrancado!</span>`;
+    toast('✅ ¡Servidor arrancado!');
+    window.__bootText=t+`\n\n<button id="kRe">[ VER FRAGMENTO ]</button>`;window.__bootNext=()=>{biosScreen='off';renderServidor();};
+    biosScreen='boot';drawBios();return;
+  }
+  window.__bootText=t+`\n\n<button id="kRe">[ REINICIAR ]</button>`;biosScreen='boot';drawBios();
+}
+
+/* ============ HARDWARE: manual (experto) y compras ============ */
+function renderManual(){
+  const v=VIEW();const H=M.hw.experto;
+  v.innerHTML=roleBanner()+`<div class="grid g2" style="grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr)">
+  <div><h2>📘 Árbol de averías de Rafa</h2><p>Tu operador/a te leerá lo que sale en la pantalla del servidor. Busca el mensaje aquí.</p>
+    <ul class="tree">${H.arbol.map(n=>`<li><b>${esc(n.si)}</b><br>${n.msgs.map(m=>`<span class="msg">${esc(m)}</span>`).join(' ')}<br>➔ ${n.entonces}</li>`).join('')}</ul></div>
+  <div class="grid" style="align-content:start"><h3>📌 Notas de Rafa</h3>${H.notas.map(n=>`<div class="postit">${n}</div>`).join('')}<div id="manHints"></div></div></div>`;
+  mountHints($('#manHints'),'hw-exp',H.pistas,()=>S.frags.hw);
+}
+function renderTiendas(){
+  const v=VIEW();const H=M.hw.compras;
+  const encg=CFG.trio?H.encargoTrio:H.encargoDuo;
+  v.innerHTML=roleBanner()+`<div class="grid g2"><div class="card yellow"><h3>📝 Encargo de Rafa</h3>${encg}</div>
+  <div class="card"><h3>🛒 Tiendas</h3><p>Rafa compraba aquí. Se abren en otra pestaña del navegador:</p><div class="grid" style="gap:10px">${H.tiendas.map(t=>`<a href="${esc(t.url)}" target="_blank" rel="noopener" class="btn secondary">${esc(t.nombre)} ↗</a>`).join('')}</div>
+  <p style="margin-top:12px">Cuando elijáis la pieza, dale la <b>referencia</b> a tu operador/a: es quien la instala.</p></div></div><div id="tiHints"></div>`;
+  mountHints($('#tiHints'),'hw-inv',H.pistas,()=>S.frags.hw);
+}
+
+/* ============ DISCO ============ */
+function renderCopia(){
+  const v=VIEW();
+  v.innerHTML=roleBanner()+`<div class="card yellow"><h3>💾 La copia del disco de Rafa</h3>
+  <p>Rafa hizo una copia de su disco antes de que el servidor se estropeara. Está en tu terminal, en la carpeta <code>copia_disco_rafa</code>.</p>
+  <p>Algo importante se borró. Tu equipo sabe qué archivo es y cómo recuperarlo. Tú eres quien escribe los comandos.</p>
+  <button class="btn primary" id="toTerm">IR A LA TERMINAL ➔</button></div>`;
+  $('#toTerm').onclick=()=>go('terminal');
+}
+function renderRecup(){
+  const v=VIEW();const D=M.disco.experto;
+  v.innerHTML=roleBanner()+`<h2>📘 Manual de recuperación de Rafa</h2><p>Tu operador/a tiene la copia del disco. Tú sabes cómo se recupera un archivo: díctale los pasos.</p>
+  <div class="grid g2">${D.fichas.map(f=>`<div class="card" ${f.w?'style="grid-column:1/-1"':''}><h3>${f.t}</h3>${f.h}</div>`).join('')}</div><div id="recHints"></div>`;
+  mountHints($('#recHints'),'disco-exp',D.pistas,()=>S.frags.disco);
+}
+function renderRegistro(){
+  const v=VIEW();const D=M.disco.investigador;
+  v.innerHTML=roleBanner()+`<div class="grid g2">
+  <div class="card yellow"><h3>📝 Encargo de Rafa</h3>${CFG.trio?D.encargoTrio:D.encargoDuo}</div>
+  <div class="card"><h3>🗒️ Registro de borrados</h3><p>Rafa imprimía el registro de todo lo que borraba. Está <b>en papel, dentro del sobre</b> que os ha dado Albert.</p>
+  <p>Con el encargo y el registro sabrás <b>qué archivo</b> buscáis, su <b>ruta original</b>, su <b>tamaño</b>, su <b>fecha y hora</b> y su <b>código de verificación</b>. Pásaselo a tu equipo.</p></div></div><div id="regHints"></div>`;
+  mountHints($('#regHints'),'disco-inv',D.pistas,()=>S.frags.disco);
+}
+
+/* ============ llaves y entrega ============ */
+function renderLlaves(){
+  const v=VIEW();
+  const fragRow=([k,n])=>{
+    if(!M[k]) return `<div class="row"><b>${n}:</b> <span class="pill">🔒</span></div>`;
+    if(S.fragText[k]) return `<div class="row"><b>${n}:</b> <span class="keybox">${esc(S.fragText[k])}</span></div>`;
+    return `<div class="row"><b>${n}:</b> <input id="fr-${k}" type="text" style="width:9em" placeholder="Te lo dictará el operador/a"> <button class="btn sm success" data-frag="${k}">COMPROBAR</button></div><div id="fm-${k}"></div>`;
+  };
+  v.innerHTML=`<div class="grid g2">
+    <div class="card"><h3>🔑 Tu llave personal</h3>${S.llave.done?'<div class="note ok">✅ Conseguida. Apúntala en tu tarjeta: el equipo la necesitará al final.</div><p style="margin-top:10px"><span class="keybox">'+esc(CFG.llave.palabra)+'</span></p>':'<div class="note warn">⏳ Todavía no. Está en la 💻 Terminal.</div>'}</div>
+    <div class="card"><h3>🧩 Fragmentos del equipo</h3><p>La contraseña de administrador tiene 4 fragmentos, uno por módulo. Apunta aquí los que consiga tu equipo.</p>
+      <div class="grid" style="gap:10px">${MODS.map(fragRow).join('')}</div></div>
+    <div class="card violet"><h3>📥 Entrega</h3><p>Al terminar la clase descarga tu partida y súbela. Es tu entrega y también tu partida guardada.</p>
+      <button class="btn primary" id="btnExport">📥 DESCARGAR PARTIDA</button>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800">🧹 Empezar de cero</summary>
+      <p>Borra tu partida de este ordenador. No se puede deshacer. Escribe <b>BORRAR</b> para confirmar.</p>
+      <div class="row"><input id="rstTxt" type="text" style="width:9em" autocomplete="off"><button class="btn sm danger" id="btnRst">BORRAR PARTIDA</button></div></details></div></div>`;
+  v.querySelectorAll('[data-frag]').forEach(b=>b.onclick=async()=>{const k=b.dataset.frag, val=$('#fr-'+k).value;attempt('frag-'+k);
+    $('#fm-'+k).innerHTML='<div class="note">⏳ Comprobando...</div>';
+    let ok=false; try{await decryptPw(M[k].fragCheck,normAns(val));ok=true;}catch(_){}
+    log('fragmento',{mod:k,ok,val:normAns(val)});
+    if(ok){S.frags[k]=new Date().toISOString();S.fragText[k]=normAns(val);save();toast('🧩 Fragmento guardado');renderLlaves();}
+    else $('#fm-'+k).innerHTML='<div class="note error">❌ Ese no es el fragmento.</div>';});
+  $('#btnExport').onclick=exportar;
+  $('#btnRst').onclick=()=>{if($('#rstTxt').value.trim().toUpperCase()!=='BORRAR')return;
+    try{localStorage.removeItem('archivo_rafa_v3_'+CFG.uid);}catch(e){} location.reload();};
+}
+function exportar(){
+  S.exported=new Date().toISOString();log('export');
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='archivo_rafa_'+CFG.uname+'_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+</script>
+</body>
+</html>

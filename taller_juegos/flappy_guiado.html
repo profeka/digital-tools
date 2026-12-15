@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="antiquewhite">
+<meta name="theme-color" content="#87f2ff">
+<title>Juego guiado 1 · Flappy Bird · Taller de juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111; --paper:#fffdf5; --sky:#87f2ff; --green:#78dc52; --yellow:#fff609; --orange:#ff8135; --pink:#ff93c4; --blue:#003fad; --purple:#8e2ec4; --ok:#15803d; --bad:#dc2626;
+    --font:'Space Grotesk', system-ui, sans-serif; --pixel:'Pixelify Sans', 'Space Grotesk', sans-serif; --mono:'JetBrains Mono', Consolas, monospace;
+    --b:3px solid var(--ink); --sh:4px 4px 0 var(--ink); --r:10px; --menu-w:300px; --lib-w:min(400px, 34vw);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ font-family:var(--font); color:var(--ink); background:var(--sky); background-image:radial-gradient(circle at 20px 20px, rgba(255,255,255,.55) 0 7px, transparent 8px), radial-gradient(circle at 70px 46px, rgba(255,255,255,.4) 0 10px, transparent 11px); background-size:140px 90px; min-height:100vh; transition:padding .25s ease; }
+  button, input, textarea, select{ font:inherit; color:inherit; }
+  code{ font-family:var(--mono); font-size:.9em; background:#fff8b0; border:1.5px solid var(--ink); border-radius:4px; padding:0 4px; }
+
+  header{ position:sticky; top:0; z-index:20; background:var(--yellow); border-bottom:var(--b); padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  header h1{ font-family:var(--pixel); font-size:24px; margin:0; line-height:1.1; }
+  header small{ display:block; font-weight:600; font-size:13px; }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .btn{ border:var(--b); border-radius:var(--r); background:#fff; box-shadow:3px 3px 0 var(--ink); padding:7px 12px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .btn.go{ background:var(--green); } .btn.alt{ background:#fff; } .btn.pk{ background:var(--pink); } .btn.on{ background:var(--orange); }
+  .btn[disabled]{ opacity:.4; cursor:default; }
+  .pill{ border:2px solid var(--ink); border-radius:999px; padding:2px 10px; font-weight:700; font-size:13px; background:#fff; }
+  #clave{ border:var(--b); border-radius:var(--r); padding:7px 10px; width:210px; background:#fff; }
+
+  main{ max-width:1400px; margin:0 auto; padding:16px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:1000px){ main{ grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); align-items:start; } }
+  .card{ background:var(--paper); border:var(--b); border-radius:14px; box-shadow:var(--sh); padding:16px; }
+  h2{ font-family:var(--pixel); font-size:26px; margin:0; }
+  h3{ margin:16px 0 6px; font-size:17px; }
+  .titulo{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .nav{ display:flex; gap:6px; align-items:center; font-family:var(--mono); font-weight:700; }
+  .nav button{ border:var(--b); border-radius:8px; background:#fff; font-weight:700; padding:2px 10px; cursor:pointer; }
+  .nav button[disabled]{ opacity:.35; cursor:default; }
+  .explica{ font-size:16px; line-height:1.55; }
+  .explica p{ margin:8px 0; }
+  .nuevos{ margin-top:10px; padding:8px 10px; border:2px dashed var(--ink); border-radius:10px; background:#fff; font-size:14px; }
+  .nuevos b{ font-family:var(--pixel); }
+  .nuevos button{ font-family:var(--mono); font-weight:700; font-size:13px; border:2px solid var(--ink); border-radius:6px; background:#fff8b0; padding:1px 7px; margin:2px 3px; cursor:pointer; }
+
+  .caja{ border:var(--b); border-radius:12px; padding:12px 14px; margin-top:14px; background:#fff; }
+  .caja.prueba{ background:#ecfccb; }
+  .caja.preg{ background:#fff0f7; }
+  .caja h4{ margin:0 0 6px; font-family:var(--pixel); font-size:18px; }
+  .check{ display:flex; gap:10px; align-items:flex-start; font-weight:600; cursor:pointer; }
+  .check input{ width:22px; height:22px; accent-color:var(--ok); flex:none; margin-top:2px; }
+  .opcion{ display:block; width:100%; text-align:left; border:2px solid var(--ink); border-radius:8px; background:#fff; padding:8px 10px; margin:6px 0; cursor:pointer; font-weight:500; }
+  .opcion.bien{ background:#bbf7d0; } .opcion.mal{ background:#fecaca; }
+  .feedback{ margin-top:6px; font-size:14.5px; line-height:1.45; }
+  .feedback.bien{ color:var(--ok); font-weight:700; }
+
+  .sim{ display:grid; gap:10px; }
+  .pantalla{ position:relative; border:var(--b); border-radius:12px; overflow:hidden; background:#000; box-shadow:var(--sh); aspect-ratio:4/3; cursor:pointer; }
+  canvas{ width:100%; height:100%; image-rendering:pixelated; display:block; }
+  .ayuda-sim{ font-size:13px; font-weight:600; }
+  .controles{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); }
+  .control{ border:2px solid var(--ink); border-radius:10px; padding:6px 10px; background:#fff; }
+  .control label{ display:flex; justify-content:space-between; font-family:var(--mono); font-weight:700; font-size:13px; }
+  .control input{ width:100%; accent-color:var(--purple); }
+  .pestanas{ display:flex; gap:6px; margin:14px 0 0; }
+  .pestanas button{ border:var(--b); border-bottom:0; border-radius:10px 10px 0 0; background:#fff; padding:6px 12px; font-weight:700; cursor:pointer; }
+  .pestanas button.on{ background:#1e1b2e; color:#fff; }
+  pre.codigo{ margin:0; background:#1e1b2e; color:#f4f4f5; border:var(--b); border-radius:0 12px 12px 12px; padding:12px 14px; font-family:var(--mono); font-size:13.5px; line-height:1.55; overflow:auto; max-height:420px; white-space:pre; }
+  pre.codigo .k{ color:#f472b6; font-weight:700; } pre.codigo .s{ color:#a3e635; } pre.codigo .n{ color:#fbbf24; } pre.codigo .c{ color:#94a3b8; font-style:italic; } pre.codigo .f{ color:#67e8f9; }
+  pre.codigo .nuevo{ background:rgba(250,204,21,.18); display:inline-block; width:100%; }
+  .copiar{ float:right; font-size:12px; border:2px solid #fff; background:transparent; color:#fff; border-radius:6px; padding:1px 8px; cursor:pointer; position:sticky; top:0; }
+
+  /* panel izquierdo: pasos */
+  #pasos{ position:fixed; top:0; left:0; bottom:0; width:var(--menu-w); z-index:30; background:var(--paper); border-right:var(--b); box-shadow:6px 0 0 var(--ink); overflow:auto; transform:translateX(-110%); transition:transform .25s ease; padding:0 0 16px; }
+  body.menu-on #pasos{ transform:none; }
+  @media (min-width:1000px){ body.menu-on{ padding-left:var(--menu-w); } }
+  .phead{ background:var(--green); border-bottom:var(--b); padding:12px 14px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .phead h3{ margin:0; font-family:var(--pixel); font-size:22px; }
+  .phead small{ font-weight:600; }
+  .cerrar{ border:2px solid var(--ink); background:#fff; border-radius:8px; font-weight:700; cursor:pointer; padding:2px 9px; }
+  #listaPasos{ list-style:none; margin:12px; padding:0; display:grid; gap:8px; }
+  #listaPasos li{ border:2px solid var(--ink); border-radius:10px; background:#fff; padding:8px 10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-weight:600; box-shadow:2px 2px 0 var(--ink); }
+  #listaPasos li.cur{ background:var(--yellow); }
+  #listaPasos li .est{ font-family:var(--mono); }
+  .resumen{ margin:0 12px; font-size:14px; border:2px dashed var(--ink); border-radius:10px; padding:8px 10px; background:#fff; }
+
+  /* panel derecho: cuaderno */
+  #cuaderno{ position:fixed; top:0; right:0; bottom:0; width:var(--lib-w); z-index:30; background:#fffbe6; border-left:var(--b); box-shadow:-6px 0 0 var(--ink); transform:translateX(110%); transition:transform .25s ease; display:flex; flex-direction:column; }
+  body.lib-on #cuaderno{ transform:none; }
+  @media (min-width:1000px){ body.lib-on{ padding-right:var(--lib-w); } }
+  #cuaderno .phead{ background:var(--pink); }
+  #cuadernoCont{ overflow:auto; padding:8px 14px 20px; }
+  .cmd{ border:2px solid var(--ink); border-radius:10px; background:#fff; padding:8px 10px; margin:10px 0; box-shadow:2px 2px 0 var(--ink); }
+  .cmd.nuevo{ background:#ecfccb; }
+  .cmd.flash{ outline:4px solid var(--orange); }
+  .cmd b{ font-family:var(--mono); }
+  .cmd .tag{ font-size:11px; font-weight:700; border:1.5px solid var(--ink); border-radius:999px; padding:0 6px; margin-left:6px; background:var(--yellow); }
+  .cmd pre{ margin:6px 0; background:#1e1b2e; color:#f4f4f5; border-radius:6px; padding:5px 8px; font-family:var(--mono); font-size:12.5px; white-space:pre-wrap; }
+  .cmd p{ margin:0; font-size:14px; line-height:1.45; }
+  .lgrupo{ font-family:var(--pixel); font-size:17px; margin-top:14px; }
+  @media (max-width:999px){ #pasos, #cuaderno{ width:100%; } }
+
+  /* hazlo tuyo y entrega */
+  .cambio{ border:2px solid var(--ink); border-radius:10px; padding:8px 10px; margin:8px 0; background:#fff; }
+  .cambio textarea{ width:100%; margin-top:6px; border:2px solid var(--ink); border-radius:8px; padding:6px 8px; min-height:54px; display:none; }
+  .cambio.on textarea{ display:block; }
+  .cambio.on{ background:#ecfccb; }
+  #enlace{ width:100%; border:var(--b); border-radius:var(--r); padding:8px 10px; margin-top:6px; }
+  .estadoEntrega{ margin-top:10px; font-size:14.5px; }
+  .estadoEntrega li{ margin:3px 0; }
+  #aviso{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:10px; font-weight:700; display:none; z-index:50; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🐦 Juego guiado 1 · Flappy Bird</h1>
+    <small>Taller de juegos · MakeCode Arcade en Python <span id="ver"></span></small>
+  </div>
+  <div class="row">
+    <input id="clave" placeholder="Nombre en clave (Lovelace 1843)" autocomplete="off" spellcheck="false" aria-label="Tu nombre en clave"><span class="pill" id="claveOk">—</span>
+    <button class="btn alt" id="btnMenu">🧭 Pasos <span id="menuN"></span></button>
+    <button class="btn alt" id="btnLib">📒 Cuaderno <span id="libN"></span></button>
+    <button class="btn go" id="btnIrEntrega">📦 Entrega</button>
+  </div>
+</header>
+
+<aside id="pasos" aria-label="Pasos">
+  <div class="phead"><div><h3>Los pasos</h3><small>Un paso, una pieza del juego</small></div><button class="cerrar" id="cerrarPasos">✕</button></div>
+  <ul id="listaPasos"></ul>
+  <div class="resumen" id="resumen"></div>
+</aside>
+
+<aside id="cuaderno" aria-label="Cuaderno de MakeCode">
+  <div class="phead"><div><h3>Cuaderno de MakeCode</h3><small>Lo que has usado hasta este paso</small></div><button class="cerrar" id="cerrarLib">✕</button></div>
+  <div id="cuadernoCont"></div>
+</aside>
+
+<main>
+  <section class="card" id="izq">
+    <div class="titulo"><h2 id="tituloPaso"></h2><div class="nav"><button id="prev">◀</button><span id="pos"></span><button id="next">▶</button></div></div>
+    <div class="explica" id="explica"></div>
+    <div id="nuevos"></div>
+    <div id="bloquePaso"></div>
+  </section>
+  <section class="card" id="der">
+    <div class="sim" id="simBox">
+      <h3 style="margin:0">🎮 Míralo funcionar</h3>
+      <div class="pantalla" id="pantalla" tabindex="0" title="Haz clic o pulsa espacio para saltar"><canvas id="lienzo" width="160" height="120"></canvas></div>
+      <div class="ayuda-sim" id="ayudaSim"></div>
+      <div class="controles" id="controles"></div>
+    </div>
+    <div class="pestanas"><button id="tabNuevo" class="on">✨ Nuevo en este paso</button><button id="tabTodo">📄 Todo hasta aquí</button></div>
+    <pre class="codigo" id="codigo"></pre>
+  </section>
+</main>
+<div id="aviso"></div>
+
+<script>
+const CLAVES_OK = new Set([1066741282,1574299214,1318215664,3084251019,2242876587,1510821650,2863156260,1940476261,1207124018,1187181605,734429838,2444891948,4272363841,3059389584,1566856853,2400599778,2423203462,3458029158,3656231922,2293310519]);
+function claveKey(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+function hashClave(t){ let h = 0x811c9dc5; for (let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+function claveValida(t){ const k = claveKey(t); return !!k && CLAVES_OK.has(hashClave(k)); }
+/* «lovelace1843» → «Lovelace 1843» */
+function bonitaClave(t){ const k = claveKey(t), m = k.match(/^([a-z]+)(\d+)$/); return m ? m[1][0].toUpperCase() + m[1].slice(1) + ' ' + m[2] : String(t||''); }
+
+/* ===================== ¿Quién eres? =====================
+   Elegir el nombre en clave con dos clics (personaje + año) en lugar de escribirlo.
+   El año hace de PIN: se comprueba con la huella, así que solo vale la pareja correcta.
+   Lo usan la Máquina Analítica, el Laberinto y el Taller de juegos. */
+const QUIEN_PERSONAJES = [
+  ['lovelace','Ada','Lovelace'], ['babbage','Charles','Babbage'], ['turing','Alan','Turing'], ['hopper','Grace','Hopper'],
+  ['boole','George','Boole'], ['vonneumann','John','von Neumann'], ['pascal','Blaise','Pascal'], ['leibniz','Gottfried','Leibniz'],
+  ['jacquard','Joseph-Marie','Jacquard'], ['hollerith','Herman','Hollerith'], ['zuse','Konrad','Zuse'], ['shannon','Claude','Shannon'],
+  ['bernerslee','Tim','Berners-Lee'], ['ritchie','Dennis','Ritchie'], ['hamilton','Margaret','Hamilton'], ['johnson','Katherine','Johnson'],
+  ['napier','John','Napier'], ['lamarr','Hedy','Lamarr'], ['jennings','Jean','Jennings'], ['torresquevedo','Leonardo','Torres Quevedo'],
+].sort((a, b) => a[2].localeCompare(b[2], 'es'));
+const QUIEN_ANIOS = [1614,1642,1679,1804,1822,1843,1854,1890,1912,1936,1941,1942,1945,1946,1948,1952,1962,1969,1972,1989];
+function quienBonito(k){ const p = QUIEN_PERSONAJES.find(x => k.startsWith(x[0])); return p ? p[2] + ' ' + k.slice(p[0].length) : k; }
+
+function abrirQuien(alElegir, opciones){
+  opciones = opciones || {};
+  const viejo = document.getElementById('quienFondo'); if (viejo) viejo.remove();
+  const f = document.createElement('div'); f.id = 'quienFondo';
+  f.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px';
+  const caja = 'background:var(--panel, #fffdf5);color:var(--ink, #111);border:3px solid var(--ink, #111);border-radius:14px;box-shadow:6px 6px 0 var(--ink, #111);max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;font-family:var(--font, system-ui, sans-serif)';
+  const boton = 'border:2px solid var(--ink, #111);border-radius:10px;background:#fff;color:#111;padding:8px 10px;cursor:pointer;font:inherit;text-align:left;line-height:1.2';
+  let elegido = null;
+  const pinta = () => {
+    f.innerHTML = `<div style="${caja}" role="dialog" aria-modal="true" aria-labelledby="quienTit">
+      <h2 id="quienTit" style="margin:0 0 4px;font-size:24px">${elegido ? '🔢 ¿Cuál es tu año?' : '👤 ¿Quién eres?'}</h2>
+      <p style="margin:0 0 12px;font-size:14.5px">${opciones.motivo ? opciones.motivo + ' ' : ''}${elegido ? `Eres <b>${elegido[1]} ${elegido[2]}</b>. Ahora toca el año que viene en tu tarjeta.` : 'Toca el personaje de tu tarjeta. Después te pediremos el año.'}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${elegido ? 90 : 150}px,1fr));gap:8px">${elegido
+        ? QUIEN_ANIOS.map(a => `<button data-a="${a}" style="${boton};text-align:center;font-weight:700;font-size:17px">${a}</button>`).join('')
+        : QUIEN_PERSONAJES.map(p => `<button data-k="${p[0]}" style="${boton}"><b style="font-size:15.5px">${p[2]}</b><br><span style="font-size:12.5px;opacity:.75">${p[1]}</span></button>`).join('')}</div>
+      <div id="quienMsg" style="min-height:22px;margin-top:10px;font-weight:700;color:#b91c1c"></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:6px">
+        ${elegido ? `<button id="quienAtras" style="${boton}">◀ Cambiar personaje</button>` : '<span></span>'}
+        <button id="quienCerrar" style="${boton}">${opciones.obligatorio ? 'Lo escribo yo' : 'Cerrar'}</button>
+      </div></div>`;
+    f.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { elegido = QUIEN_PERSONAJES.find(p => p[0] === b.dataset.k); pinta(); });
+    f.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const k = elegido[0] + b.dataset.a;
+      if (claveValida(k)){ f.remove(); alElegir(k, quienBonito(k)); }
+      else { b.style.background = '#fecaca'; f.querySelector('#quienMsg').textContent = 'Ese no es tu año: mira bien tu tarjeta.'; }
+    });
+    const at = f.querySelector('#quienAtras'); if (at) at.onclick = () => { elegido = null; pinta(); };
+    f.querySelector('#quienCerrar').onclick = () => f.remove();
+  };
+  pinta();
+  f.addEventListener('click', ev => { if (ev.target === f && !opciones.obligatorio) f.remove(); });
+  document.body.appendChild(f);
+}
+function quienGuardado(){
+  const prueba = [];
+  try { prueba.push(localStorage.getItem('ccom_quien')); } catch(_){}
+  try { prueba.push((JSON.parse(localStorage.getItem('maquina_analitica_v1')) || {}).nombre); } catch(_){}
+  try { prueba.push((JSON.parse(localStorage.getItem('laberinto_python_v1')) || {}).usuario); } catch(_){}
+  for (const k of prueba) if (k && claveValida(k)) return claveKey(k);
+  return '';
+}
+/* Pone un botón «👤» junto al campo del nombre en clave. Al elegir, rellena el campo y avisa a la página
+   como si lo hubieran escrito. Si al entrar no hay un nombre válido, pregunta solo. */
+function engancharQuien(inputId, opciones){
+  const inp = document.getElementById(inputId); if (!inp) return;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '👤 ¿Quién eres?'; b.className = 'btn alt'; b.id = 'btnQuien';
+  b.title = 'Elige tu nombre en clave con dos clics';
+  const ok = opciones && opciones.despuesDe ? document.getElementById(opciones.despuesDe) : inp; (ok || inp).after(b);
+  const poner = (k, bonito) => { inp.value = bonito; inp.dispatchEvent(new Event('input', { bubbles:true })); inp.dispatchEvent(new Event('change', { bubbles:true })); };
+  b.onclick = () => abrirQuien(poner);
+  /* Si otra web (Máquina, Laberinto…) ya sabe quién eres, se usa ese nombre sin preguntar */
+  if (!claveValida(inp.value)){ const k = quienGuardado(); if (k) setTimeout(() => poner(k, quienBonito(k)), 0); }
+  inp.addEventListener('input', () => { if (claveValida(inp.value)) try { localStorage.setItem('ccom_quien', claveKey(inp.value)); } catch(_){} });
+  window.preguntarQuien = motivo => abrirQuien(poner, { motivo });
+  if (!(opciones && opciones.noPreguntar)) setTimeout(() => { if (!claveValida(inp.value) && !document.getElementById('quienFondo')) abrirQuien(poner, { motivo:'Para guardar tu partida necesitamos saber quién eres.' }); }, 400);
+}
+
+const SAL = 'taller-juegos-ccom-2027';
+const VERSION = 'AntiqueWhite', VERSION_NUM = 2;
+const LS = 'taller_juegos_flappy_v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+function aviso(t){ const a = $('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', 1800); }
+
+/* ======================= Parámetros que el alumno toca ======================= */
+const P0 = { x:40, ay:300, salto:-110, hueco:40, vel:-50, intervalo:1500 };
+const CONTROLES = {
+  x:{ nombre:'pajaro.x', min:10, max:140, paso:1 },
+  ay:{ nombre:'pajaro.ay', min:50, max:700, paso:10 },
+  salto:{ nombre:'FUERZA_SALTO', min:-220, max:-40, paso:5 },
+  hueco:{ nombre:'HUECO', min:20, max:80, paso:2 },
+  vel:{ nombre:'VELOCIDAD', min:-140, max:-20, paso:5 },
+  intervalo:{ nombre:'intervalo (ms)', min:700, max:3000, paso:100 },
+};
+
+/* ======================= Código de cada paso ======================= */
+const PAJARO_IMG = `. . . . 5 5 5 5 . . . .
+. . 5 5 5 5 5 5 5 5 . .
+. 5 5 5 5 5 1 1 5 5 5 .
+5 5 5 5 5 1 f 1 5 5 5 .
+5 5 5 5 5 1 1 1 5 4 4 4
+. 5 5 5 5 5 5 5 5 4 4 .
+. . 5 5 5 5 5 5 5 5 . .
+. . . . 5 5 5 5 . . . .`;
+const ind = (t, n) => t.split('\n').map(l => ' '.repeat(n) + l).join('\n');
+const COD = {
+  1: p => `# Paso 1 · El pájaro
+scene.set_background_color(9)
+pajaro = sprites.create(img("""
+${ind(PAJARO_IMG, 4)}
+"""), SpriteKind.player)
+pajaro.x = ${p.x}`,
+  2: p => `# Paso 2 · Gravedad y salto
+pajaro.ay = ${p.ay}
+FUERZA_SALTO = ${p.salto}
+
+def saltar():
+    pajaro.vy = FUERZA_SALTO
+controller.A.on_event(ControllerButtonEvent.PRESSED, saltar)`,
+  3: p => `# Paso 3 · Suelo y techo
+def comprobar_bordes():
+    if pajaro.bottom >= 120:
+        game.over(False)
+    if pajaro.top < 0:
+        pajaro.top = 0
+        pajaro.vy = 0
+game.on_update(comprobar_bordes)`,
+  4: (p, n) => `# Paso 4 · Los tubos
+HUECO = ${p.hueco}
+VELOCIDAD = ${p.vel}
+
+def crear_tubo(alto):
+    dibujo = image.create(16, alto)
+    dibujo.fill(7)
+    tubo = sprites.create(dibujo, SpriteKind.enemy)
+    tubo.vx = VELOCIDAD
+    tubo.left = 155
+    tubo.lifespan = 4000
+    return tubo
+
+def crear_tubos():
+    centro = randint(30, 90)
+    arriba = crear_tubo(centro - HUECO // 2)
+    arriba.top = 0
+    abajo = crear_tubo(120 - (centro + HUECO // 2))
+    abajo.bottom = 120` + (n >= 6 ? '\n' + MARCA : '') + `
+game.on_update_interval(${p.intervalo}, crear_tubos)`,
+  5: p => `# Paso 5 · Chocar
+def chocar(jugador, tubo):
+    game.over(False)
+sprites.on_overlap(SpriteKind.player, SpriteKind.enemy, chocar)`,
+  6: p => `# Paso 6 · Los puntos
+info.set_score(0)
+
+def pasar_hueco(jugador, marca):
+    info.change_score_by(1)
+    marca.destroy()
+sprites.on_overlap(SpriteKind.player, SpriteKind.food, pasar_hueco)`,
+};
+const MARCA = `    # paso 6: marca invisible en el hueco
+    marca = sprites.create(image.create(4, HUECO), SpriteKind.food)
+    marca.image.fill(1)
+    marca.set_flag(SpriteFlag.INVISIBLE, True)
+    marca.left = 163
+    marca.y = centro
+    marca.vx = VELOCIDAD
+    marca.lifespan = 4000`;
+function codigoNuevo(n, p){
+  if (n === 6) return `# Paso 6 · Los puntos
+# 1) Dentro de crear_tubos, al final (antes de game.on_update_interval):
+${MARCA}
+
+# 2) Al final del programa:
+` + COD[6](p).split('\n').slice(1).join('\n');
+  return COD[n] ? COD[n](p, n) : '';
+}
+function codigoTodo(n, p){ const t = []; for (let i = 1; i <= Math.min(n, 6); i++) t.push(COD[i](p, n)); return t.join('\n\n'); }
+
+/* ======================= Los pasos ======================= */
+const PASOS = [
+  { titulo:'Paso 0 · Prepara MakeCode', controles:[], cmds:[],
+    explica:`<p>Vas a construir un <b>Flappy Bird</b> en MakeCode Arcade, escribiendo en <b>Python</b>. A la derecha verás cómo tiene que quedar cada paso.</p>
+      <ol><li>Abre <a href="https://arcade.makecode.com" target="_blank" rel="noopener">arcade.makecode.com</a> y pulsa <b>Nuevo proyecto</b>. Ponle de nombre <code>flappy</code> y tu nombre en clave.</li>
+      <li>Arriba, cambia de <b>Bloques</b> a <b>Python</b>. Borra lo que haya escrito.</li>
+      <li>El simulador de la izquierda es tu juego: se reinicia solo cada vez que cambias el código.</li>
+      <li>Para entregar, el botón <b>Compartir</b> te da un enlace. Lo necesitarás al final.</li></ol>`,
+    funciona:'Tengo un proyecto nuevo y vacío en la pestaña Python de MakeCode.' },
+  { titulo:'Paso 1 · El pájaro', controles:['x'], cmds:['fondo','sprite','img','xy'],
+    explica:`<p>Un <b>sprite</b> es un personaje del juego. En Python es una <b>variable</b> como las del Taller, pero en vez de un número guarda un objeto entero: su dibujo, su posición y su velocidad.</p>
+      <p>El dibujo se escribe con números de colores (el <code>5</code> es amarillo, el <code>.</code> es transparente). Mueve el control <code>pajaro.x</code> y mira cómo cambia el código.</p>`,
+    funciona:'Veo el pájaro amarillo sobre el fondo azul.',
+    preg:{ q:'¿Qué línea cambiarías para que el pájaro salga más a la derecha?', ops:['pajaro.x = 40', 'scene.set_background_color(9)', 'SpriteKind.player'], ok:0,
+      exp:'<code>x</code> es la posición horizontal del sprite: cuanto más grande, más a la derecha. El fondo y el tipo no lo mueven.' } },
+  { titulo:'Paso 2 · Gravedad y salto', controles:['ay','salto'], cmds:['ay','evento','constante'],
+    explica:`<p><code>ay</code> es la <b>aceleración</b> hacia abajo: el pájaro cae cada vez más deprisa, como una piedra. Saltar es dar a <code>vy</code> (su velocidad vertical) un valor hacia arriba.</p>
+      <p>El salto es un <b>evento</b>: una función que tú no llamas nunca. MakeCode la ejecuta sola cada vez que se pulsa A. En el simulador, haz clic o pulsa espacio.</p>`,
+    funciona:'El pájaro cae solo y sube un poco cada vez que pulso A.',
+    preg:{ q:'¿Por qué FUERZA_SALTO es un número negativo?', ops:['Porque en la pantalla la y crece hacia abajo, así que subir es ir hacia números más pequeños', 'Porque al saltar el pájaro pierde energía', 'Porque las constantes siempre son negativas'], ok:0,
+      exp:'En MakeCode (y en casi todas las pantallas) la y = 0 está arriba y crece hacia abajo. Para subir, la velocidad vertical tiene que ser negativa.' } },
+  { titulo:'Paso 3 · Suelo y techo', controles:[], cmds:['update','bordes','gameover'],
+    explica:`<p>Ahora mismo el pájaro se cae de la pantalla y no pasa nada. <code>game.on_update</code> repite una función en <b>cada fotograma</b>, unas 30 veces por segundo.</p>
+      <p>Dentro, dos <code>if</code> como los de Boole: si el pájaro toca el suelo, se acaba la partida; si se sale por arriba, se queda pegado al techo.</p>`,
+    funciona:'Si lo dejo caer se acaba la partida, y si salto mucho no se sale por arriba.',
+    preg:{ q:'¿Por qué aparece el número 120 en el código?', ops:['Es el alto de la pantalla de MakeCode Arcade', 'Es la velocidad de caída', 'Son los fotogramas por segundo'], ok:0,
+      exp:'La pantalla de Arcade mide 160 × 120 píxeles. Si la parte de abajo del pájaro (<code>bottom</code>) llega a 120, está tocando el suelo.' } },
+  { titulo:'Paso 4 · Los tubos', controles:['hueco','vel','intervalo'], cmds:['imagen','randint','intervalo','lifespan','return','division'],
+    explica:`<p>Cada cierto tiempo llegan dos tubos con un hueco entre ellos, a una altura al azar. <code>game.on_update_interval</code> es como un bucle de Ada que no termina nunca: repite <code>crear_tubos</code> cada 1500 milisegundos.</p>
+      <p>La función <code>crear_tubo</code> (de Hopper) se usa dos veces: una para el de arriba y otra para el de abajo. Fíjate en el <code>return</code>: devuelve el tubo para poder colocarlo después.</p>
+      <p>Todavía el pájaro atraviesa los tubos: eso llega en el paso 5.</p>`,
+    funciona:'Llegan tubos todo el rato y el hueco cambia de altura.',
+    preg:{ q:'¿Qué número cambiarías para que los tubos lleguen más a menudo?', ops:['El 1500 de game.on_update_interval, poniéndolo más pequeño', 'HUECO, poniéndolo más grande', 'El 16 de image.create'], ok:0,
+      exp:'El 1500 son los milisegundos entre una pareja de tubos y la siguiente: cuanto más pequeño, más a menudo llegan. HUECO cambia el espacio para pasar y el 16 es el ancho del tubo.' } },
+  { titulo:'Paso 5 · Chocar', controles:[], cmds:['overlap'],
+    explica:`<p>Otro evento: cuando un sprite del tipo <code>player</code> se solapa con uno del tipo <code>enemy</code>, MakeCode llama a la función y le pasa <b>los dos sprites que han chocado</b>.</p>
+      <p>Por eso los tubos se crearon con <code>SpriteKind.enemy</code>: el tipo decide qué evento salta.</p>`,
+    funciona:'Si toco un tubo se acaba la partida.',
+    preg:{ q:'Dentro de chocar(jugador, tubo), ¿qué son jugador y tubo?', ops:['Los dos sprites que acaban de chocar: MakeCode los pasa al llamar a la función', 'Dos variables nuevas que hay que crear antes', 'Dos números con la posición del choque'], ok:0,
+      exp:'Son los <b>parámetros</b> de la función (como en Hopper). Tú no llamas a <code>chocar</code>: la llama MakeCode cuando hay un choque y le da los dos sprites.' } },
+  { titulo:'Paso 6 · Los puntos', controles:[], cmds:['score','invisible','destroy'],
+    explica:`<p>En el hueco se pone una <b>marca invisible</b> del tipo <code>food</code> que viaja con los tubos. Al atravesarla, el pájaro suma un punto.</p>
+      <p>Este paso toca dos sitios: unas líneas <b>dentro de</b> <code>crear_tubos</code> y un evento nuevo al final. Mira la pestaña «Todo hasta aquí» para ver dónde va cada cosa.</p>`,
+    funciona:'Cada tubo que paso suma un punto, y al perder sale la puntuación y el récord.',
+    preg:{ q:'¿Qué pasaría si quitas marca.destroy()?', ops:['Sumaría varios puntos por el mismo hueco, uno por cada fotograma que el pájaro está dentro', 'No sumaría ningún punto', 'El juego se pararía con un error'], ok:0,
+      exp:'El solape dura varios fotogramas. Si la marca no desaparece al primer punto, el evento se repite y suma de más. Pruébalo en MakeCode.' } },
+  { titulo:'Paso 7 · Hazlo tuyo y entrega', controles:['ay','salto','hueco','vel','intervalo'], cmds:[], final:true,
+    explica:`<p>Ya tienes un Flappy Bird que funciona. Ahora haz que sea <b>tuyo</b>: elige <b>al menos dos cambios</b> y explica en una frase qué has cambiado en el código.</p>
+      <p>Usa los controles del simulador para probar números antes de ponerlos en MakeCode.</p>` },
+];
+const CAMBIOS = [
+  { id:'dibujo', t:'Dibujar mi propio pájaro y elegir los colores del fondo y de los tubos' },
+  { id:'ajuste', t:'Ajustar gravedad, salto y velocidad hasta que el juego me guste' },
+  { id:'estrecha', t:'Que el hueco se estreche cada 5 puntos (if con %)' },
+  { id:'sonido', t:'Un sonido al saltar y otro al chocar' },
+  { id:'mensaje', t:'Un mensaje al llegar a 10 puntos' },
+  { id:'colores', t:'Tubos de dos colores distintos, elegidos al azar' },
+];
+
+/* ======================= Cuaderno de MakeCode ======================= */
+const GRUPOS = ['Sprites', 'Eventos y tiempo', 'Funciones y números', 'Partida y puntos'];
+const CUADERNO = {
+  fondo:{ g:0, n:'scene.set_background_color( )', f:'scene.set_background_color(⟨número de color⟩)', q:'Pinta el fondo de un color. Los colores van del 1 al 15: el 9 es azul cielo, el 7 verde, el 5 amarillo.' },
+  sprite:{ g:0, n:'sprites.create( )', f:'⟨nombre⟩ = sprites.create(⟨dibujo⟩, SpriteKind.⟨tipo⟩)', q:'Crea un personaje y lo guarda en una variable. El tipo (player, enemy, food…) sirve para saber qué choques le afectan.' },
+  img:{ g:0, n:'img("""…""")', f:'img("""\n    . 5 5 .\n    5 5 5 5\n""")', q:'Un dibujo escrito con colores: cada número es un píxel y el punto es transparente.' },
+  xy:{ g:0, n:'x, y', f:'⟨sprite⟩.x = ⟨número⟩', q:'La posición del centro del sprite. x crece hacia la derecha (0 a 160) e y hacia abajo (0 a 120).' },
+  ay:{ g:0, n:'vx, vy, ay', f:'⟨sprite⟩.vy = ⟨velocidad⟩\n⟨sprite⟩.ay = ⟨aceleración⟩', q:'vx y vy son la velocidad (píxeles por segundo); ay es la aceleración vertical, que hace de gravedad. Negativo = hacia arriba.' },
+  evento:{ g:1, n:'Eventos de botón', f:'def ⟨nombre⟩():\n    ⟨qué pasa⟩\ncontroller.A.on_event(ControllerButtonEvent.PRESSED, ⟨nombre⟩)', q:'Un evento es una función que tú no llamas: MakeCode la ejecuta sola cuando pasa algo, aquí al pulsar A. Fíjate en que se escribe el nombre sin paréntesis.' },
+  constante:{ g:2, n:'Constantes en MAYÚSCULAS', f:'⟨NOMBRE⟩ = ⟨valor⟩', q:'Una variable que no cambia durante el juego. Se escribe en mayúsculas para que se vea que es un ajuste: cambiarla en un sitio cambia todo el juego.' },
+  update:{ g:1, n:'game.on_update( )', f:'def ⟨nombre⟩():\n    ⟨comprobaciones⟩\ngame.on_update(⟨nombre⟩)', q:'Ejecuta la función en cada fotograma, unas 30 veces por segundo. Sirve para comprobar cosas todo el rato.' },
+  bordes:{ g:0, n:'top, bottom, left, right', f:'⟨sprite⟩.bottom = ⟨número⟩', q:'Los bordes del sprite: arriba, abajo, izquierda y derecha. Se pueden leer para comprobar y escribir para colocarlo.' },
+  gameover:{ g:3, n:'game.over( )', f:'game.over(⟨True si gana, False si pierde⟩)', q:'Termina la partida y enseña la puntuación y el récord. En versiones nuevas también se llama game.game_over.' },
+  imagen:{ g:0, n:'image.create( ) y fill( )', f:'⟨dibujo⟩ = image.create(⟨ancho⟩, ⟨alto⟩)\n⟨dibujo⟩.fill(⟨color⟩)', q:'Crea un dibujo vacío del tamaño que digas y lo rellena de un color. Así se hacen tubos de cualquier altura sin dibujarlos a mano.' },
+  randint:{ g:2, n:'randint( )', f:'randint(⟨mínimo⟩, ⟨máximo⟩)', q:'Un número entero al azar entre los dos, ambos incluidos.' },
+  intervalo:{ g:1, n:'game.on_update_interval( )', f:'game.on_update_interval(⟨milisegundos⟩, ⟨función⟩)', q:'Repite una función cada cierto tiempo, para siempre. 1000 milisegundos son un segundo.' },
+  lifespan:{ g:0, n:'lifespan', f:'⟨sprite⟩.lifespan = ⟨milisegundos⟩', q:'El tiempo que vive el sprite antes de desaparecer solo. Evita que se acumulen tubos fuera de la pantalla.' },
+  return:{ g:2, n:'return', f:'def ⟨nombre⟩(⟨parámetros⟩):\n    …\n    return ⟨resultado⟩', q:'Termina la función y entrega un resultado. Así crear_tubo devuelve el tubo y quien la llama puede colocarlo.' },
+  division:{ g:2, n:'//', f:'⟨número⟩ // ⟨número⟩', q:'División entera: se queda sin decimales. Los tamaños de una imagen tienen que ser números enteros.' },
+  overlap:{ g:1, n:'sprites.on_overlap( )', f:'def ⟨nombre⟩(⟨uno⟩, ⟨otro⟩):\n    ⟨qué pasa⟩\nsprites.on_overlap(SpriteKind.⟨tipo⟩, SpriteKind.⟨tipo⟩, ⟨nombre⟩)', q:'Evento de choque: se ejecuta cuando un sprite del primer tipo toca uno del segundo, y recibe los dos sprites.' },
+  score:{ g:3, n:'info.set_score( ) y change_score_by( )', f:'info.set_score(0)\ninfo.change_score_by(⟨puntos⟩)', q:'El marcador de MakeCode: se ve arriba a la derecha y guarda solo el récord.' },
+  invisible:{ g:0, n:'set_flag(SpriteFlag.INVISIBLE, True)', f:'⟨sprite⟩.set_flag(SpriteFlag.INVISIBLE, True)', q:'El sprite no se dibuja, pero sigue ahí y puede chocar con otros.' },
+  destroy:{ g:0, n:'destroy( )', f:'⟨sprite⟩.destroy()', q:'Hace desaparecer el sprite del juego.' },
+};
+function cuadernoHasta(n){ const vistos = []; PASOS.slice(0, n + 1).forEach((p, i) => p.cmds.forEach(c => vistos.push({ id:c, nuevo:i === n }))); return vistos; }
+
+/* ======================= Estado ======================= */
+let E = { paso:0, p:{...P0}, pasos:{}, cambios:{}, enlace:'', clave:'' };
+try { const g = JSON.parse(localStorage.getItem(LS)); if (g) E = Object.assign(E, g, { p:Object.assign({...P0}, g.p || {}) }); } catch(_){}
+const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(E)); } catch(_){} };
+const estPaso = i => E.pasos[i] || (E.pasos[i] = { funciona:false, acierto:false, intentos:0, elegida:null });
+const pasoHecho = i => { const s = E.pasos[i]; if (!s) return false; return s.funciona && (!PASOS[i].preg || s.acierto); };
+
+/* ======================= Pintar ======================= */
+function resaltar(code){
+  return esc(code).split('\n').map(l => {
+    const m = l.match(/^(\s*)(#.*)$/); if (m) return m[1] + `<span class="c">${m[2]}</span>`;
+    return l.replace(/"[^"]*"|'[^']*'/g, s => `<span class="s">${s}</span>`)
+            .replace(/\b(def|return|if|else|elif|for|in|while|True|False|and|or|not)\b(?![^<]*>)/g, '<span class="k">$1</span>')
+            .replace(/(?<![\w.#])(-?\d+)(?![^<]*>)/g, '<span class="n">$1</span>');
+  }).join('\n');
+}
+let vista = 'nuevo';
+function pintaCodigo(){
+  const n = E.paso, t = vista === 'nuevo' ? (n === 0 ? '# Todavía no hay código: prepara MakeCode.' : n === 7 ? codigoTodo(6, E.p) : codigoNuevo(n, E.p)) : codigoTodo(n, E.p) || '# Todavía no hay código.';
+  $('codigo').innerHTML = `<button class="copiar" id="copiar">copiar</button>` + resaltar(t);
+  $('copiar').onclick = () => { navigator.clipboard?.writeText(t).then(() => aviso('Código copiado')).catch(() => aviso('No se pudo copiar')); };
+  $('tabNuevo').classList.toggle('on', vista === 'nuevo'); $('tabTodo').classList.toggle('on', vista === 'todo');
+  $('tabNuevo').textContent = n === 7 ? '📄 El juego completo' : '✨ Nuevo en este paso';
+}
+function pintaControles(){
+  const cs = PASOS[E.paso].controles;
+  $('controles').innerHTML = cs.map(k => { const c = CONTROLES[k]; return `<div class="control"><label for="c_${k}"><span>${c.nombre}</span><span id="v_${k}">${E.p[k]}</span></label><input type="range" id="c_${k}" min="${c.min}" max="${c.max}" step="${c.paso}" value="${E.p[k]}"></div>`; }).join('') +
+    (cs.length ? `<button class="btn alt" id="reset" style="align-self:center">↺ Valores iniciales</button>` : '');
+  cs.forEach(k => { $('c_' + k).oninput = ev => { E.p[k] = Number(ev.target.value); $('v_' + k).textContent = E.p[k]; guardar(); pintaCodigo(); if (k === 'x' && sim.pajaro) sim.pajaro.x = E.p.x; }; });
+  if (cs.length) $('reset').onclick = () => { cs.forEach(k => E.p[k] = P0[k]); guardar(); pintaControles(); pintaCodigo(); };
+}
+function pintaPaso(){
+  const n = E.paso, P = PASOS[n], s = estPaso(n);
+  $('tituloPaso').textContent = P.titulo; $('pos').textContent = `${n}/${PASOS.length - 1}`;
+  $('prev').disabled = n === 0; $('next').disabled = n === PASOS.length - 1;
+  $('explica').innerHTML = P.explica;
+  $('nuevos').innerHTML = P.cmds.length ? `<div class="nuevos"><b>🆕 Aquí estrenas:</b> ${P.cmds.map(c => `<button data-c="${c}">${esc(CUADERNO[c].n)}</button>`).join('')}<span style="font-size:13px"> · toca uno para verlo en el cuaderno</span></div>` : '';
+  document.querySelectorAll('.nuevos button').forEach(b => b.onclick = () => abrirCuaderno(b.dataset.c));
+  let h = '';
+  if (!P.final){
+    h += `<div class="caja prueba"><h4>✅ Pruébalo en MakeCode</h4><label class="check"><input type="checkbox" id="funciona" ${s.funciona ? 'checked' : ''}> <span>${esc(P.funciona)}</span></label></div>`;
+    if (P.preg){
+      h += `<div class="caja preg"><h4>🤔 Pregunta</h4><div>${esc(P.preg.q)}</div>` + mezcla(n).map(i => `<button class="opcion ${s.elegida === i ? (i === P.preg.ok ? 'bien' : 'mal') : ''}" data-i="${i}">${esc(P.preg.ops[i])}</button>`).join('') +
+        `<div class="feedback ${s.acierto ? 'bien' : ''}" id="fb">${s.elegida == null ? '' : s.acierto ? '¡Eso es! ' + P.preg.exp : 'No es esa. Vuelve a mirar el código y prueba otra.'}</div></div>`;
+    }
+    if (n < PASOS.length - 1) h += `<div style="margin-top:14px"><button class="btn go" id="sigPaso" ${pasoHecho(n) ? '' : 'disabled'}>Siguiente paso ➜</button> <span style="font-size:13px" id="faltan">${pasoHecho(n) ? '' : 'Marca la prueba' + (P.preg ? ' y acierta la pregunta' : '') + ' para seguir.'}</span></div>`;
+  } else {
+    h += `<h3>Tus cambios (mínimo dos)</h3>` + CAMBIOS.map(c => { const v = E.cambios[c.id]; return `<div class="cambio ${v != null ? 'on' : ''}" data-c="${c.id}"><label class="check"><input type="checkbox" ${v != null ? 'checked' : ''}> <span>${esc(c.t)}</span></label><textarea placeholder="¿Qué has cambiado y en qué parte del código?">${esc(v || '')}</textarea></div>`; }).join('') +
+      `<h3 id="entregaTit">📦 Entrega</h3><div>Pega el enlace de <b>Compartir</b> de tu proyecto de MakeCode:</div><input id="enlace" placeholder="https://arcade.makecode.com/…" value="${esc(E.enlace)}">
+       <ul class="estadoEntrega" id="estadoEntrega"></ul><button class="btn go" id="descargar">📦 Descargar entrega</button>`;
+  }
+  $('bloquePaso').innerHTML = h;
+  if (!P.final){
+    $('funciona').onchange = ev => { s.funciona = ev.target.checked; guardar(); pintaPaso(); pintaLista(); };
+    document.querySelectorAll('.opcion').forEach(b => b.onclick = () => { const i = Number(b.dataset.i); s.elegida = i; s.intentos++; s.acierto = s.acierto || i === P.preg.ok; guardar(); pintaPaso(); pintaLista(); });
+    if ($('sigPaso')) $('sigPaso').onclick = () => irPaso(n + 1);
+  } else {
+    document.querySelectorAll('.cambio').forEach(d => {
+      const id = d.dataset.c, cb = d.querySelector('input'), ta = d.querySelector('textarea');
+      cb.onchange = () => { if (cb.checked) E.cambios[id] = E.cambios[id] || ''; else delete E.cambios[id]; guardar(); d.classList.toggle('on', cb.checked); pintaEstado(); pintaLista(); };
+      ta.oninput = () => { E.cambios[id] = ta.value; guardar(); pintaEstado(); };
+    });
+    $('enlace').oninput = ev => { E.enlace = ev.target.value.trim(); guardar(); pintaEstado(); };
+    $('descargar').onclick = descargarEntrega;
+    pintaEstado();
+  }
+  pintaControles(); pintaCodigo(); pintaLista(); pintaCuaderno();
+  sim.reiniciar();
+  $('ayudaSim').textContent = n === 0 ? 'Así quedará tu juego al final. Haz clic o pulsa espacio para saltar.' : n === 1 ? 'El pájaro todavía no se mueve: solo existe.' : 'Haz clic en la pantalla o pulsa espacio para saltar (en MakeCode es la tecla A).';
+}
+function mezcla(n){ const o = [0, 1, 2]; let s = n * 7 + 3; for (let i = 2; i > 0; i--){ s = (s * 1103515245 + 12345) % 2147483648; const j = s % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
+function pintaLista(){
+  $('listaPasos').innerHTML = PASOS.map((p, i) => `<li class="${i === E.paso ? 'cur' : ''}" data-i="${i}"><span>${esc(p.titulo)}</span><span class="est">${p.final ? (entregaLista() ? '✓' : '') : pasoHecho(i) ? '✓' : ''}</span></li>`).join('');
+  document.querySelectorAll('#listaPasos li').forEach(li => li.onclick = () => { irPaso(Number(li.dataset.i)); if (window.innerWidth < 1000) menu(false); });
+  const hechos = PASOS.filter((p, i) => !p.final && pasoHecho(i)).length;
+  $('menuN').textContent = `${E.paso}/${PASOS.length - 1}`;
+  $('resumen').innerHTML = `<b>${hechos}/7</b> pasos comprobados · <b>${Object.keys(E.cambios).length}</b> cambios propios`;
+}
+function pintaCuaderno(){
+  const v = cuadernoHasta(E.paso); $('libN').textContent = `(${v.length})`;
+  let h = '';
+  GRUPOS.forEach((g, gi) => { const cs = v.filter(x => CUADERNO[x.id].g === gi); if (!cs.length) return;
+    h += `<div class="lgrupo">${g}</div>` + cs.map(x => { const c = CUADERNO[x.id]; return `<div class="cmd ${x.nuevo ? 'nuevo' : ''}" id="cmd_${x.id}"><b>${esc(c.n)}</b>${x.nuevo ? '<span class="tag">nuevo</span>' : ''}<pre>${esc(c.f).replace(/⟨([^⟩]+)⟩/g, '<i style="opacity:.75">‹$1›</i>')}</pre><p>${esc(c.q)}</p></div>`; }).join(''); });
+  $('cuadernoCont').innerHTML = h || '<p>Aún no has usado nada de MakeCode. Empieza por el paso 1.</p>';
+}
+function abrirCuaderno(id){ libreta(true); setTimeout(() => { const el = $('cmd_' + id); if (!el) return; el.scrollIntoView({ behavior:'smooth', block:'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500); }, 260); }
+function irPaso(n){ E.paso = Math.max(0, Math.min(PASOS.length - 1, n)); vista = 'nuevo'; guardar(); pintaPaso(); window.scrollTo({ top:0, behavior:'smooth' }); }
+function menu(on){ on = on ?? !document.body.classList.contains('menu-on'); document.body.classList.toggle('menu-on', on); $('btnMenu').classList.toggle('on', on); }
+function libreta(on){ on = on ?? !document.body.classList.contains('lib-on'); document.body.classList.toggle('lib-on', on); $('btnLib').classList.toggle('on', on); }
+
+/* ======================= Entrega ======================= */
+const enlaceOk = () => /^https:\/\/(arcade\.)?makecode\.com\/\S+/.test(E.enlace);
+const cambiosOk = () => Object.values(E.cambios).filter(t => String(t).trim().length >= 10).length >= 2;
+const entregaLista = () => claveValida(E.clave) && enlaceOk() && cambiosOk();
+function pintaEstado(){
+  if (!$('estadoEntrega')) return;
+  const hechos = PASOS.filter((p, i) => !p.final && pasoHecho(i)).length;
+  const it = (ok, t) => `<li>${ok ? '✅' : '⬜'} ${t}</li>`;
+  $('estadoEntrega').innerHTML = it(claveValida(E.clave), 'Nombre en clave correcto (arriba)') + it(hechos === 7, `Pasos comprobados: ${hechos}/7`) + it(cambiosOk(), 'Dos cambios propios explicados (al menos una frase cada uno)') + it(enlaceOk(), 'Enlace de MakeCode');
+}
+async function descargarEntrega(){
+  if (!claveValida(E.clave)){ aviso('Escribe arriba tu nombre en clave'); $('clave').focus(); return; }
+  const alumno = bonitaClave(E.clave), pasos = {}, cambios = {};
+  PASOS.forEach((p, i) => { if (p.final) return; const s = E.pasos[i] || {}; pasos[i] = { funciona:!!s.funciona, acierto:!!s.acierto, intentos:s.intentos || 0 }; });
+  for (const k in E.cambios) cambios[k] = E.cambios[k];
+  const ent = { tipo:'taller-juegos', version:1, juego:'flappy', alumno, clave:claveKey(E.clave), fecha:new Date().toISOString(), enlace:E.enlace, ajustes:E.p, pasos, cambios };
+  ent.huella = await sha256(SAL + '|' + alumno + '|flappy|' + JSON.stringify(pasos) + '|' + JSON.stringify(cambios) + '|' + E.enlace);
+  const d = new Date(), p2 = x => String(x).padStart(2, '0');
+  const nombre = `flappy_${claveKey(E.clave)}_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}_${p2(d.getHours())}h${p2(d.getMinutes())}.json`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(ent, null, 2)], { type:'application/json' })); a.download = nombre; a.click();
+  aviso(entregaLista() ? 'Entrega descargada: súbela a Moodle' : 'Descargada, pero aún le falta algo (mira la lista)');
+}
+
+/* ======================= Simulador (réplica del juego de MakeCode) ======================= */
+const PAL = { 1:'#ffffff', 2:'#ff2121', 3:'#ff93c4', 4:'#ff8135', 5:'#fff609', 6:'#249ca3', 7:'#78dc52', 8:'#003fad', 9:'#87f2ff', 10:'#8e2ec4', 11:'#a4839f', 12:'#5c406c', 13:'#e5cdc4', 14:'#91463d', 15:'#000000', f:'#000000' };
+const SPR = PAJARO_IMG.split('\n').map(r => r.trim().split(/\s+/));
+const ctx = $('lienzo').getContext('2d');
+const sim = {
+  reiniciar(){ this.pajaro = { x:E.p.x, y:60, vy:0, w:12, h:8 }; this.tubos = []; this.marcas = []; this.t = 0; this.prox = 600; this.puntos = 0; this.fin = false; this.caido = 0; this.listo = false; },
+  saltar(){ const n = nivel(); if (this.fin){ this.reiniciar(); return; } this.listo = true; if (n >= 2) this.pajaro.vy = E.p.salto; },
+  paso(dt){
+    const n = nivel(), b = this.pajaro; if (this.fin || n < 1 || (n >= 2 && !this.listo)) return;
+    this.t += dt * 1000;
+    if (n >= 2){ b.vy += E.p.ay * dt; b.y += b.vy * dt; }
+    if (n >= 3){ if (b.y + b.h / 2 >= 120) return this.perder(); if (b.y - b.h / 2 < 0){ b.y = b.h / 2; b.vy = 0; } }
+    else if (b.y > 140){ b.y = 60; b.vy = 0; this.caido = 1.5; }
+    if (n >= 4){
+      this.prox -= dt * 1000;
+      if (this.prox <= 0){ this.prox = E.p.intervalo; const c = 30 + Math.floor(Math.random() * 61), hh = Math.floor(E.p.hueco / 2);
+        const a = c - hh, ab = 120 - (c + hh);
+        this.tubos.push({ x:155 + 8, y:a / 2, w:16, h:a, vida:4000 }, { x:155 + 8, y:120 - ab / 2, w:16, h:ab, vida:4000 });
+        if (n >= 6) this.marcas.push({ x:163 + 2, y:c, w:4, h:E.p.hueco, vida:4000 }); }
+      for (const o of [...this.tubos, ...this.marcas]){ o.x += E.p.vel * dt; o.vida -= dt * 1000; }
+      this.tubos = this.tubos.filter(o => o.vida > 0); this.marcas = this.marcas.filter(o => o.vida > 0);
+    }
+    const toca = (a, c) => Math.abs(a.x - c.x) * 2 < a.w + c.w && Math.abs(a.y - c.y) * 2 < a.h + c.h;
+    if (n >= 5 && this.tubos.some(o => toca(b, o))) return this.perder();
+    if (n >= 6) this.marcas = this.marcas.filter(m => { if (toca(b, m)){ this.puntos++; return false; } return true; });
+    if (this.caido > 0) this.caido -= dt;
+  },
+  perder(){ this.fin = true; const k = 'flappy_record_sim'; let r = 0; try { r = Number(localStorage.getItem(k)) || 0; if (this.puntos > r){ r = this.puntos; localStorage.setItem(k, r); } } catch(_){} this.record = r; },
+  dibujar(){
+    const n = nivel();
+    ctx.fillStyle = n >= 1 ? PAL[9] : '#000'; ctx.fillRect(0, 0, 160, 120);
+    if (n < 1){ ctx.fillStyle = '#fff'; ctx.font = '8px monospace'; ctx.fillText('Prepara MakeCode', 42, 60); return; }
+    ctx.fillStyle = PAL[7]; for (const o of this.tubos) ctx.fillRect(Math.round(o.x - o.w / 2), Math.round(o.y - o.h / 2), o.w, o.h);
+    const b = this.pajaro, x0 = Math.round(b.x - 6), y0 = Math.round(b.y - 4);
+    SPR.forEach((fila, j) => fila.forEach((c, i) => { if (c !== '.'){ ctx.fillStyle = PAL[c]; ctx.fillRect(x0 + i, y0 + j, 1, 1); } }));
+    ctx.font = '8px monospace'; ctx.fillStyle = '#000';
+    if (n >= 6) ctx.fillText(String(this.puntos), 148, 10);
+    if (this.caido > 0){ ctx.fillText('se ha caído (aún no hay suelo)', 6, 112); }
+    if (n >= 2 && !this.listo && !this.fin){ ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 96, 160, 16); ctx.fillStyle = '#fff'; ctx.fillText('clic o espacio para empezar', 18, 107); }
+    if (this.fin){ ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 36, 160, 48); ctx.fillStyle = '#fff'; ctx.fillText('GAME OVER', 58, 52); if (n >= 6) ctx.fillText(`puntos ${this.puntos} · récord ${this.record}`, 30, 64); ctx.fillText('clic o espacio: otra vez', 30, 76); }
+  },
+};
+function nivel(){ return E.paso === 0 || E.paso === 7 ? 6 : E.paso; }
+let ultimo = 0;
+function bucle(t){ const dt = Math.min(0.05, (t - ultimo) / 1000 || 0); ultimo = t; sim.paso(dt); sim.dibujar(); requestAnimationFrame(bucle); }
+$('pantalla').addEventListener('pointerdown', ev => { ev.preventDefault(); sim.saltar(); $('pantalla').focus(); });
+window.addEventListener('keydown', ev => {
+  if (ev.target.matches('input, textarea')) return;
+  if (ev.key === ' ' || ev.key === 'z' || ev.key === 'Z' || ev.key === 'ArrowUp'){ ev.preventDefault(); sim.saltar(); }
+  if (ev.key === 'Escape'){ menu(false); libreta(false); }
+});
+
+/* ======================= Arranque ======================= */
+$('prev').onclick = () => irPaso(E.paso - 1); $('next').onclick = () => irPaso(E.paso + 1);
+$('tabNuevo').onclick = () => { vista = 'nuevo'; pintaCodigo(); }; $('tabTodo').onclick = () => { vista = 'todo'; pintaCodigo(); };
+$('btnMenu').onclick = () => menu(); $('cerrarPasos').onclick = () => menu(false);
+$('btnLib').onclick = () => libreta(); $('cerrarLib').onclick = () => libreta(false);
+$('btnIrEntrega').onclick = () => { irPaso(7); setTimeout(() => $('entregaTit') && $('entregaTit').scrollIntoView({ behavior:'smooth' }), 300); };
+const pintaClave = () => { const v = $('clave').value, ok = claveValida(v); $('claveOk').textContent = ok ? '✓' : (v.trim() ? '✗' : '—'); $('claveOk').title = ok ? 'Nombre en clave correcto' : 'Escríbelo como en tu tarjeta'; };
+$('clave').value = E.clave || (() => { try { const j = JSON.parse(localStorage.getItem('maquina_analitica_v1')); return j && j.nombre ? bonitaClave(j.nombre) : ''; } catch(_){ return ''; } })();
+E.clave = $('clave').value;
+$('clave').oninput = () => { E.clave = $('clave').value; guardar(); pintaClave(); pintaEstado(); pintaLista(); };
+pintaClave();
+engancharQuien('clave', { despuesDe:'claveOk' });
+{ const s = document.createElement('span'); s.title = `Versión ${VERSION_NUM} · ${VERSION}`; s.style.cssText = `display:inline-block;width:13px;height:13px;border-radius:50%;background:${VERSION.toLowerCase()};border:2px solid #111;vertical-align:middle;margin-left:6px;cursor:help`; $('ver').appendChild(s); }
+if (window.innerWidth >= 1300) menu(true);
+pintaPaso();
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>
