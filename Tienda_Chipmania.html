@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chipmanía · Componentes y recambios para tu PC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f2f4f7;color:#1d2433}
+a{color:inherit}
+.top{background:#0f5132;color:#fff;font-size:13px;text-align:center;padding:6px}
+header{background:#fff;border-bottom:1px solid #dde2ea;position:sticky;top:0;z-index:5}
+.hin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:14px 20px}
+.brand{font-weight:800;font-size:26px;letter-spacing:-1px;color:#12a150;text-decoration:none}
+.brand span{color:#1d2433}
+.search{flex:1;display:flex}
+.search input{flex:1;border:2px solid #12a150;border-right:0;border-radius:6px 0 0 6px;padding:10px 14px;font-size:15px}
+.search button{background:#12a150;color:#fff;border:0;border-radius:0 6px 6px 0;padding:0 18px;font-weight:700;cursor:pointer}
+.cart{font-weight:700;white-space:nowrap}
+nav{background:#1d2433}
+nav .nin{max-width:1180px;margin:0 auto;display:flex;gap:4px;padding:0 20px;overflow-x:auto}
+nav button{background:none;border:0;color:#cfd6e4;padding:12px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+nav button.on,nav button:hover{color:#fff;background:#2c3650}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.crumbs{font-size:13px;color:#6b7590;margin-bottom:10px}
+h1{font-size:24px;margin:0 0 4px}
+.count{color:#6b7590;font-size:14px;margin-bottom:16px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px}
+aside{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:16px;font-size:14px;align-self:start}
+aside h4{margin:0 0 8px;font-size:14px}
+aside label{display:block;margin:4px 0;color:#3b4560}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.p{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.p:hover{box-shadow:0 4px 18px rgba(20,30,60,.12)}
+.img{height:130px;display:grid;place-items:center;background:#f7f8fb;border-radius:6px}
+.coin{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9ced8 45%,#8e95a3);display:grid;place-items:center;font-weight:800;font-size:13px;color:#30384a;box-shadow:inset 0 -4px 0 #7b8291}
+.coin.small{width:54px;height:54px;font-size:11px}
+.coin.gold{background:radial-gradient(circle at 35% 30%,#fff6d8,#e5c66b 45%,#a7862f)}
+.pack{position:relative}.pack .x{position:absolute;right:-14px;top:-8px;background:#d0021b;color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:2px 7px}
+.box{width:90px;height:70px;border-radius:6px;background:#3b4560;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;text-align:center}
+.t{font-weight:600;font-size:15px;line-height:1.3;min-height:40px}
+.ref{font-size:12px;color:#6b7590}
+.stars{color:#f5a623;font-size:13px}
+.price{font-size:24px;font-weight:800;color:#d0021b}
+.ship{font-size:13px;color:#3b4560;background:#eef7f1;border-radius:4px;padding:6px 8px}
+.ship b{color:#0f5132}
+.ship.slow{background:#fff4e5}.ship.slow b{color:#a35a00}
+.add{background:#12a150;color:#fff;border:0;border-radius:6px;padding:10px;font-weight:700;cursor:pointer;margin-top:auto}
+.add:hover{background:#0f8a44}
+.msg{font-size:13px;color:#0f5132;font-weight:600;min-height:18px}
+.tag{align-self:flex-start;display:inline-block;font-size:11px;font-weight:700;background:#ffe9a8;color:#6b4e00;border-radius:3px;padding:2px 6px}
+footer{background:#1d2433;color:#9aa3b8;font-size:13px;margin-top:40px}
+footer .fin{max-width:1180px;margin:0 auto;padding:24px 20px;display:flex;flex-wrap:wrap;gap:30px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{display:none}.hin{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="top">🚚 Envío gratis en pedidos de más de 50 € · Atención al cliente: L-V de 9:00 a 18:00</div>
+<header><div class="hin">
+  <a class="brand" href="#">chip<span>manía</span></a>
+  <form class="search" onsubmit="return false"><input placeholder="Busca componentes, recambios, cables…" aria-label="Buscar"><button>Buscar</button></form>
+  <div class="cart" id="cart">🛒 Carrito (0)</div>
+</div></header>
+<nav><div class="nin" id="nav"></div></nav>
+<main>
+  <div class="crumbs">Inicio › Recambios › <span id="crumb"></span></div>
+  <h1 id="title"></h1>
+  <div class="count" id="count"></div>
+  <div class="layout">
+    <aside>
+      <h4>Ordenar por</h4>
+      <label><input type="radio" name="ord" value="rel" checked> Relevancia</label>
+      <label><input type="radio" name="ord" value="asc"> Precio: de menor a mayor</label>
+      <label><input type="radio" name="ord" value="desc"> Precio: de mayor a menor</label>
+      <h4 style="margin-top:14px">Envío</h4>
+      <p style="margin:0;color:#6b7590">Cada producto indica su gasto de envío y el plazo de entrega. El envío se paga aparte.</p>
+    </aside>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+<footer><div class="fin"><div><b style="color:#fff">chipmanía</b><br>Tienda online de componentes desde 2009.</div><div>Condiciones de venta · Devoluciones · Privacidad</div><div>© Chipmanía. Tienda ficticia creada para una actividad de clase.</div></div></footer>
+<script>
+const CATS={
+ pilas:{n:'Pilas y baterías',items:[
+  {r:'CHM-30418',t:'Pila de botón de litio CR2032 3 V · Varta',p:2.49,e:3.99,d:'48 h',img:'coin|CR2032',st:5},
+  {r:'CHM-30422',t:'Pila de botón CR2032 3 V · marca blanca (1 ud.)',p:1.20,e:2.90,d:'72 h',img:'coin|CR2032',st:3},
+  {r:'CHM-30427',t:'Pila de botón de litio CR2032 3 V · Maxell',p:1.95,e:2.50,d:'48 h',img:'coin|CR2032',st:4},
+  {r:'CHM-30431',t:'Pila de botón de litio CR2032 3 V · Duracell (envío urgente)',p:2.99,e:2.50,d:'24 h',img:'coin|CR2032',st:5},
+  {r:'CHM-30435',t:'Pila de botón de litio CR2025 3 V · Panasonic',p:1.50,e:2.50,d:'48 h',img:'coin|CR2025',st:4},
+  {r:'CHM-30440',t:'Pila de botón RECARGABLE ML2032 3 V · Maxell',p:2.40,e:2.50,d:'48 h',img:'gold|ML2032',st:4,tag:'Recargable'},
+  {r:'CHM-30446',t:'Pila de botón alcalina LR44 1,5 V (AG13)',p:0.90,e:2.50,d:'48 h',img:'small|LR44',st:3},
+  {r:'CHM-30452',t:'Pack 5 pilas de botón CR2032 3 V · Sony',p:4.80,e:2.50,d:'48 h',img:'pack|CR2032',st:5,tag:'Pack ahorro'}]},
+ discos:{n:'Discos duros y SSD',items:[
+  {r:'CHM-41102',t:'Disco duro 3,5" 500 GB SATA 7200 rpm · WD Blue',p:34.90,e:4.99,d:'48 h',img:'box|HDD 3,5"',st:4},
+  {r:'CHM-41108',t:'Disco duro 3,5" 1 TB SATA 7200 rpm · Seagate',p:44.90,e:4.99,d:'72 h',img:'box|HDD 3,5"',st:4},
+  {r:'CHM-41113',t:'Disco duro 2,5" 500 GB SATA 5400 rpm (portátil)',p:29.90,e:3.99,d:'48 h',img:'box|HDD 2,5"',st:3},
+  {r:'CHM-41117',t:'SSD 2,5" 240 GB SATA III · Kingston',p:22.50,e:3.99,d:'24 h',img:'box|SSD 2,5"',st:5},
+  {r:'CHM-41120',t:'SSD 2,5" 480 GB SATA III · Crucial',p:36.90,e:3.99,d:'48 h',img:'box|SSD 2,5"',st:5},
+  {r:'CHM-41123',t:'SSD M.2 NVMe 500 GB (necesita ranura M.2)',p:39.99,e:3.99,d:'48 h',img:'box|M.2 NVMe',st:5},
+  {r:'CHM-41131',t:'Disco duro IDE 3,5" 80 GB (reacondicionado)',p:12.00,e:4.99,d:'72 h',img:'box|HDD IDE',st:2,tag:'Reacondicionado'}]},
+ fuentes:{n:'Fuentes de alimentación',items:[
+  {r:'CHM-52003',t:'Fuente ATX 300 W genérica (sin certificar)',p:14.90,e:5.99,d:'72 h',img:'box|ATX 300 W',st:2},
+  {r:'CHM-52010',t:'Fuente ATX 350 W · 1 conector SATA',p:19.90,e:5.99,d:'48 h',img:'box|ATX 350 W',st:3},
+  {r:'CHM-52017',t:'Fuente ATX 450 W 80 Plus · 4 SATA, 2 Molex, 1 PCIe 6 pines',p:34.90,e:5.99,d:'48 h',img:'box|ATX 450 W',st:4},
+  {r:'CHM-52024',t:'Fuente ATX 500 W 80 Plus Bronze · 6 SATA, 2 PCIe 6+2 pines',p:44.90,e:5.99,d:'24 h',img:'box|ATX 500 W',st:5},
+  {r:'CHM-52031',t:'Fuente SFX 450 W (formato pequeño, no ATX)',p:59.90,e:5.99,d:'48 h',img:'box|SFX 450 W',st:4},
+  {r:'CHM-52038',t:'Fuente ATX 750 W 80 Plus Gold modular',p:89.90,e:0.00,d:'48 h',img:'box|ATX 750 W',st:5}]},
+ graficas:{n:'Tarjetas gráficas',items:[
+  {r:'CHM-63002',t:'Tarjeta gráfica PCI (antigua) · 128 MB · VGA',p:15.00,e:3.99,d:'72 h',img:'box|PCI',st:2,tag:'Reacondicionado'},
+  {r:'CHM-63007',t:'Tarjeta gráfica PCI Express x16 · 2 GB · HDMI/DVI/VGA',p:49.90,e:4.99,d:'48 h',img:'box|PCIe x16',st:4},
+  {r:'CHM-63012',t:'Tarjeta gráfica PCI Express x16 · 4 GB · necesita conector PCIe 6 pines',p:89.90,e:4.99,d:'48 h',img:'box|PCIe x16',st:5},
+  {r:'CHM-63019',t:'Tarjeta gráfica PCI Express x1 · 1 GB · HDMI (perfil bajo)',p:39.90,e:4.99,d:'24 h',img:'box|PCIe x1',st:3},
+  {r:'CHM-63025',t:'Adaptador USB a HDMI (gráfica externa)',p:19.90,e:2.50,d:'24 h',img:'box|USB ➔ HDMI',st:3}]},
+ cables:{n:'Cables',items:[
+  {r:'CHM-70031',t:'Cable de datos SATA III 50 cm',p:2.90,e:2.50,d:'48 h',img:'box|SATA',st:4},
+  {r:'CHM-70036',t:'Cable de datos SATA acodado 30 cm',p:2.50,e:2.50,d:'72 h',img:'box|SATA',st:3},
+  {r:'CHM-70044',t:'Adaptador de alimentación Molex a SATA',p:3.50,e:2.50,d:'48 h',img:'box|Molex ➔ SATA',st:4},
+  {r:'CHM-70050',t:'Cable IDE 40 pines (faja) 45 cm',p:3.90,e:2.50,d:'72 h',img:'box|IDE',st:3},
+  {r:'CHM-70057',t:'Cable HDMI 1,5 m',p:4.90,e:2.50,d:'24 h',img:'box|HDMI',st:5},
+  {r:'CHM-70062',t:'Cable VGA 1,8 m',p:3.90,e:2.50,d:'48 h',img:'box|VGA',st:4},
+  {r:'CHM-70068',t:'Cable de red RJ45 Cat 6, 2 m',p:2.90,e:2.50,d:'24 h',img:'box|RJ45',st:5}]}
+};
+let cat='pilas', n=0;
+const eur=x=>x.toFixed(2).replace('.',',')+' €';
+function img(s){const [k,l]=s.split('|');
+  if(k==='box')return `<div class="box">${l}</div>`;
+  if(k==='pack')return `<div class="pack"><div class="coin">${l}</div><span class="x">×5</span></div>`;
+  return `<div class="coin ${k==='coin'?'':k}">${l}</div>`;}
+function draw(){
+  const c=CATS[cat]; let items=c.items.slice();
+  const o=document.querySelector('[name=ord]:checked').value;
+  if(o==='asc')items.sort((a,b)=>a.p-b.p); if(o==='desc')items.sort((a,b)=>b.p-a.p);
+  document.getElementById('nav').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="${k===cat?'on':''}" data-c="${k}">${v.n}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;draw();});
+  document.getElementById('crumb').textContent=c.n;document.getElementById('title').textContent=c.n;
+  document.getElementById('count').textContent=items.length+' productos';
+  document.getElementById('grid').innerHTML=items.map(i=>`<div class="p"><div class="img">${img(i.img)}</div>
+    ${i.tag?`<span class="tag">${i.tag}</span>`:''}<div class="t">${i.t}</div><div class="ref">Ref.: ${i.r}</div>
+    <div class="stars">${'★'.repeat(i.st)}${'☆'.repeat(5-i.st)}</div><div class="price">${eur(i.p)}</div>
+    <div class="ship ${i.d==='72 h'?'slow':''}">Envío: <b>${i.e?eur(i.e):"gratis"}</b> · Entrega en <b>${i.d}</b></div>
+    <button class="add" data-r="${i.r}">Añadir al carrito</button><div class="msg" id="m-${i.r}"></div></div>`).join('');
+  document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{n++;document.getElementById('cart').textContent='🛒 Carrito ('+n+')';
+    document.getElementById('m-'+b.dataset.r).textContent='✔ Añadido. Referencia: '+b.dataset.r;});
+}
+document.querySelectorAll('[name=ord]').forEach(r=>r.onchange=draw);
+draw();
+</script>
+</body>
+</html>
