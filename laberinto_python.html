@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="blueviolet">
+<meta name="version" content="brown">
 <meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -291,7 +291,7 @@
       <p>Escribe un programa en Python y mira cómo lo sigue el robot hasta la meta 🏁. Cada nivel estrena algo nuevo: ★ por llegar, ★★ por usar lo que se estrena y ★★★ por hacerlo en pocas líneas.</p></div>
     <ul class="ejs" id="ejs"></ul>
     <div class="nota"><span>Estrellas</span><b id="notaBloque">0</b></div>
-    <div class="plazo">Cuando superes los 10 niveles se abren las puertas de Boole y Ada en la Máquina Analítica. Para entregar, descarga tu carnet (💾) y súbelo a Moodle.</div>
+    <div class="plazo">Cuando superes los 10 niveles, pide al profe el examen del Laberinto (📝): si lo superas, te da el código de las puertas siguientes. Para entregar, descarga tu carnet (💾) y súbelo a Moodle.</div>
   </aside>
 
   <section class="card" id="pNiv">
@@ -462,7 +462,7 @@ function iniciarRecordatorios(mostrar){
 /* ===================== Interfaz común con la Máquina Analítica =====================
    Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
    y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
-const LAB_VERSION = 'BlueViolet', LAB_VERSION_NUM = 11;
+const LAB_VERSION = 'Brown', LAB_VERSION_NUM = 12;
 const esMovil = () => window.matchMedia('(max-width:760px)').matches;
 
 const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
@@ -1391,7 +1391,8 @@ function consola(html){ $('console').innerHTML = html; }
 function pintaNiveles(){
   const maxN = nivelesDesbloqueados(); const cont = $('ejs'); cont.innerHTML = '';
   let total = 0;
-  NIVELES.forEach(nv => {
+  const lista = nivelesListados();
+  lista.forEach(nv => {
     const d = estado.carnet.niveles[nv.n]; const e = (d && d.estrellas) || 0; total += e;
     const li = document.createElement('li');
     li.className = 'ej' + (nv.n===estado.nivel?' cur':'') + (nv.n>maxN?' lock':'') + (d && d.ok ? ' done' : '');
@@ -1400,11 +1401,12 @@ function pintaNiveles(){
     li.onclick = () => { if (nv.n>maxN) return; irANivel(nv.n); if (esMovil()) irTab('niv'); };
     cont.appendChild(li);
   });
-  $('notaBloque').textContent = total + '/' + (NIVELES.length*3);
+  $('notaBloque').textContent = total + '/' + (lista.length*3);
   const n = estado.nivel, T = NIVELES.length;
   $('ejPos').textContent = n + '/' + T; $('menuN').textContent = n + '/' + T;
   $('ejPrev').disabled = n <= 1; $('ejNext').disabled = n >= Math.min(T, maxN);
 }
+function nivelesListados(){ return NIVELES; }
 function irANivel(n){
   guardaCodigoActual();
   estado.nivel = n; guardarLS();
@@ -1475,7 +1477,7 @@ function terminarVista(){
     if (!concepto) html += `<span class="i">Para la 2.ª estrella: ${nv.concepto}.</span>\n`;
     else if (!enPresupuesto) html += `<span class="i">Para la 3.ª estrella: consigue hacerlo en ${nivelActual.presupuesto} líneas o menos (ahora ${lineas}).</span>\n`;
     else html += `<span class="ok">¡Programa redondo!</span>\n`;
-    if (estado.nivel < NIVELES.length) html += `<span class="i">Ya puedes pasar al siguiente nivel.</span>`;
+    if (estado.nivel < NIVELES.length && !(typeof MODO_EXAMEN !== 'undefined' && MODO_EXAMEN)) html += `<span class="i">Ya puedes pasar al siguiente nivel.</span>`;
     consola(html); celebrarNivel(estr, concepto, enPresupuesto, lineas); return;
   }
   html += `<span class="e">El programa ha terminado, pero no has llegado a la meta 🏁.</span>`;
@@ -1556,12 +1558,304 @@ $('fileCarnet').onchange = (e) => {
 };
 
 /* ------------ inicio ------------ */
+/* ===================== Modo examen (común al Taller y al Laberinto) =====================
+   - Empieza solo con el código del profe (guardado aquí como huella).
+   - Tiempo limitado; el reloj sigue aunque recarguen la página.
+   - Registra: salidas de la pestaña o la ventana (y cuánto rato), salir de pantalla completa,
+     pegados que vienen de fuera del examen (se bloquean) y recargas.
+   - Al terminar descarga un archivo JSON con huella. El ordenador queda en «examen entregado»
+     hasta que el profe lo cierra con su código. */
+async function exSha(txt){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+function exHora(d){ return new Date(d).toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
+
+function iniciarExamen(cfg){
+  const LSK = 'ccom_examen_' + cfg.tipo;
+  const $x = id => document.getElementById(id);
+  let st = null; try { st = JSON.parse(localStorage.getItem(LSK)); } catch(_){}
+  const EX = { cfg, get st(){ return st; } };
+  const guardar = () => { try { localStorage.setItem(LSK, JSON.stringify(st)); } catch(_){} };
+  EX.guardar = guardar;
+  const evento = (tipo, extra) => { if (!st || st.estado !== 'en curso') return; st.eventos.push(Object.assign({ t:new Date().toISOString(), tipo }, extra || {})); guardar(); pintaBarra(); };
+  EX.evento = evento;
+  const codigoOk = async c => (await exSha(cfg.sal + '|examen|' + cfg.tipo + '|' + String(c || '').trim().toUpperCase())) === cfg.hashCodigo;
+
+  /* ---------- estilos y capas ---------- */
+  const css = document.createElement('style');
+  css.textContent = `
+  .ex-capa{position:fixed;inset:0;z-index:80;background:#111827ee;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;color:#111}
+  .ex-caja{background:#fff;border:3px solid #000;border-radius:14px;box-shadow:6px 6px 0 #000;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:20px 22px}
+  .ex-caja h2{margin:0 0 6px;font-size:26px}.ex-caja p,.ex-caja li{font-size:15px;line-height:1.45}
+  .ex-caja input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #000;border-radius:8px;width:100%;box-sizing:border-box}
+  .ex-caja label{display:block;font-weight:700;margin:12px 0 4px}
+  .ex-b{font:inherit;font-weight:700;font-size:15px;border:2px solid #000;border-radius:10px;padding:9px 14px;cursor:pointer;background:#fde047;box-shadow:3px 3px 0 #000;color:#000}
+  .ex-b.gris{background:#e5e7eb}.ex-b.rojo{background:#fca5a5}.ex-b.verde{background:#a3e635}
+  .ex-msg{min-height:20px;font-weight:700;color:#b91c1c;margin-top:8px}
+  #exBarra{position:fixed;left:0;right:0;top:0;z-index:70;background:#111827;color:#fff;display:flex;gap:14px;align-items:center;padding:6px 14px;font:600 14px system-ui,sans-serif;flex-wrap:wrap}
+  #exBarra .reloj{font:800 20px ui-monospace,monospace;background:#000;padding:2px 10px;border-radius:8px}
+  #exBarra .reloj.poco{background:#b91c1c;animation:exlat 1s infinite}
+  #exBarra .reg{opacity:.85}#exBarra .reg.mal{color:#fca5a5;opacity:1}
+  #exBarra .esp{flex:1}
+  @keyframes exlat{50%{opacity:.6}}
+  body.ex-on{padding-top:44px}
+  .ex-resumen td{padding:3px 8px;border-bottom:1px solid #ddd;font-size:14px}`;
+  document.head.appendChild(css);
+  const capa = (id, html) => { let c = $x(id); if (!c){ c = document.createElement('div'); c.id = id; c.className = 'ex-capa'; document.body.appendChild(c); } c.innerHTML = `<div class="ex-caja">${html}</div>`; c.style.display = 'flex'; return c; };
+  const quitar = id => { const c = $x(id); if (c) c.remove(); };
+
+  /* ---------- resumen del registro ---------- */
+  EX.resumen = () => {
+    const ev = st ? st.eventos : [];
+    const sal = ev.filter(e => e.tipo === 'salida');
+    return { salidas:sal.length, segundosFuera:Math.round(sal.reduce((a, e) => a + (e.seg || 0), 0)),
+      pantallaCompleta:ev.filter(e => e.tipo === 'pantalla completa').length, pegadosBloqueados:ev.filter(e => e.tipo === 'pegado bloqueado').length,
+      recargas:ev.filter(e => e.tipo === 'recarga').length };
+  };
+
+  /* ---------- barra superior con el reloj ---------- */
+  let tic = null;
+  function pintaBarra(){
+    if (!st || st.estado !== 'en curso') return;
+    let b = $x('exBarra'); if (!b){ b = document.createElement('div'); b.id = 'exBarra'; document.body.appendChild(b); document.body.classList.add('ex-on'); }
+    const resta = Math.max(0, st.limite - Date.now()), m = Math.floor(resta / 60000), s = Math.floor(resta % 60000 / 1000);
+    const r = EX.resumen(), malo = r.salidas + r.pantallaCompleta + r.pegadosBloqueados + r.recargas > 0;
+    b.innerHTML = `<span>📝 ${cfg.titulo}</span><span>👤 ${quienBonito(st.clave)}</span>
+      <span class="reloj${resta < 5 * 60000 ? ' poco' : ''}">⏱ ${m}:${String(s).padStart(2,'0')}</span>
+      <span class="reg${malo ? ' mal' : ''}" title="Todo esto queda registrado en tu examen">🚪 salidas: ${r.salidas}${r.segundosFuera ? ' (' + r.segundosFuera + ' s)' : ''} · ⛶ ${r.pantallaCompleta} · 📋 ${r.pegadosBloqueados}${r.recargas ? ' · 🔄 ' + r.recargas : ''}</span>
+      <span class="esp"></span><button class="ex-b verde" id="exEntregar">📤 Entregar examen</button>`;
+    $x('exEntregar').onclick = confirmarEntrega;
+  }
+  function relojTic(){
+    if (!st || st.estado !== 'en curso') return;
+    if (Date.now() >= st.limite){ terminar('tiempo'); return; }
+    if (!st.aviso5 && st.limite - Date.now() < 5 * 60000){ st.aviso5 = true; guardar(); avisoCorto('⏱ Quedan 5 minutos. Repasa tu código y entrega.'); }
+    pintaBarra();
+  }
+  function avisoCorto(txt){
+    const d = document.createElement('div'); d.textContent = txt;
+    d.style.cssText = 'position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:90;background:#fde047;border:3px solid #000;border-radius:10px;padding:10px 16px;font:700 16px system-ui;box-shadow:4px 4px 0 #000';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+  }
+
+  /* ---------- vigilancia ---------- */
+  let fueraDesde = null, causa = '';
+  const salir = c => { if (!st || st.estado !== 'en curso' || fueraDesde) return; fueraDesde = Date.now(); causa = c; };
+  const volver = () => {
+    if (!st || st.estado !== 'en curso' || !fueraDesde) return;
+    const seg = (Date.now() - fueraDesde) / 1000; fueraDesde = null;
+    if (seg < 0.4) return;
+    evento('salida', { seg:Math.round(seg * 10) / 10, causa });
+    avisoSalida('Has salido del examen durante ' + Math.round(seg) + ' s. Queda registrado.');
+  };
+  document.addEventListener('visibilitychange', () => document.hidden ? salir('pestaña') : volver());
+  window.addEventListener('blur', () => salir('ventana'));
+  window.addEventListener('focus', volver);
+  document.addEventListener('fullscreenchange', () => {
+    if (!st || st.estado !== 'en curso' || document.fullscreenElement) return;
+    evento('pantalla completa'); avisoSalida('Has salido de la pantalla completa. Queda registrado.');
+  });
+  let copiadoDentro = '';
+  document.addEventListener('copy', () => { copiadoDentro = String(window.getSelection() || ''); });
+  document.addEventListener('cut', () => { copiadoDentro = String(window.getSelection() || ''); });
+  document.addEventListener('paste', ev => {
+    if (!st || st.estado !== 'en curso') return;
+    const t = (ev.clipboardData && ev.clipboardData.getData('text')) || '';
+    if (t && t !== copiadoDentro){ ev.preventDefault(); ev.stopImmediatePropagation(); evento('pegado bloqueado', { chars:t.length }); avisoCorto('📋 En el examen solo se puede pegar lo que copies dentro del examen.'); }
+  }, true);
+  window.addEventListener('beforeunload', ev => { if (st && st.estado === 'en curso'){ ev.preventDefault(); ev.returnValue = ''; } });
+  function avisoSalida(txt){
+    capa('exAviso', `<h2>🚪 ${txt}</h2><p>En el examen no se puede salir de esta pantalla ni consultar nada fuera de ella. El profe verá cuántas veces y cuánto rato has salido.</p>
+      <button class="ex-b" id="exVolver">⛶ Volver al examen</button>`);
+    $x('exVolver').onclick = () => { pantallaCompleta(); quitar('exAviso'); };
+  }
+  function pantallaCompleta(){ try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch(_){} }
+
+  /* ---------- empezar ---------- */
+  function portada(){
+    const guardada = typeof quienGuardado === 'function' ? quienGuardado() : '';
+    capa('exPortada', `<h2>📝 ${cfg.titulo}</h2>
+      <p>${cfg.descripcion}</p>
+      <ul><li>Tienes <b>${cfg.minutos} minutos</b>. El reloj sigue aunque recargues la página.</li>
+      <li>El examen va en <b>pantalla completa</b>. Si sales de ella, cambias de pestaña o de ventana, <b>queda registrado</b>.</li>
+      <li>Solo puedes pegar lo que copies dentro del examen.</li>
+      <li>Al terminar se descarga tu examen: <b>súbelo a Moodle</b> donde diga el profe.</li></ul>
+      <label>Tu nombre en clave</label><div style="display:flex;gap:8px"><input id="exClave" value="${guardada ? quienBonito(guardada) : ''}" placeholder="Lovelace 1843" autocomplete="off"><button class="ex-b gris" id="exQuien" type="button">👤</button></div>
+      <label>Código del profe</label><input id="exCodigo" type="password" placeholder="Lo escribe el profe" autocomplete="off">
+      <div class="ex-msg" id="exMsg"></div>
+      <div style="display:flex;gap:10px;justify-content:space-between;margin-top:8px"><a class="ex-b gris" href="${cfg.volver}" style="text-decoration:none">◀ Salir</a><button class="ex-b" id="exEmpezar">Empezar examen ▶</button></div>`);
+    $x('exQuien').onclick = () => abrirQuien((k, b) => { $x('exClave').value = b; });
+    $x('exEmpezar').onclick = async () => {
+      const clave = $x('exClave').value;
+      if (!claveValida(clave)){ $x('exMsg').textContent = 'Ese nombre en clave no es válido. Usa 👤 para elegirlo.'; return; }
+      if (!(await codigoOk($x('exCodigo').value))){ $x('exMsg').textContent = 'Ese no es el código del examen.'; return; }
+      pantallaCompleta();
+      const ahora = Date.now();
+      st = { tipo:cfg.tipo, clave:claveKey(clave), inicio:new Date(ahora).toISOString(), limite:ahora + cfg.minutos * 60000, estado:'en curso', eventos:[], datos:{} };
+      cfg.preparar(st); guardar(); quitar('exPortada'); arrancar();
+    };
+  }
+  function arrancar(){ cfg.montar(st); pintaBarra(); clearInterval(tic); tic = setInterval(relojTic, 1000); relojTic(); }
+
+  /* ---------- terminar y entregar ---------- */
+  function confirmarEntrega(){
+    capa('exConf', `<h2>📤 ¿Entregar ya?</h2><p>Después ya no podrás cambiar nada. Te quedan ${Math.max(0, Math.round((st.limite - Date.now()) / 60000))} minutos.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button class="ex-b gris" id="exNo">Seguir con el examen</button><button class="ex-b verde" id="exSi">Entregar</button></div>`);
+    $x('exNo').onclick = () => quitar('exConf');
+    $x('exSi').onclick = () => { quitar('exConf'); terminar('entregado'); };
+  }
+  async function terminar(motivo){
+    if (!st || st.estado !== 'en curso') return;
+    if (fueraDesde) volver();
+    if (motivo === 'tiempo') evento('tiempo agotado');
+    clearInterval(tic);
+    const datos = await cfg.recoger(st);
+    const fin = new Date().toISOString();
+    const archivo = { tipo:'examen-ccom', examen:cfg.tipo, version:1, clave:st.clave, alumno:quienBonito(st.clave), inicio:st.inicio, fin, minutos:cfg.minutos,
+      motivoFin:motivo, eventos:st.eventos, resumen:EX.resumen(), datos };
+    archivo.huella = await exSha(cfg.sal + '|examen|' + cfg.tipo + '|' + st.clave + '|' + st.inicio + '|' + JSON.stringify(datos) + '|' + JSON.stringify(st.eventos));
+    st.estado = 'entregado'; st.archivo = archivo; guardar();
+    const b = $x('exBarra'); if (b) b.remove(); document.body.classList.remove('ex-on');
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch(_){}
+    descargarExamen(); pantallaFinal();
+  }
+  function nombreArchivo(){ const d = new Date(st.archivo.fin), p = n => String(n).padStart(2,'0'); return `examen_${cfg.tipo}_${st.clave}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}.json`; }
+  function descargarExamen(){
+    const blob = new Blob([JSON.stringify(st.archivo, null, 2)], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombreArchivo(); document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  function pantallaFinal(){
+    const r = st.archivo.resumen;
+    capa('exFinal', `<h2>✅ Examen entregado</h2>
+      <p>${st.archivo.motivoFin === 'tiempo' ? 'Se ha acabado el tiempo y el examen se ha entregado solo.' : 'Has entregado el examen.'} Se ha descargado el archivo <b>${nombreArchivo()}</b>: súbelo a Moodle donde diga el profe.</p>
+      ${cfg.resumenFinal ? cfg.resumenFinal(st) : ''}
+      <table class="ex-resumen"><tr><td>Salidas de la pantalla</td><td><b>${r.salidas}</b>${r.segundosFuera ? ' (' + r.segundosFuera + ' s fuera)' : ''}</td></tr>
+      <tr><td>Salir de pantalla completa</td><td><b>${r.pantallaCompleta}</b></td></tr><tr><td>Pegados bloqueados</td><td><b>${r.pegadosBloqueados}</b></td></tr><tr><td>Recargas</td><td><b>${r.recargas}</b></td></tr></table>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="ex-b" id="exOtra">⬇ Descargar otra vez</button></div>
+      <hr style="margin:16px 0"><label>Para el profe: cerrar el examen en este ordenador</label>
+      <div style="display:flex;gap:8px"><input id="exCierre" type="password" placeholder="Código del profe" autocomplete="off"><button class="ex-b gris" id="exCerrar">Cerrar</button></div><div class="ex-msg" id="exMsg2"></div>`);
+    $x('exOtra').onclick = descargarExamen;
+    $x('exCerrar').onclick = async () => {
+      if (!(await codigoOk($x('exCierre').value))){ $x('exMsg2').textContent = 'Código incorrecto.'; return; }
+      try { localStorage.removeItem(LSK); } catch(_){}
+      location.href = cfg.volver;
+    };
+  }
+
+  /* ---------- al cargar la página (después de devolver EX, para que la página ya lo tenga) ---------- */
+  setTimeout(alCargar, 0);
+  return EX;
+  function alCargar(){
+  if (st && st.estado === 'entregado' && st.archivo) pantallaFinal();
+  else if (st && st.estado === 'en curso'){
+    st.eventos.push({ t:new Date().toISOString(), tipo:'recarga' }); guardar();
+    capa('exReanudar', `<h2>📝 Tu examen sigue en marcha</h2><p>La página se ha recargado (queda registrado). El reloj no se ha parado.</p><button class="ex-b" id="exSeguir">⛶ Volver al examen</button>`);
+    $x('exSeguir').onclick = () => { pantallaCompleta(); quitar('exReanudar'); };
+    arrancar();
+  }
+  else portada();
+  }
+}
+
+/* ===================== Examen del Laberinto (laberinto_python.html?examen) =====================
+   Dos laberintos nuevos (semilla al azar): uno de «repetir y funciones» y otro de «decidir».
+   Se puede cambiar uno por otro del mismo grupo, una vez. Usa el módulo común de examen. */
+const MODO_EXAMEN = new URLSearchParams(location.search).has('examen');
+const LAB_EX_GRUPOS = [
+  { grupo:'Repetir y funciones', niveles:[3, 4, 6, 7, 8] },
+  { grupo:'Decidir', niveles:[5, 9, 10] },
+];
+let EXL = null;
+function exTareas(){ return EXL && EXL.st && EXL.st.datos ? EXL.st.datos.tareas : []; }
+function prepararExamenLaberinto(){
+  document.body.classList.add('examen');
+  const css = document.createElement('style');
+  css.textContent = `body.examen #codigo, body.examen #claveOk, body.examen #semilla, body.examen #btnCarnet, body.examen header a.btn, body.examen #btnQuien,
+    body.examen .navEj, body.examen .plazo, body.examen #recordatorio { display:none !important; }
+    #exCambio { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:8px 0; font-size:13px; }`;
+  document.head.appendChild(css);
+  document.querySelector('header h1').textContent = '📝 Examen del Laberinto';
+  document.querySelector('header small').firstChild.textContent = 'Dos laberintos nuevos · 30 minutos ';
+  const ficha = document.querySelector('#pEjs .ficha p');
+  if (ficha) ficha.innerHTML = 'Dos laberintos que no has visto nunca. Cuentan las estrellas: ★ por llegar, ★★ por usar lo que pide el nivel y ★★★ por hacerlo en pocas líneas. Puedes cambiar <b>uno</b> por otro del mismo tipo.';
+  const caja = document.createElement('div'); caja.id = 'exCambio';
+  caja.innerHTML = '<button class="btn alt" id="exBtnCambio" type="button"></button><span id="exNotaCambio"></span>';
+  document.getElementById('brief').after(caja);
+  document.getElementById('exBtnCambio').onclick = cambiarLaberinto;
+  // sin recordatorios de guardar el carnet ni progreso del carnet normal
+  iniciarRecordatorios = () => {};
+  guardarLS = () => { if (EXL && EXL.st && EXL.st.estado === 'en curso'){ EXL.st.datos.lab = estado; EXL.guardar(); } };
+  cargarLS = () => {};
+  nivelesDesbloqueados = () => NIVELES.length;
+  nivelesListados = () => exTareas().map(t => NIVELES[t.n - 1]);
+  const otra = () => { const ts = exTareas(); const i = ts.findIndex(t => t.n === estado.nivel); return ts[(i + 1) % ts.length]; };
+  irSiguienteNivel = () => { document.getElementById('exito').classList.remove('on'); const o = otra(); if (o && o.n !== estado.nivel) irANivel(o.n); };
+  const celebrarBase = celebrarNivel;
+  celebrarNivel = (...a) => { celebrarBase(...a); const $ = id => document.getElementById(id);
+    $('exitoTit').textContent = '¡Meta alcanzada!'; $('exitoAbre').style.display = 'none'; $('exitoSig').textContent = 'Ir al otro laberinto ➜'; };
+  const pintaHechoBase = pintaHecho;
+  pintaHecho = () => { pintaHechoBase(); document.getElementById('btnSigHecho').textContent = 'Ir al otro laberinto ➜'; };
+  const irBase = irANivel;
+  irANivel = n => {
+    irBase(n);
+    const d = estado.carnet.niveles[n];
+    if (!d || !d.codigo){ document.getElementById('code').value = '# Escribe aquí tu programa\n'; actualizaGutter(); actualizaLineas(); }   /* sin plantilla: en algunos niveles casi da la solución */
+    const ts = exTareas(), i = ts.findIndex(t => t.n === n);
+    document.getElementById('menuN').textContent = (i + 1) + '/' + ts.length;
+    pintaCambio();
+  };
+}
+function pintaCambio(){
+  const d = EXL && EXL.st && EXL.st.datos; if (!d) return;
+  const b = document.getElementById('exBtnCambio'), nota = document.getElementById('exNotaCambio');
+  b.disabled = !!d.cambio;
+  b.textContent = d.cambio ? '🔄 Ya has usado tu cambio' : '🔄 Cambiar este laberinto por otro (solo 1 vez)';
+  nota.textContent = d.cambio ? `Cambiaste «${NIVELES[d.cambio.de - 1].titulo}» por «${NIVELES[d.cambio.a - 1].titulo}».` : 'Lo que hayas hecho en este laberinto se pierde.';
+}
+function cambiarLaberinto(){
+  const d = EXL.st.datos; if (d.cambio) return;
+  const t = d.tareas.find(x => x.n === estado.nivel); if (!t) return;
+  const libres = LAB_EX_GRUPOS[t.grupo].niveles.filter(n => !d.tareas.some(x => x.n === n));
+  if (!libres.length) return;
+  if (!confirm('¿Seguro? Este laberinto se cambia por otro y solo puedes hacerlo una vez.')) return;
+  const nuevo = libres[Math.floor(Math.random() * libres.length)];
+  d.cambio = { de:t.n, a:nuevo, t:new Date().toISOString(), datosDescartados:estado.carnet.niveles[t.n] || null };
+  EXL.evento('cambio de laberinto', { de:t.n, a:nuevo });
+  delete estado.carnet.niveles[t.n];
+  t.n = nuevo; nivelActual = null; guardarLS(); irANivel(nuevo);
+}
+function arrancarExamenLaberinto(){
+  EXL = iniciarExamen({
+    tipo:'laberinto', titulo:'Examen del Laberinto', minutos:30, sal:'mulineta-ccom-2027', hashCodigo:'9400379881a600b1fee9d826965a8a652aab71b2c599625ceaf16c092a8377dd', volver:'maquina_analitica/maquina_analitica.html',
+    descripcion:'Dos laberintos que <b>no has visto nunca</b>: uno de <b>repetir y funciones</b> y otro de <b>decidir</b> (while e if). Cuentan las estrellas de cada uno. Puedes <b>cambiar uno</b> por otro del mismo tipo, solo una vez. Tienes el cuaderno de órdenes, pero no pistas.',
+    preparar(st){
+      const semilla = 100000 + Math.floor(Math.random() * 900000);
+      const tareas = LAB_EX_GRUPOS.map((g, i) => ({ grupo:i, n:g.niveles[Math.floor(Math.random() * g.niveles.length)] }));
+      st.datos = { semilla, tareas, cambio:null, lab:{ usuario:st.clave, semillaHeredada:semilla, nivel:tareas[0].n, carnet:{ niveles:{} } } };
+    },
+    montar(st){ estado = st.datos.lab; irANivel(estado.nivel); },
+    recoger(st){
+      guardaCodigoActual(); detener();
+      const d = st.datos;
+      return { semilla:d.semilla, cambio:d.cambio ? { de:d.cambio.de, a:d.cambio.a, t:d.cambio.t } : null,
+        tareas:d.tareas.map(t => { const x = d.lab.carnet.niveles[t.n] || {};
+          return { grupo:LAB_EX_GRUPOS[t.grupo].grupo, nivel:t.n, titulo:NIVELES[t.n - 1].titulo, ok:!!x.ok, estrellas:x.estrellas || 0, lineas:x.lineas ?? null, intentos:x.intentos || 0,
+            codigo:x.codigoOk || x.codigo || '', codigoFinal:x.codigo || '' }; }) };
+    },
+    resumenFinal(st){ return '<p>' + st.archivo.datos.tareas.map(t => `${esc(t.titulo)}: <b>${'★'.repeat(t.estrellas)}${'☆'.repeat(3 - t.estrellas)}</b>`).join(' · ') + '</p>'; }
+  });
+  const prev = document.querySelector('header'); if (prev) prev.style.marginTop = '0';
+}
+
+if (MODO_EXAMEN) prepararExamenLaberinto();
 initUI();
-cargarLS();
-$('codigo').value = estado.usuario || '';
-pintaSemilla();
-engancharQuien('codigo', { despuesDe:'claveOk' });
-irANivel(estado.nivel || 1);
+if (MODO_EXAMEN) arrancarExamenLaberinto();
+else {
+  cargarLS();
+  $('codigo').value = estado.usuario || '';
+  pintaSemilla();
+  engancharQuien('codigo', { despuesDe:'claveOk' });
+  irANivel(estado.nivel || 1);
+}
 </script>
 </body>
 </html>
