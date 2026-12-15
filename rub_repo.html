@@ -86,7 +86,6 @@
         }
     </style>
 </head>
-<!-- CORRECCIÓN: Revertido pt-24 del body -->
 <body class="p-4 md:p-8">
 
     <!-- NUEVO: Cabecera Fija -->
@@ -114,19 +113,26 @@
         
         <!-- Constructor de Rúbricas -->
         <section class="neubrutalist p-5">
-            <h2 class="text-3xl font-bold border-b-2 border-black pb-2 mb-4">Constructor de Rúbricas</h2>
+            <!-- CORRECCIÓN: Contenedor de título y botón de colapsar -->
+            <div class="flex justify-between items-center border-b-2 border-black pb-2 mb-4">
+                <h2 class="text-3xl font-bold">Constructor de Rúbricas</h2>
+                <button id="toggle-constructor" class="neubrutalist-button !py-1 !px-3 text-sm bg-gray-200 hover:bg-gray-300">
+                    Mostrar ▼
+                </button>
+            </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Columna 1: Entradas del Formulario -->
-                <div class="space-y-6">
-                    <!-- Info General -->
-                    <div class="space-y-2">
-                        <label for="c-title" class="text-lg font-bold">1. Título de la Rúbrica</label>
-                        <input type="text" id="c-title" class="input-constr w-full" placeholder="Ej: Test de Ciberseguridad">
-                    </div>
-                    
-                    <!-- Criterios (CE) -->
-                    <div class="space-y-2">
+            <!-- CORRECCIÓN: Contenedor colapsable -->
+            <div id="constructor-content" style="display: none;">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Columna 1: Entradas del Formulario -->
+                    <div class="space-y-6">
+
+                        <!-- 1. Título de la Rúbrica -->
+                        <div class="space-y-2">
+                            <label for="c-title" class="text-lg font-bold">1. Título de la Rúbrica</label>
+                            <input type="text" id="c-title" class="input-constr w-full" placeholder="Ej: Test de Ciberseguridad">
+                        </div>
+
                         <label class="text-lg font-bold">2. Criterios (CE) y Colores</label>
                         <div class="flex gap-2">
                             <input type="text" id="c-ce-id" class="input-constr w-1/3" placeholder="CE 3.3">
@@ -274,116 +280,233 @@
                 }
               ]
             },
-			"rubr_1_3": {
-              "title": "1.3 Infografía Digital",
+            "rubr_1_1": {
+              "title": "1.1 Evaluación Padlet: Amenazas en la Red",
               "reportMap": {
                 "s1": {
-                  "title": "Evaluación de la Infografía",
-                  "color": "yellow",
+                  "title": "1. Evaluación de la Publicación",
+                  "color": "blue",
                   "isSection": true
                 },
-                "CE 2.1": {
-                  "title": "CE 2.1: Investigación y Selección",
-                  "color": "red",
+                "CE3.3": {
+                  "title": "CE 3.3: Identificar y reaccionar ante amenazas en la red",
+                  "color": "purple",
                   "isSection": false
                 },
-                "CE 2.2": {
-                  "title": "CE 2.2: Diseño y Creación",
+                "CE2.2": {
+                  "title": "CE 2.2: Buscar y seleccionar información con sentido crítico",
+                  "color": "green",
+                  "isSection": false
+                }
+              },
+              "evaluationData": [
+                {
+                  "id": "a1.1",
+                  "section": "s1",
+                  "title": "1.1 Identificación y Precisión 🎯",
+                  "text": "Valora la identificación y definición de la amenaza. (3️⃣: Define con total precisión qué es y cómo actúa. 2️⃣: Definición correcta pero básica o algo confusa. 1️⃣: Definición incorrecta o no identifica la amenaza).",
+                  "points": 3,
+                  "criteria": [
+                    "CE3.3"
+                  ]
+                },
+                {
+                  "id": "a1.2",
+                  "section": "s1",
+                  "title": "1.2 Medidas de Protección 🛡️",
+                  "text": "Valora la descripción de las medidas de protección. (3️⃣: Describe varias medidas específicas (preventivas/correctivas) y explica por qué son eficaces. 2️⃣: Describe medidas correctas pero genéricas. 1️⃣: No incluye medidas o no son adecuadas).",
+                  "points": 3,
+                  "criteria": [
+                    "CE3.3"
+                  ]
+                },
+                {
+                  "id": "a1.3",
+                  "section": "s1",
+                  "title": "1.3 Calidad de las Fuentes 📚",
+                  "text": "Valora la búsqueda y cita de fuentes. (3️⃣: Cita 2 o más fuentes fiables (medios, empresas de seguridad) y las enlaza correctamente. 2️⃣: Cita 1 fuente fiable o de fiabilidad media. 1️⃣: No cita fuentes o usa fuentes de nula fiabilidad).",
+                  "points": 2,
+                  "criteria": [
+                    "CE2.2"
+                  ]
+                },
+                {
+                  "id": "a1.4",
+                  "section": "s1",
+                  "title": "1.4 Claridad y Formato (Padlet) ✍️",
+                  "text": "Valora la calidad y estructura de la publicación. (3️⃣: Publicación muy clara, bien redactada y visualmente atractiva. 2️⃣: Publicación comprensible pero escueta o desorganizada. 1️⃣: Publicación incomprensible, desordenada o con graves errores).",
+                  "points": 2,
+                  "criteria": [
+                    "CE2.2"
+                  ]
+                }
+              ]
+            },
+            "rubr_1_2": {
+              "title": "1.2 Infografía Digital (4º ESO)",
+              "reportMap": {
+                "s1": {
+                  "title": "1. Evaluación de la Infografía",
+                  "color": "blue",
+                  "isSection": true
+                },
+                "CE2.1": {
+                  "title": "CE 2.1: Investigación y Selección",
                   "color": "green",
                   "isSection": false
                 },
-                "CE 4.1": {
-                  "title": "CE 4.1: Uso Ético y Fuentes",
-                  "color": "blue",
+                "CE4.3": {
+                  "title": "CE 4.3: Síntesis y Claridad",
+                  "color": "cyan",
                   "isSection": false
                 },
-                "CE 4.3": {
-                  "title": "CE 4.3: Síntesis y Claridad",
+                "CE2.2": {
+                  "title": "CE 2.2: Diseño y Creación",
+                  "color": "orange",
+                  "isSection": false
+                },
+                "CE4.1": {
+                  "title": "CE 4.1: Uso Ético y Fuentes",
                   "color": "purple",
                   "isSection": false
                 }
-			},
-            "rubr_1_5": {
-                "title": "1.3 Test de la Academia de Ciberseguridad",
-                "evaluationData": [
-                    {"id": "c1.1", "section": "s1", "title": "1.1. Identifica Phishing (Amazon)", "text": "Identifica el correo como Phishing o amenaza.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c1.2", "section": "s1", "title": "1.2. Banderas Rojas (Amazon)", "text": "Menciona al menos una bandera roja (Ej: URL http://..., dominio .co, saludo genérico, urgencia).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c2.1", "section": "s2", "title": "2.1. Identifica Scam (WhatsApp)", "text": "Identifica el mensaje como Scam/Fraude/Phishing.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c2.2", "section": "s2", "title": "2.2. Banderas Rojas (WhatsApp)", "text": "Menciona al menos una bandera roja (Ej: URL .tk, pide datos personales, desconocido).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c3.1", "section": "s3", "title": "3.1. Identifica Scam (Instagram)", "text": "Identifica la cuenta como Scam/Fraude/Robo de datos.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c3.2", "section": "s3", "title": "3.2. Banderas Rojas (Instagram)", "text": "Menciona al menos una bandera roja (Ej: cuenta nueva, pocos seguidores, link externo).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c4.1", "section": "s4", "title": "4.1. Uso de Contenido (No)", "text": "Responde \"No\" a si se puede usar sin más.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
-                    {"id": "c4.2", "section": "s4", "title": "4.2. Citar Fuente (Mínimo)", "text": "Identifica que lo MÍNIMO es citar al autor o la fuente.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
-                    {"id": "c4.3", "section": "s4", "title": "4.3. Licencia (Correcto)", "text": "Explica que lo CORRECTO es buscar la licencia (Ej: Creative Commons) o pedir permiso.", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
-                    {"id": "c5.1", "section": "s5", "title": "5.1. Identifica Netiqueta", "text": "Responde \"No\" a si es aceptable (o explica que viola la netiqueta).", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
-                    {"id": "c5.2", "section": "s5", "title": "5.2. Propone Acciones", "text": "Propone dos acciones coherentes (Ej: 1. Hablar en privado, 2. Apoyar al compañero, 3. Reportar).", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
-                    {"id": "c5.3", "section": "s5", "title": "5.3. Justifica Elección", "text": "Justifica brevemente su elección de la \"más correcta\".", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
-                    {"id": "c6.1", "section": "s6", "title": "6.1. TRES Banderas Rojas (Banco)", "text": "Nombra TRES banderas rojas evidentes (Ej: Dominio .biz, saludo genérico, pide DNI + clave, urgencia).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]},
-                    {"id": "c6.2", "section": "s6", "title": "6.2. Acción Correcta (Banco)", "text": "Indica que la única acción correcta es Borrarlo / Marcarlo como Spam (y no hacer clic).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]}
-                ],
-                "reportMap": {
-                    "s1": {"title": "Caso 1: Email Amazon", "color": "blue", "isSection": true},
-                    "s2": {"title": "Caso 2: WhatsApp Fiesta", "color": "green", "isSection": true},
-                    "s3": {"title": "Caso 3: Sorteo Instagram", "color": "yellow", "isSection": true},
-                    "s4": {"title": "Caso 4: Dilema Copyright", "color": "purple", "isSection": true},
-                    "s5": {"title": "Caso 5: Netiqueta/Ciberacoso", "color": "teal", "isSection": true},
-                    "s6": {"title": "Caso 6: Email del Banco", "color": "orange", "isSection": true},
-                    "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "red", "isSection": false},
-                    "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
-                    "CE 4.3": {"title": "CE 4.3: Analizar críticamente", "color": "cyan", "isSection": false}
+              },
+              "evaluationData": [
+                {
+                  "id": "i1.1",
+                  "section": "s1",
+                  "title": "1.1 Investigación y Selección",
+                  "text": "Valora la relevancia y fiabilidad de las fuentes (4pts = Sobresaliente)",
+                  "points": 3,
+                  "criteria": [
+                    "CE2.1"
+                  ]
+                },
+                {
+                  "id": "i1.2",
+                  "section": "s1",
+                  "title": "1.2 Síntesis y Claridad",
+                  "text": "Valora la capacidad de síntesis y la estructura lógica (4pts = Sobresaliente)",
+                  "points": 3,
+                  "criteria": [
+                    "CE4.3"
+                  ]
+                },
+                {
+                  "id": "i1.3",
+                  "section": "s1",
+                  "title": "1.3 Diseño y Creación",
+                  "text": "Valora el diseño, equilibrio y uso de elementos (4pts = Sobresaliente)",
+                  "points": 2,
+                  "criteria": [
+                    "CE2.2"
+                  ]
+                },
+                {
+                  "id": "i1.4",
+                  "section": "s1",
+                  "title": "1.4 Uso Ético y Fuentes",
+                  "text": "Valora la correcta citación de fuentes y respeto a P.I. (4pts = Sobresaliente)",
+                  "points": 2,
+                  "criteria": [
+                    "CE4.1"
+                  ]
                 }
+              ]
+            },
+            // --- INICIO DE LA CORRECCIÓN (AÑADIENDO 1.3 y 1.4) ---
+            "rubr_1_3": {
+              "title": "1.3 Test de la Academia de Ciberseguridad",
+              "reportMap": {
+                "s1": {"title": "Caso 1: Email Amazon", "color": "blue", "isSection": true},
+                "s2": {"title": "Caso 2: WhatsApp Fiesta", "color": "green", "isSection": true},
+                "s3": {"title": "Caso 3: Sorteo Instagram", "color": "yellow", "isSection": true},
+                "s4": {"title": "Caso 4: Dilema Copyright", "color": "purple", "isSection": true},
+                "s5": {"title": "Caso 5: Netiqueta/Ciberacoso", "color": "teal", "isSection": true},
+                "s6": {"title": "Caso 6: Email del Banco", "color": "orange", "isSection": true},
+                "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "red", "isSection": false},
+                "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
+                "CE 4.3": {"title": "CE 4.3: Analizar críticamente", "color": "cyan", "isSection": false}
+              },
+              "evaluationData": [
+                {"id": "c1.1", "section": "s1", "title": "1.1. Identifica Phishing (Amazon)", "text": "Identifica el correo como Phishing o amenaza.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c1.2", "section": "s1", "title": "1.2. Banderas Rojas (Amazon)", "text": "Menciona al menos una bandera roja (Ej: URL http://..., dominio .co, saludo genérico, urgencia).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c2.1", "section": "s2", "title": "2.1. Identifica Scam (WhatsApp)", "text": "Identifica el mensaje como Scam/Fraude/Phishing.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c2.2", "section": "s2", "title": "2.2. Banderas Rojas (WhatsApp)", "text": "Menciona al menos una bandera roja (Ej: URL .tk, pide datos personales, desconocido).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c3.1", "section": "s3", "title": "3.1. Identifica Scam (Instagram)", "text": "Identifica la cuenta como Scam/Fraude/Robo de datos.", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c3.2", "section": "s3", "title": "3.2. Banderas Rojas (Instagram)", "text": "Menciona al menos una bandera roja (Ej: cuenta nueva, pocos seguidores, link externo).", "points": 0.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c4.1", "section": "s4", "title": "4.1. Uso de Contenido (No)", "text": "Responde \"No\" a si se puede usar sin más.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                {"id": "c4.2", "section": "s4", "title": "4.2. Citar Fuente (Mínimo)", "text": "Identifica que lo MÍNIMO es citar al autor o la fuente.", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                {"id": "c4.3", "section": "s4", "title": "4.3. Licencia (Correcto)", "text": "Explica que lo CORRECTO es buscar la licencia (Ej: Creative Commons) o pedir permiso.", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
+                {"id": "c5.1", "section": "s5", "title": "5.1. Identifica Netiqueta", "text": "Responde \"No\" a si es aceptable (o explica que viola la netiqueta).", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                {"id": "c5.2", "section": "s5", "title": "5.2. Propone Acciones", "text": "Propone dos acciones coherentes (Ej: 1. Hablar en privado, 2. Apoyar al compañero, 3. Reportar).", "points": 1.0, "criteria": ["CE 4.1", "CE 4.3"]},
+                {"id": "c5.3", "section": "s5", "title": "5.3. Justifica Elección", "text": "Justifica brevemente su elección de la \"más correcta\".", "points": 0.5, "criteria": ["CE 4.1", "CE 4.3"]},
+                {"id": "c6.1", "section": "s6", "title": "6.1. TRES Banderas Rojas (Banco)", "text": "Nombra TRES banderas rojas evidentes (Ej: Dominio .biz, saludo genérico, pide DNI + clave, urgencia).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]},
+                {"id": "c6.2", "section": "s6", "title": "6.2. Acción Correcta (Banco)", "text": "Indica que la única acción correcta es Borrarlo / Marcarlo como Spam (y no hacer clic).", "points": 1.5, "criteria": ["CE 3.3", "CE 4.3"]}
+              ]
             },
             "rubr_1_4": {
-                "title": "1.4 Informe de Ciberdetective (Marimoligram)",
-                "evaluationData": [
-                    {"id": "p1.1", "section": "s1", "title": "1.1. Fuga de Info. Personal", "text": "Valora si el alumno identifica la gravedad de exponer datos sensibles (DNI/Pasaporte) y lo conecta con el riesgo de suplantación.", "points": 1.0, "criteria": ["CE 3.1"]},
-                    {"id": "p1.2", "section": "s1", "title": "1.2. Huella Digital y Seguridad Física", "text": "Valora si el alumno conecta la información aparentemente inofensiva (gustos, planes de viaje) con riesgos reales (ingeniería social, robo).", "points": 1.0, "criteria": ["CE 3.1"]},
-                    {"id": "p1.3", "section": "s1", "title": "1.3. Gestión de Contraseñas", "text": "Valora si el alumno explica por qué el método es inseguro (predecible, basado en info pública), no solo si adivina la clave.", "points": 0.5, "criteria": ["CE 3.2"]},
-                    {"id": "p2.1", "section": "s2", "title": "2.1. Mensajes Directos (Amenazas)", "text": "Valora si el alumno nombra y diferencia correctamente las amenazas (Phishing, Suplantación, Extorsión) y entiende su mecanismo.", "points": 1.5, "criteria": ["CE 3.3"]},
-                    {"id": "p2.2", "section": "s2", "title": "2.2. Noticias Falsas (Fake News)", "text": "Valora si el alumno aplica un método de verificación (ej. contrastar, @VerdadDigital) y no solo \"sabe\" que es falsa.", "points": 0.5, "criteria": ["CE 4.3"]},
-                    {"id": "p2.3", "section": "s2", "title": "2.3. Propiedad Intelectual", "text": "Valora si el alumno identifica el conflicto (uso comercial sin permiso) y entiende el concepto de \"derechos de autor\".", "points": 0.5, "criteria": ["CE 4.1"]},
-                    {"id": "p2.4", "section": "s2", "title": "2.4. Ciberacoso y Etiqueta", "text": "Valora si el alumno identifica los roles (acosador/víctima) y define el problema (ciberacoso) usando la \"etiqueta digital\".", "points": 0.5, "criteria": ["CE 4.1"]},
-                    {"id": "p3.1", "section": "s3", "title": "3.1. Actividad de Inicio de Sesión", "text": "Valora si el alumno identifica el problema técnico (sesión extraña) y propone la solución completa (Cerrar sesión Y cambiar clave).", "points": 1.0, "criteria": ["CE 1.3"]},
-                    {"id": "p3.2", "section": "s3", "title": "3.2. Contraseñas Guardadas", "text": "Valora si el alumno identifica el riesgo crítico de la REUTILIZACIÓN de contraseñas (acceso al banco, email, etc.).", "points": 0.5, "criteria": ["CE 3.2"]},
-                    {"id": "p3.3", "section": "s3", "title": "3.3. T&C y Patrones Oscuros", "text": "Valora si el alumno detecta la intencionalidad del diseño (Patrón Oscuro) o las cláusulas que vulneran su privacidad.", "points": 0.5, "criteria": ["CE 4.3"]},
-                    {"id": "p4.1", "section": "s4", "title": "4.1. Resumen de Riesgos", "text": "Valora la capacidad de síntesis del alumno para enumerar los riesgos y priorizarlos por gravedad (alto/medio/bajo).", "points": 0.5, "criteria": ["CE 3.1", "CE 3.3", "CE 4.3"]},
-                    {"id": "p4.2", "section": "s4", "title": "4.2. Medidas Correctoras", "text": "Valora si las 5+ medidas propuestas son concretas, eficaces y realistas (ej. 2FA, borrar fotos, bloquear, claves únicas).", "points": 1.0, "criteria": ["CE 3.1", "CE 3.2"]},
-                    {"id": "p4.3", "section": "s4", "title": "4.3. Reflexión Final", "text": "Valora si la reflexión es personal, coherente y conecta la actividad con la importancia de la ciudadanía digital crítica.", "points": 1.0, "criteria": ["CEsp 4"]}
-                ],
-                "reportMap": {
-                    "s1": {"title": "1. Análisis del Perfil", "color": "blue", "isSection": true},
-                    "s2": {"title": "2. Análisis de Interacciones", "color": "green", "isSection": true},
-                    "s3": {"title": "3. Auditoría de Configuración", "color": "yellow", "isSection": true},
-                    "s4": {"title": "4. Conclusiones y Plan de Acción", "color": "purple", "isSection": true},
-                    "CE 1.3": {"title": "CE 1.3: Resolver problemas técnicos", "color": "pink", "isSection": false},
-                    "CE 3.1": {"title": "CE 3.1: Proteger datos personales", "color": "red", "isSection": false},
-                    "CE 3.2": {"title": "CE 3.2: Gestión de seguridad", "color": "indigo", "isSection": false},
-                    "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "orange", "isSection": false},
-                    "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
-                    "CE 4.3": {"title": "CE 4.3: Analizar críticamente info", "color": "cyan", "isSection": false},
-                    "CEsp 4": {"title": "CEsp 4: Ciudadanía digital crítica", "color": "teal", "isSection": false}
-                }
-            },
-            // --- PEGA AQUÍ TUS NUEVAS RÚBRICAS GENERADAS ---
+              "title": "1.4 Informe de Ciberdetective (Marimoligram)",
+              "reportMap": {
+                "s1": {"title": "1. Análisis del Perfil", "color": "blue", "isSection": true},
+                "s2": {"title": "2. Análisis de Interacciones", "color": "green", "isSection": true},
+                "s3": {"title": "3. Auditoría de Configuración", "color": "yellow", "isSection": true},
+                "s4": {"title": "4. Conclusiones y Plan de Acción", "color": "purple", "isSection": true},
+                "CE 1.3": {"title": "CE 1.3: Resolver problemas técnicos", "color": "pink", "isSection": false},
+                "CE 3.1": {"title": "CE 3.1: Proteger datos personales", "color": "red", "isSection": false},
+                "CE 3.2": {"title": "CE 3.2: Gestión de seguridad", "color": "indigo", "isSection": false},
+                "CE 3.3": {"title": "CE 3.3: Identificar amenazas", "color": "orange", "isSection": false},
+                "CE 4.1": {"title": "CE 4.1: Uso ético, P.I.", "color": "lime", "isSection": false},
+                "CE 4.3": {"title": "CE 4.3: Analizar críticamente info", "color": "cyan", "isSection": false},
+                "CEsp 4": {"title": "CEsp 4: Ciudadanía digital crítica", "color": "teal", "isSection": false}
+              },
+              "evaluationData": [
+                {"id": "p1.1", "section": "s1", "title": "1.1. Fuga de Info. Personal", "text": "Valora si el alumno identifica la gravedad de exponer datos sensibles (DNI/Pasaporte) y lo conecta con el riesgo de suplantación.", "points": 1.0, "criteria": ["CE 3.1"]},
+                {"id": "p1.2", "section": "s1", "title": "1.2. Huella Digital y Seguridad Física", "text": "Valora si el alumno conecta la información aparentemente inofensiva (gustos, planes de viaje) con riesgos reales (ingeniería social, robo).", "points": 1.0, "criteria": ["CE 3.1"]},
+                {"id": "p1.3", "section": "s1", "title": "1.3. Gestión de Contraseñas", "text": "Valora si el alumno explica por qué el método es inseguro (predecible, basado en info pública), no solo si adivina la clave.", "points": 0.5, "criteria": ["CE 3.2"]},
+                {"id": "p2.1", "section": "s2", "title": "2.1. Mensajes Directos (Amenazas)", "text": "Valora si el alumno nombra y diferencia correctamente las amenazas (Phishing, Suplantación, Extorsión) y entiende su mecanismo.", "points": 1.5, "criteria": ["CE 3.3"]},
+                {"id": "p2.2", "section": "s2", "title": "2.2. Noticias Falsas (Fake News)", "text": "Valora si el alumno aplica un método de verificación (ej. contrastar, @VerdadDigital) y no solo \"sabe\" que es falsa.", "points": 0.5, "criteria": ["CE 4.3"]},
+                {"id": "p2.3", "section": "s2", "title": "2.3. Propiedad Intelectual", "text": "Valora si el alumno identifica el conflicto (uso comercial sin permiso) y entiende el concepto de \"derechos de autor\".", "points": 0.5, "criteria": ["CE 4.1"]},
+                {"id": "p2.4", "section": "s2", "title": "2.4. Ciberacoso y Etiqueta", "text": "Valora si el alumno identifica los roles (acosador/víctima) y define el problema (ciberacoso) usando la \"etiqueta digital\".", "points": 0.5, "criteria": ["CE 4.1"]},
+                {"id": "p3.1", "section": "s3", "title": "3.1. Actividad de Inicio de Sesión", "text": "Valora si el alumno identifica el problema técnico (sesión extraña) y propone la solución completa (Cerrar sesión Y cambiar clave).", "points": 1.0, "criteria": ["CE 1.3"]},
+                {"id": "p3.2", "section": "s3", "title": "3.2. Contraseñas Guardadas", "text": "Valora si el alumno identifica el riesgo crítico de la REUTILIZACIÓN de contraseñas (acceso al banco, email, etc.).", "points": 0.5, "criteria": ["CE 3.2"]},
+                {"id": "p3.3", "section": "s3", "title": "3.3. T&C y Patrones Oscuros", "text": "Valora si el alumno detecta la intencionalidad del diseño (Patrón Oscuro) o las cláusulas que vulneran su privacidad.", "points": 0.5, "criteria": ["CE 4.3"]},
+                {"id": "p4.1", "section": "s4", "title": "4.1. Resumen de Riesgos", "text": "Valora la capacidad de síntesis del alumno para enumerar los riesgos y priorizarlos por gravedad (alto/medio/bajo).", "points": 0.5, "criteria": ["CE 3.1", "CE 3.3", "CE 4.3"]},
+                {"id": "p4.2", "section": "s4", "title": "4.2. Medidas Correctoras", "text": "Valora si las 5+ medidas propuestas son concretas, eficaces y realistas (ej. 2FA, borrar fotos, bloquear, claves únicas).", "points": 1.0, "criteria": ["CE 3.1", "CE 3.2"]},
+                {"id": "p4.3", "section": "s4", "title": "4.3. Reflexión Final", "text": "Valora si la reflexión es personal, coherente y conecta la actividad con la importancia de la ciudadanía digital crítica.", "points": 1.0, "criteria": ["CEsp 4"]}
+              ]
+            }
+            // --- FIN DE LA CORRECCIÓN ---
         };
 
         
         document.addEventListener('DOMContentLoaded', () => {
             
-            // --- ¡¡¡INICIO DE LA CORRECCIÓN!!! ---
-            // Declarar constructorData en el ámbito principal del script
             let constructorData = {
                 title: "",
                 reportMap: {},
                 evaluationData: []
             };
-            // --- FIN DE LA CORRECCIÓN ---
 
             const rubricasContainer = document.getElementById('rubricas-container');
             const jsonModal = document.getElementById('json-modal');
             const jsonModalTextarea = document.getElementById('json-modal-textarea');
             const simpleModal = document.getElementById('simple-modal');
             const simpleModalMessage = document.getElementById('simple-modal-message');
+
+            const toggleButton = document.getElementById('toggle-constructor');
+            const constructorContent = document.getElementById('constructor-content');
+            toggleButton.addEventListener('click', () => {
+                const isHidden = constructorContent.style.display === 'none';
+                if (isHidden) {
+                    constructorContent.style.display = 'block';
+                    toggleButton.innerText = 'Ocultar ▲';
+                } else {
+                    constructorContent.style.display = 'none';
+                    toggleButton.innerText = 'Mostrar ▼';
+                }
+            });
+
 
             // --- Funciones de Modales ---
             function showJsonModal(jsonString) {
@@ -439,7 +562,10 @@
 
             // Función para actualizar el JSON de salida
             function updateOutput() {
-                constructorData.title = c.title.value;
+                // CORRECCIÓN: Comprobar si c.title existe
+                if (c.title) {
+                    constructorData.title = c.title.value;
+                }
                 c.output.value = JSON.stringify(constructorData, null, 4);
             }
 
@@ -539,7 +665,10 @@
             });
             
             // Eventos de Título y Botones
-            c.title.addEventListener('input', updateOutput);
+            if (c.title) {
+                c.title.addEventListener('input', updateOutput);
+            }
+
             c.copy.addEventListener('click', () => {
                 if (!c.output.value) return;
                 c.output.select();
@@ -548,7 +677,7 @@
             });
             c.reset.addEventListener('click', () => {
                 constructorData = { title: "", reportMap: {}, evaluationData: [] };
-                c.title.value = '';
+                if (c.title) c.title.value = '';
                 c.ceList.innerHTML = '';
                 c.sList.innerHTML = '';
                 c.output.value = '';
@@ -563,8 +692,11 @@
                     rubricasContainer.innerHTML = '<p class="text-gray-600">No hay rúbricas guardadas. ¡Crea una con el constructor!</p>';
                     return;
                 }
+                
+                // CORRECCIÓN: Ordenar las claves (keys) antes de renderizar
+                const sortedKeys = Object.keys(rubricasData).sort();
 
-                for (const key in rubricasData) {
+                for (const key of sortedKeys) { // Usar las claves ordenadas
                     const rubrica = rubricasData[key];
                     const rubricaEl = document.createElement('div');
                     rubricaEl.className = 'neubrutalist p-5';
@@ -605,10 +737,11 @@
 
             // Inicializar
             renderRubricas();
-            updateOutput();
+            if (c.title) {
+                updateOutput();
+            }
         });
     </script>
 </body>
 </html>
-
 
