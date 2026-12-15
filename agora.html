@@ -2,27 +2,40 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panal Aero OS · Red Local P2P</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ágora LAN OS · Biblioteca Virtual P2P (Trystero)</title>
 
   <!-- Tailwind CSS para maquetación fluida y responsive -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- PeerJS para señalización P2P (WebRTC DataChannels) entre ordenadores de la red local -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-
-  <!-- Tipografías limpias estilo Frutiger Aero / Windows Vista -->
+  <!-- Tipografías clásicas + retro-web Y2K -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
   <style>
     /* =========================================================================
-       SISTEMA DE DISEÑO FRUTIGER AERO / WINDOWS VISTA OS GLASSMORPHISM
+       SISTEMA DE DISEÑO RETRO-WEB Y2K / BIBLIOTECA VIRTUAL "ÁGORA LAN OS"
+       Estética híbrida Windows 98/2000 + Mármol Clásico + Pergamino + Azul Egeo
        ========================================================================= */
     :root {
-      --aero-text: #0c2340;
-      --taskbar-h: 46px;
+      --agora-ink: #1b2432;
+      --agora-navy: #1d3c6a;
+      --agora-aegean: #33639c;
+      --agora-gold: #c2932e;
+      --agora-stone: #dbd7cc;
+      --agora-stone-dark: #807b6f;
+      --agora-stone-deep: #46433c;
+      --agora-parchment: #f8f4e8;
+      --agora-parchment-2: #efe9d8;
+      --taskbar-h: 42px;
+      --viewport-h: 100vh;
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --viewport-h: 100dvh;
+      }
     }
 
     * {
@@ -34,22 +47,32 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: var(--viewport-h);
       overflow: hidden;
-      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-      color: var(--aero-text);
-      /* Fondo Aurora Frutiger Aero (cielo luminoso, agua cristalina y pradera esmeralda) */
-      background-color: #0b4f8c;
+      font-family: 'Tahoma', 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: var(--agora-ink);
+      /* Textura de Mármol Clásico Y2K creada con gradientes CSS puros */
+      background-color: #dcd9d0;
       background-image:
-        radial-gradient(ellipse 85% 65% at 15% 10%, rgba(125, 232, 255, 0.92) 0%, rgba(56, 189, 248, 0.45) 45%, transparent 75%),
-        radial-gradient(ellipse 75% 60% at 85% 15%, rgba(167, 243, 208, 0.78) 0%, rgba(16, 185, 129, 0.32) 50%, transparent 78%),
-        radial-gradient(ellipse 90% 55% at 50% 100%, rgba(4, 120, 87, 0.85) 0%, rgba(3, 105, 161, 0.6) 50%, transparent 80%),
-        linear-gradient(155deg, #075985 0%, #0284c7 38%, #0ea5e9 65%, #0d9488 100%);
+        radial-gradient(ellipse 90% 55% at 20% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 50% at 85% 80%, rgba(255, 252, 244, 0.7) 0%, transparent 70%),
+        linear-gradient(125deg, transparent 22%, rgba(126, 138, 154, 0.14) 24%, rgba(255, 255, 255, 0.55) 26%, transparent 29%),
+        linear-gradient(138deg, transparent 54%, rgba(110, 120, 136, 0.12) 56%, rgba(255, 255, 255, 0.5) 57.5%, transparent 61%),
+        linear-gradient(62deg, transparent 36%, rgba(164, 152, 130, 0.12) 38%, transparent 41%),
+        linear-gradient(155deg, #ebe8df 0%, #d8d5cc 46%, #e4e1d7 76%, #cbc8be 100%);
       background-attachment: fixed;
     }
 
-    /* Fondo animado Aurora + Burbujas Bokeh */
-    .aero-wallpaper-orbs {
+    .font-agora-serif {
+      font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+    }
+
+    .stage-height {
+      height: calc(var(--viewport-h) - var(--taskbar-h));
+    }
+
+    /* Fondo ambiental sutil con columnas y filigrana clásica */
+    .agora-wallpaper-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -57,68 +80,59 @@
       z-index: 0;
     }
 
-    .bokeh-orb {
-      position: absolute;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(186, 230, 253, 0.25) 55%, rgba(255, 255, 255, 0.02) 75%);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      box-shadow: inset -6px -8px 18px rgba(14, 165, 233, 0.2), 0 8px 30px rgba(255, 255, 255, 0.15);
-      animation: floatOrb 18s ease-in-out infinite alternate;
+    /* Relieves clásicos 3D estilo Windows 98 / Y2K */
+    .retro-bevel-out {
+      background: var(--agora-stone);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid var(--agora-stone-deep);
+      border-bottom: 2px solid var(--agora-stone-deep);
+      box-shadow: inset -1px -1px 0 var(--agora-stone-dark), inset 1px 1px 0 #f4f2ec;
     }
 
-    .aurora-ribbon {
-      position: absolute;
-      width: 140vw;
-      height: 36vh;
-      left: -20vw;
-      top: 22vh;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), rgba(167, 243, 208, 0.35), rgba(125, 211, 252, 0.28), transparent);
-      transform: rotate(-8deg);
-      filter: blur(26px);
-      animation: ribbonDrift 14s ease-in-out infinite alternate;
+    .retro-bevel-in {
+      background: var(--agora-parchment);
+      border-top: 2px solid var(--agora-stone-dark);
+      border-left: 2px solid var(--agora-stone-dark);
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 0 var(--agora-stone-deep);
     }
 
-    @keyframes floatOrb {
-      0% { transform: translateY(0px) translateX(0px) scale(1); }
-      100% { transform: translateY(-28px) translateX(18px) scale(1.06); }
-    }
-
-    @keyframes ribbonDrift {
-      0% { transform: rotate(-8deg) translateY(0px); opacity: 0.65; }
-      100% { transform: rotate(-5deg) translateY(20px); opacity: 0.95; }
-    }
-
-    /* Ventana cristalina Aero Glass */
+    /* Ventana Retro-Web / Biblioteca Virtual */
     .aero-window {
-      background: linear-gradient(180deg, rgba(235, 248, 255, 0.72) 0%, rgba(190, 230, 252, 0.52) 18%, rgba(215, 242, 255, 0.62) 100%);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: var(--agora-stone);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid var(--agora-stone-deep);
+      border-bottom: 2px solid var(--agora-stone-deep);
       box-shadow:
-        0 20px 55px rgba(2, 27, 58, 0.48),
-        0 0 0 1px rgba(12, 74, 110, 0.38),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+        inset -1px -1px 0 var(--agora-stone-dark),
+        inset 1px 1px 0 #f7f4ec,
+        5px 6px 0 rgba(27, 36, 50, 0.24),
+        0 14px 32px rgba(20, 30, 48, 0.22);
     }
 
     .os-window {
       position: absolute;
       display: flex;
       flex-direction: column;
-      border-radius: 14px;
+      border-radius: 3px;
       overflow: hidden;
-      transition: box-shadow 0.15s ease, opacity 0.15s ease;
+      padding: 3px;
+      transition: box-shadow 0.12s ease;
     }
 
     .os-window.window-focused {
       box-shadow:
-        0 26px 65px rgba(2, 24, 52, 0.58),
-        0 0 0 1px rgba(14, 165, 233, 0.65),
-        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+        inset -1px -1px 0 var(--agora-stone-dark),
+        inset 1px 1px 0 #ffffff,
+        6px 7px 0 rgba(20, 38, 66, 0.34),
+        0 18px 40px rgba(15, 30, 56, 0.28);
     }
 
     .os-window.window-inactive {
-      opacity: 0.95;
-      filter: saturate(0.92);
+      opacity: 0.97;
     }
 
     .os-window.window-minimized {
@@ -126,35 +140,32 @@
     }
 
     .os-window.window-maximized {
-      left: 6px !important;
-      top: 6px !important;
-      width: calc(100vw - 12px) !important;
-      height: calc(100vh - var(--taskbar-h) - 12px) !important;
-      border-radius: 12px;
+      left: 3px !important;
+      top: 3px !important;
+      width: calc(100vw - 6px) !important;
+      height: calc(var(--viewport-h) - var(--taskbar-h) - 6px) !important;
+      border-radius: 0;
     }
 
     /* En móvil, la ventana activa ocupa cómodamente la pantalla sobre la barra */
     @media (max-width: 767px) {
       .os-window {
-        left: 4px !important;
-        top: 4px !important;
-        width: calc(100vw - 8px) !important;
-        height: calc(100vh - var(--taskbar-h) - 8px) !important;
+        left: 3px !important;
+        top: 3px !important;
+        width: calc(100vw - 6px) !important;
+        height: calc(var(--viewport-h) - var(--taskbar-h) - 6px) !important;
       }
       .os-resize-handle {
         display: none !important;
       }
     }
 
-    /* Barra de título cristalina arrastrable */
+    /* Barra de título clásica Azul Egeo + filete dorado */
     .aero-titlebar {
-      background: linear-gradient(180deg,
-        rgba(255, 255, 255, 0.78) 0%,
-        rgba(195, 234, 255, 0.52) 48%,
-        rgba(125, 205, 248, 0.48) 50%,
-        rgba(170, 228, 255, 0.58) 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(255, 255, 255, 0.9);
+      background: linear-gradient(90deg, #16325c 0%, #265085 52%, #507eb0 100%);
+      color: #ffffff;
+      border-bottom: 2px solid #c2932e;
+      text-shadow: 1px 1px 0 rgba(10, 20, 40, 0.75);
       cursor: grab;
       touch-action: none;
     }
@@ -163,78 +174,88 @@
     }
 
     .os-window.window-inactive .aero-titlebar {
-      background: linear-gradient(180deg,
-        rgba(245, 250, 255, 0.65) 0%,
-        rgba(210, 228, 242, 0.45) 50%,
-        rgba(195, 218, 236, 0.5) 100%);
+      background: linear-gradient(90deg, #6e7580 0%, #8e96a2 65%, #aeb4be 100%);
+      border-bottom-color: #9b9586;
+      color: #edf0f5;
     }
 
-    /* Esquina de redimensionado */
+    /* Esquina de redimensionado estilo clásico */
     .os-resize-handle {
       position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 16px;
-      height: 16px;
+      right: 2px;
+      bottom: 2px;
+      width: 15px;
+      height: 15px;
       cursor: nwse-resize;
       z-index: 25;
-      background: linear-gradient(135deg, transparent 50%, rgba(14, 116, 144, 0.35) 50%, rgba(14, 116, 144, 0.65) 100%);
-      border-bottom-right-radius: 12px;
+      background:
+        repeating-linear-gradient(135deg, transparent 0 2px, #7b776c 2px 3px, #ffffff 3px 4px);
       touch-action: none;
     }
 
-    /* Botones de ventana estilo Vista */
+    /* Botones de ventana 3D clásicos */
     .vista-caption-btn {
-      width: 26px;
+      width: 22px;
       height: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 4px;
-      border: 1px solid rgba(15, 70, 115, 0.45);
-      background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(210,236,252,0.58) 48%, rgba(162,213,245,0.58) 52%, rgba(210,238,255,0.75) 100%);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
-      color: #0c3559;
+      border-radius: 1px;
+      border-top: 1.5px solid #ffffff;
+      border-left: 1.5px solid #ffffff;
+      border-right: 1.5px solid #46433c;
+      border-bottom: 1.5px solid #46433c;
+      background: #dedad0;
+      color: #162336;
       font-size: 11px;
-      font-weight: 700;
-      transition: all 0.14s ease;
+      font-weight: 800;
+      line-height: 1;
       cursor: pointer;
     }
     .vista-caption-btn:hover {
-      background: linear-gradient(180deg, #ffffff 0%, #c8eeff 48%, #7ed4ff 52%, #b9e8ff 100%);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8), inset 0 1px 0 #fff;
+      background: #ebe7dc;
+    }
+    .vista-caption-btn:active {
+      border-top-color: #46433c;
+      border-left-color: #46433c;
+      border-right-color: #ffffff;
+      border-bottom-color: #ffffff;
+      transform: translate(1px, 1px);
     }
     .vista-caption-close {
-      width: 36px;
-      background: linear-gradient(180deg, #fca5a5 0%, #ef4444 48%, #dc2626 52%, #f87171 100%);
-      border-color: #991b1b;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      width: 24px;
+      background: #e4cfc8;
+      color: #7c1d18;
     }
     .vista-caption-close:hover {
-      background: linear-gradient(180deg, #fecaca 0%, #f87171 48%, #ef4444 52%, #fca5a5 100%);
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 1px 0 rgba(255,255,255,0.85);
+      background: #c94738;
+      color: #ffffff;
     }
 
-    /* Botones Gel Frutiger Aero */
+    /* Botones clásicos 3D Y2K (piedra, azul Egeo, laurel, oro, terracota) */
     .aero-btn {
       position: relative;
-      overflow: hidden;
-      border-radius: 9999px;
-      border: 1px solid rgba(14, 116, 144, 0.55);
-      background: linear-gradient(180deg, #ffffff 0%, #e0f4ff 48%, #bce4fc 52%, #dff4ff 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(3, 105, 161, 0.18);
-      color: #0c3b61;
-      font-weight: 600;
-      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      border-radius: 2px;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #57534a;
+      border-bottom: 2px solid #57534a;
+      background: linear-gradient(180deg, #eae6dc 0%, #d8d3c6 100%);
+      color: #1b2432;
+      font-weight: 700;
+      transition: filter 0.12s ease;
       cursor: pointer;
     }
     .aero-btn:hover:not(:disabled) {
-      box-shadow: inset 0 1px 0 #fff, 0 0 14px rgba(56, 189, 248, 0.65);
       filter: brightness(1.04);
+      background: linear-gradient(180deg, #f3efe4 0%, #e1dccf 100%);
     }
     .aero-btn:active:not(:disabled) {
-      transform: translateY(1px) scale(0.98);
+      border-top-color: #57534a;
+      border-left-color: #57534a;
+      border-right-color: #ffffff;
+      border-bottom-color: #ffffff;
+      transform: translateY(1px);
     }
     .aero-btn:disabled {
       opacity: 0.5;
@@ -242,39 +263,59 @@
     }
 
     .aero-btn-aqua {
-      border-color: #0369a1;
-      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 47%, #0284c7 52%, #0ea5e9 100%);
+      border-top-color: #7ca7d9;
+      border-left-color: #7ca7d9;
+      border-right-color: #0f2544;
+      border-bottom-color: #0f2544;
+      background: linear-gradient(180deg, #32629b 0%, #1c3f6e 100%);
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(2, 44, 80, 0.55);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 4px 12px rgba(2, 132, 199, 0.38);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
     }
-    .aero-btn-emerald {
-      border-color: #047857;
-      background: linear-gradient(180deg, #a7f3d0 0%, #34d399 47%, #059669 52%, #10b981 100%);
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(6, 78, 59, 0.55);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 4px 12px rgba(5, 150, 105, 0.35);
-    }
-    .aero-btn-amber {
-      border-color: #b45309;
-      background: linear-gradient(180deg, #fef08a 0%, #fbbf24 47%, #d97706 52%, #f59e0b 100%);
-      color: #451a03;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 4px 12px rgba(217, 119, 6, 0.3);
-    }
-    .aero-btn-crimson {
-      border-color: #991b1b;
-      background: linear-gradient(180deg, #fecaca 0%, #f87171 47%, #dc2626 52%, #ef4444 100%);
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(69, 10, 10, 0.55);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.75), 0 4px 12px rgba(220, 38, 38, 0.35);
+    .aero-btn-aqua:hover:not(:disabled) {
+      background: linear-gradient(180deg, #3c72b3 0%, #244c82 100%);
     }
 
-    /* Iconos de escritorio estilo Windows Vista */
+    .aero-btn-emerald {
+      border-top-color: #8cc49a;
+      border-left-color: #8cc49a;
+      border-right-color: #1e4228;
+      border-bottom-color: #1e4228;
+      background: linear-gradient(180deg, #3f7e50 0%, #2a5d38 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    }
+    .aero-btn-emerald:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4b915e 0%, #336d43 100%);
+    }
+
+    .aero-btn-amber {
+      border-top-color: #f9e39d;
+      border-left-color: #f9e39d;
+      border-right-color: #6b4e11;
+      border-bottom-color: #6b4e11;
+      background: linear-gradient(180deg, #e5be57 0%, #c4952a 100%);
+      color: #291c04;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .aero-btn-amber:hover:not(:disabled) {
+      background: linear-gradient(180deg, #efd073 0%, #d2a235 100%);
+    }
+
+    .aero-btn-crimson {
+      border-top-color: #e69d92;
+      border-left-color: #e69d92;
+      border-right-color: #5b1812;
+      border-bottom-color: #5b1812;
+      background: linear-gradient(180deg, #bc4b3b 0%, #8f2d21 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Iconos de escritorio retro-clásicos */
     .desktop-icon {
-      width: 84px;
-      padding: 8px 6px;
-      border-radius: 10px;
+      width: 86px;
+      padding: 7px 5px;
+      border-radius: 3px;
       border: 1px solid transparent;
       display: flex;
       flex-direction: column;
@@ -282,101 +323,113 @@
       gap: 4px;
       cursor: pointer;
       user-select: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      transition: background 0.12s ease, border-color 0.12s ease;
     }
     .desktop-icon:hover {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px rgba(2, 32, 68, 0.22);
+      background: rgba(29, 60, 106, 0.16);
+      border: 1px dotted #1d3c6a;
     }
     .desktop-icon:active {
-      transform: scale(0.96);
+      background: rgba(29, 60, 106, 0.28);
     }
     .desktop-icon-glyph {
       width: 44px;
       height: 44px;
-      border-radius: 12px;
+      border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(186,230,253,0.68) 48%, rgba(125,211,252,0.58) 52%, rgba(224,242,254,0.82) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 6px 14px rgba(2, 27, 58, 0.35), inset 0 1px 1px #fff;
+      background: linear-gradient(180deg, #faf6eb 0%, #e5decb 100%);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #6b6558;
+      border-bottom: 2px solid #6b6558;
+      box-shadow: 2px 2px 0 rgba(27, 36, 50, 0.2);
     }
     .desktop-icon-label {
-      color: #ffffff;
+      color: #16253b;
+      background: rgba(248, 244, 232, 0.85);
+      padding: 1px 5px;
+      border-radius: 2px;
+      border: 1px solid rgba(130, 124, 110, 0.35);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
       line-height: 1.2;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 8px rgba(0, 0, 0, 0.65);
     }
 
-    /* Marco de avatar estilo Windows Live Messenger */
+    /* Marco de retrato clásico */
     .msn-avatar-frame {
       position: relative;
       padding: 3px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #ffffff 0%, #b7f5d0 50%, #34d399 100%);
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4), inset 0 1px 1px #fff;
+      border-radius: 3px;
+      background: #f8f4e8;
+      border: 2px solid #3f7e50;
+      box-shadow: inset 0 0 0 1px #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.15);
     }
     .msn-avatar-frame.status-busy {
-      background: linear-gradient(180deg, #ffffff 0%, #fecaca 50%, #ef4444 100%);
-      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4), inset 0 1px 1px #fff;
+      border-color: #b43d2d;
     }
     .msn-avatar-frame.status-away {
-      background: linear-gradient(180deg, #ffffff 0%, #fde68a 50%, #f59e0b 100%);
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4), inset 0 1px 1px #fff;
+      border-color: #c2932e;
     }
     .msn-avatar-frame.status-coding {
-      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 50%, #0284c7 100%);
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45), inset 0 1px 1px #fff;
+      border-color: #265085;
     }
 
-    /* Barra de tareas Windows Vista inferior */
+    /* Barra de tareas clásica estilo Windows 98/2000 en piedra cálida */
     .vista-taskbar {
       height: var(--taskbar-h);
-      background: linear-gradient(180deg,
-        rgba(38, 66, 94, 0.84) 0%,
-        rgba(12, 28, 48, 0.92) 48%,
-        rgba(6, 16, 30, 0.96) 52%,
-        rgba(18, 42, 68, 0.94) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(186, 230, 253, 0.45);
-      box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.38);
+      background: linear-gradient(180deg, #e5e1d7 0%, #d5d0c3 100%);
+      border-top: 2px solid #ffffff;
+      box-shadow: 0 -2px 8px rgba(27, 36, 50, 0.18);
+      color: #1b2432;
     }
 
     .vista-start-orb {
-      width: 40px;
-      height: 40px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 50% 18%, rgba(255,255,255,0.95) 0%, rgba(125,211,252,0.88) 28%, rgba(2,132,199,0.96) 58%, rgba(6,78,59,0.96) 100%);
-      border: 1.5px solid rgba(255,255,255,0.88);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.9), inset 0 -4px 8px rgba(16, 185, 129, 0.65);
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #f3efe4 0%, #d8d3c5 100%);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #46433c;
+      border-bottom: 2px solid #46433c;
+      box-shadow: inset -1px -1px 0 #8a8478;
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      color: #16325c;
+      font-weight: 800;
+      font-size: 12px;
     }
-    .vista-start-orb:hover, .vista-start-orb.start-open {
-      transform: scale(1.07);
-      box-shadow: 0 0 26px rgba(125, 211, 252, 1), inset 0 -4px 8px rgba(52, 211, 153, 0.85);
+    .vista-start-orb:hover {
+      background: linear-gradient(180deg, #fbf8ef 0%, #e4dfd2 100%);
+    }
+    .vista-start-orb.start-open, .vista-start-orb:active {
+      border-top: 2px solid #46433c;
+      border-left: 2px solid #46433c;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      background: #e9e3d2;
     }
 
     /* Botones de ventanas abiertas en la barra de tareas */
     .taskbar-item {
-      height: 32px;
-      min-width: 112px;
-      max-width: 190px;
-      padding: 0 10px;
-      border-radius: 7px;
-      border: 1px solid rgba(186, 230, 253, 0.25);
-      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 48%, rgba(0,0,0,0.18) 52%, rgba(255,255,255,0.08) 100%);
-      color: #e0f2fe;
+      height: 29px;
+      min-width: 105px;
+      max-width: 185px;
+      padding: 0 9px;
+      border-radius: 2px;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #59554c;
+      border-bottom: 2px solid #59554c;
+      background: linear-gradient(180deg, #ece8de 0%, #d8d3c6 100%);
+      color: #1b2432;
       font-size: 11.5px;
       font-weight: 600;
       display: inline-flex;
@@ -384,77 +437,90 @@
       gap: 6px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.15s ease;
     }
     .taskbar-item:hover {
-      background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, rgba(125,211,252,0.22) 48%, rgba(2,132,199,0.28) 52%, rgba(56,189,248,0.22) 100%);
-      border-color: rgba(186, 230, 253, 0.65);
+      background: #f5f1e6;
     }
     .taskbar-item.tb-active {
-      background: linear-gradient(180deg, rgba(224,242,254,0.45) 0%, rgba(56,189,248,0.45) 48%, rgba(2,132,199,0.58) 52%, rgba(14,165,233,0.48) 100%);
-      border-color: rgba(255, 255, 255, 0.85);
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255,255,255,0.65);
+      border-top: 2px solid #46433c;
+      border-left: 2px solid #46433c;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      background: repeating-linear-gradient(45deg, #f8f4e8 0 2px, #ebe4d1 2px 4px);
+      color: #16325c;
+      font-weight: 800;
     }
     .taskbar-item.tb-minimized {
-      opacity: 0.72;
+      opacity: 0.82;
     }
     @keyframes tbUnreadPulse {
       0%, 100% {
-        background: linear-gradient(180deg, rgba(254,215,170,0.75) 0%, rgba(245,158,11,0.85) 50%, rgba(217,119,6,0.9) 100%);
-        border-color: #fde68a;
-        box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+        background: #e5be57;
+        color: #291c04;
+        border-color: #8a6414;
       }
       50% {
-        background: linear-gradient(180deg, rgba(255,255,255,0.25) 0%, rgba(245,158,11,0.35) 50%, rgba(180,83,9,0.45) 100%);
-        border-color: rgba(253, 230, 138, 0.55);
-        box-shadow: none;
+        background: #f8f4e8;
+        color: #16325c;
       }
     }
     .taskbar-item.tb-unread {
-      animation: tbUnreadPulse 1.5s ease-in-out infinite;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(69, 26, 3, 0.75);
+      animation: tbUnreadPulse 1.4s ease-in-out infinite;
+      font-weight: 800;
     }
 
-    /* Menú Inicio estilo Windows Vista Glass */
+    /* Menú Inicio clásico de 2 columnas con banda lateral ÁGORA */
     .vista-start-menu {
-      background: linear-gradient(180deg, rgba(22, 48, 76, 0.88) 0%, rgba(10, 26, 46, 0.94) 100%);
-      backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
-      border: 1.5px solid rgba(186, 230, 253, 0.65);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      background: var(--agora-stone);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid var(--agora-stone-deep);
+      border-bottom: 2px solid var(--agora-stone-deep);
+      box-shadow: 5px 6px 0 rgba(20, 32, 54, 0.3), 0 14px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .start-vertical-banner {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      background: linear-gradient(180deg, #16325c 0%, #2d5c94 60%, #c2932e 100%);
+      color: #f8f4e8;
+      letter-spacing: 0.14em;
     }
 
     /* Animación de ¡ZUMBIDO! */
     @keyframes nudgeShake {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      10% { transform: translate(-10px, -6px) rotate(-0.8deg); }
-      20% { transform: translate(10px, 5px) rotate(0.8deg); }
-      30% { transform: translate(-9px, 6px) rotate(-0.6deg); }
-      40% { transform: translate(9px, -5px) rotate(0.6deg); }
-      50% { transform: translate(-7px, 4px) rotate(-0.4deg); }
-      60% { transform: translate(7px, -4px) rotate(0.4deg); }
-      70% { transform: translate(-4px, 2px) rotate(0deg); }
-      80% { transform: translate(4px, -2px) rotate(0deg); }
+      10% { transform: translate(-9px, -5px) rotate(-0.6deg); }
+      20% { transform: translate(9px, 4px) rotate(0.6deg); }
+      30% { transform: translate(-8px, 5px) rotate(-0.5deg); }
+      40% { transform: translate(8px, -4px) rotate(0.5deg); }
+      50% { transform: translate(-6px, 3px) rotate(-0.3deg); }
+      60% { transform: translate(6px, -3px) rotate(0.3deg); }
+      70% { transform: translate(-3px, 2px) rotate(0deg); }
+      80% { transform: translate(3px, -2px) rotate(0deg); }
     }
     .nudge-active {
       animation: nudgeShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
     }
 
-    /* Scrollbars Aqua */
+    /* Scrollbars clásicas */
     ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 10px;
+      height: 10px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(219, 241, 255, 0.45);
-      border-radius: 9999px;
+      background: #e9e4d7;
+      border-left: 1px solid #c5bfb0;
     }
     ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
-      border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: #cbc5b7;
+      border-top: 1.5px solid #ffffff;
+      border-left: 1.5px solid #ffffff;
+      border-right: 1.5px solid #59554c;
+      border-bottom: 1.5px solid #59554c;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #beb7a7;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -465,74 +531,96 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    /* Burbujas de mensaje */
+    /* Burbujas / entradas estilo foro biblioteca virtual */
     .msg-bubble-mine {
-      background: linear-gradient(180deg, #e0f5ff 0%, #c6ecff 100%);
-      border: 1px solid #7cc8f0;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(2, 132, 199, 0.1);
+      background: #eaf1fa;
+      border: 1px solid #8aa7cb;
+      border-left: 3px solid #1d3c6a;
+      box-shadow: 1px 1px 0 rgba(29, 60, 106, 0.12);
     }
     .msg-bubble-other {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f8fc 100%);
-      border: 1px solid #cbdceb;
-      box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(15, 23, 42, 0.05);
+      background: #fffdf8;
+      border: 1px solid #cfc8b6;
+      border-left: 3px solid #8a8272;
+      box-shadow: 1px 1px 0 rgba(70, 67, 60, 0.1);
     }
     .msg-bubble-teacher {
-      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
-      border: 1px solid #eab308;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 8px rgba(202, 138, 4, 0.18);
+      background: #fdf6dc;
+      border: 1px solid #cfa33a;
+      border-left: 3px solid #a67714;
+      box-shadow: 1px 1px 0 rgba(166, 119, 20, 0.18);
+    }
+
+    /* Bandeja del sistema hundida */
+    .retro-tray-well {
+      background: #d2cdc0;
+      border-top: 1.5px solid #6e6a5f;
+      border-left: 1.5px solid #6e6a5f;
+      border-right: 1.5px solid #ffffff;
+      border-bottom: 1.5px solid #ffffff;
     }
   </style>
 </head>
-<body class="selection:bg-sky-200 selection:text-sky-950">
+<body class="selection:bg-blue-200 selection:text-slate-950">
 
   <!-- =========================================================================
-       FONDO DECORATIVO FRUTIGER AERO (AURORA + BURBUJAS BOKEH)
+       FONDO AMBIENTAL CLÁSICO (MÁRMOL Y FILIGRANA SUTIL)
        ========================================================================= -->
-  <div class="aero-wallpaper-orbs" aria-hidden="true">
-    <div class="aurora-ribbon"></div>
-    <div class="bokeh-orb" style="width: 190px; height: 190px; top: 7%; left: 8%; animation-duration: 19s;"></div>
-    <div class="bokeh-orb" style="width: 95px; height: 95px; top: 16%; right: 12%; animation-duration: 14s; animation-delay: -3s;"></div>
-    <div class="bokeh-orb" style="width: 145px; height: 145px; bottom: 15%; left: 16%; animation-duration: 22s; animation-delay: -6s;"></div>
-    <div class="bokeh-orb" style="width: 78px; height: 78px; bottom: 26%; right: 9%; animation-duration: 16s; animation-delay: -2s;"></div>
-    <div class="bokeh-orb" style="width: 230px; height: 230px; top: 48%; left: 46%; opacity: 0.42; animation-duration: 25s;"></div>
+  <div class="agora-wallpaper-layer" aria-hidden="true">
+    <svg class="w-full h-full opacity-[0.06]" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g stroke="#1d3c6a" fill="none" stroke-width="2">
+        <circle cx="960" cy="420" r="240"/>
+        <circle cx="960" cy="420" r="205" stroke-dasharray="6 6"/>
+        <path d="M960 150 V690 M690 420 H1230"/>
+        <polygon points="960,210 1140,315 1140,525 960,630 780,525 780,315"/>
+      </g>
+    </svg>
   </div>
 
   <!-- =========================================================================
-       NOTIFICACIONES FLOTANTES (GLOBOS DE WINDOWS VISTA)
+       NOTIFICACIONES FLOTANTES (AVISOS DEL ÁGORA)
        ========================================================================= -->
   <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <!-- =========================================================================
-       PANTALLA 1: INICIO DE SESIÓN EN PANAL AERO OS
+       PANTALLA 1: ACCESO A ÁGORA LAN OS
        ========================================================================= -->
-  <main id="login-screen" class="relative z-10 w-full h-[calc(100vh-46px)] overflow-y-auto flex items-center justify-center p-3 sm:p-6">
-    <div class="aero-window w-full max-w-2xl rounded-2xl overflow-hidden my-auto">
-      <div class="aero-titlebar px-4 py-2.5 flex items-center justify-between select-none" style="cursor: default;">
-        <div class="flex items-center gap-2.5">
-          <div class="w-6 h-6 rounded-full bg-gradient-to-br from-white via-sky-300 to-emerald-500 border border-white shadow flex items-center justify-center">
-            <svg class="w-4 h-4 text-sky-900" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2L4 6.5v11L12 22l8-4.5v-11L12 2zm0 2.3l5.7 3.2L12 10.7 6.3 7.5 12 4.3zM6 9.6l5 2.8v6.8l-5-2.8V9.6zm12 6.8l-5 2.8v-6.8l5-2.8v6.8z"/>
-            </svg>
-          </div>
-          <span class="font-bold text-sm text-sky-950 tracking-tight">Panal Aero OS · Acceso a Red Local P2P</span>
+  <main id="login-screen" class="relative z-10 w-full stage-height overflow-y-auto flex items-start sm:items-center justify-center p-2.5 sm:p-6">
+    <div class="aero-window w-full max-w-2xl rounded-[3px] p-[3px] my-auto">
+      <div class="aero-titlebar px-3 py-2 flex items-center justify-between select-none" style="cursor: default;">
+        <div class="flex items-center gap-2">
+          <span class="text-base leading-none">🏛️</span>
+          <span class="font-agora-serif font-bold text-xs sm:text-sm tracking-wide">ÁGORA LAN OS (v2.0) · Biblioteca Virtual P2P</span>
         </div>
         <div class="flex items-center gap-1">
-          <span class="vista-caption-btn opacity-60 cursor-default">_</span>
-          <span class="vista-caption-btn vista-caption-close opacity-80 cursor-default">✕</span>
+          <span class="vista-caption-btn opacity-75 cursor-default">_</span>
+          <span class="vista-caption-btn vista-caption-close opacity-85 cursor-default">✕</span>
         </div>
       </div>
 
-      <div class="p-4 sm:p-6 bg-white/80 backdrop-blur-md">
-        <div class="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b border-sky-200/80">
-          <div id="login-avatar-preview" class="msn-avatar-frame status-online w-20 h-20 flex-shrink-0 flex items-center justify-center bg-white"></div>
+      <!-- Cenefa griega decorativa SVG -->
+      <div class="w-full h-3 bg-[#1d3c6a] overflow-hidden border-b border-[#c2932e]">
+        <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 600 12">
+          <defs>
+            <pattern id="greek-key-login" width="24" height="12" patternUnits="userSpaceOnUse">
+              <path d="M0 10 H18 V2 H6 V7 H13 V5 H9" fill="none" stroke="#e5c158" stroke-width="1.4"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="12" fill="url(#greek-key-login)"/>
+        </svg>
+      </div>
+
+      <div class="p-4 sm:p-6 bg-[#f8f4e8]">
+        <div class="flex flex-col sm:flex-row items-center gap-4 pb-4 border-b-2 border-[#d4ccb8]">
+          <div id="login-avatar-preview" class="msn-avatar-frame status-online w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center bg-white"></div>
           <div class="text-center sm:text-left">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 border border-sky-300 mb-1">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Escritorio LAN Peer-to-Peer · Cero servidores
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-bold bg-[#e6efe8] text-[#1f512d] border border-[#7ca988] mb-1">
+              <span class="w-2 h-2 rounded-full bg-[#2f7d46] animate-pulse"></span>
+              Red Local WebRTC (Trystero) · Sin servidor ni nube
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold text-sky-950 tracking-tight">Iniciar sesión en Panal Aero OS</h1>
-            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Conecta tu puesto al escritorio compartido para chatear, intercambiar archivos y explorar la red.
+            <h1 class="font-agora-serif text-lg sm:text-2xl font-bold text-[#16325c] tracking-wide">Bienvenido al Ágora Local</h1>
+            <p class="text-xs sm:text-sm text-[#4a4840] mt-0.5">
+              Foro, mensajería e intercambio de pergaminos (.json y archivos) en directo entre los equipos de tu red local.
             </p>
           </div>
         </div>
@@ -540,74 +628,88 @@
         <form id="login-form" class="mt-4 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label for="input-room" class="block text-xs font-bold uppercase tracking-wider text-sky-900 mb-1">
-                1. Nombre de la Sala / Red LAN
+              <label for="input-room" class="block text-xs font-bold uppercase tracking-wider text-[#16325c] mb-1">
+                1. Nombre de la Sala / Plaza LAN
               </label>
-              <input id="input-room" type="text" value="aula-lan-01" maxlength="24" required
-                class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-400 text-sm font-semibold text-sky-950 shadow-inner"
-                placeholder="Ej: aula-lan-01, taller-web..." />
-              <p class="text-[11px] text-slate-500 mt-1">Todos los equipos del grupo deben escribir la misma sala.</p>
+              <input id="input-room" type="text" value="agora-aula-01" maxlength="24" required
+                class="w-full px-3 py-1.5 retro-bevel-in bg-white text-sm font-bold text-[#16325c] focus:outline-none"
+                placeholder="Ej: agora-aula-01, taller-web..." />
+              <p class="text-[11px] text-[#5d5a50] mt-1">Todos los aparatos deben escribir exactamente la misma sala.</p>
             </div>
 
             <div>
-              <label for="input-nick" class="block text-xs font-bold uppercase tracking-wider text-sky-900 mb-1">
-                2. Tu nombre o alias (opcional)
+              <label for="input-nick" class="block text-xs font-bold uppercase tracking-wider text-[#16325c] mb-1">
+                2. Tu nombre o seudónimo (opcional)
               </label>
               <input id="input-nick" type="text" maxlength="18"
-                class="w-full px-3.5 py-2 rounded-xl bg-white/95 border border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-400 text-sm text-sky-950 shadow-inner"
-                placeholder="Ej: Lucía, Marcos, Admin..." />
-              <p class="text-[11px] text-slate-500 mt-1">Aparecerá junto al identificador único de tu equipo.</p>
+                class="w-full px-3 py-1.5 retro-bevel-in bg-white text-sm text-[#1b2432] focus:outline-none"
+                placeholder="Ej: Lucía, Sócrates, Profe..." />
+              <p class="text-[11px] text-[#5d5a50] mt-1">Se mostrará junto al número único de tu puesto.</p>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-sky-50/90 border border-sky-200/90">
+          <div class="p-3.5 retro-bevel-out">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <label class="text-xs font-bold uppercase tracking-wider text-sky-900">
-                3. Puesto único en la red
+              <label class="text-xs font-bold uppercase tracking-wider text-[#16325c]">
+                3. Puesto único en el aula
               </label>
-              <label class="inline-flex items-center gap-2 cursor-pointer px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300 text-amber-950 text-xs font-semibold hover:bg-amber-200/80 transition">
-                <input id="input-teacher-mode" type="checkbox" class="rounded text-amber-600 focus:ring-amber-500 w-3.5 h-3.5" />
-                <span>👑 Acceso Administrador / Docente</span>
+              <label class="inline-flex items-center gap-2 cursor-pointer px-2.5 py-1 bg-[#fdf4d3] border border-[#c2932e] text-[#4c3406] text-xs font-bold hover:bg-[#fae9ad] transition">
+                <input id="input-teacher-mode" type="checkbox" class="w-3.5 h-3.5 accent-[#1d3c6a]" />
+                <span>👑 Acceso Arconte / Docente</span>
               </label>
             </div>
 
             <!-- Contraseña protegida para modo docente/admin -->
-            <div id="teacher-password-wrap" class="hidden mb-2.5 p-2.5 rounded-xl bg-amber-50/95 border border-amber-300 space-y-1.5">
-              <label for="input-teacher-pass" class="block text-[11px] font-bold text-amber-950">
-                🔑 Contraseña de administrador:
+            <div id="teacher-password-wrap" class="hidden mb-2.5 p-2.5 bg-[#fdf6dc] border border-[#c2932e] space-y-1.5">
+              <label for="input-teacher-pass" class="block text-[11px] font-bold text-[#4c3406]">
+                🔑 Contraseña de Arconte (Administrador):
               </label>
               <input id="input-teacher-pass" type="password" autocomplete="off"
-                class="w-full px-3 py-2 rounded-lg bg-white border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-semibold text-amber-950 shadow-inner"
-                placeholder="Introduce la clave de administrador..." />
-              <p id="teacher-pass-error" class="hidden text-[11px] font-bold text-red-600">
-                ⛔ Clave incorrecta. Inténtalo de nuevo o accede con un puesto estándar.
+                class="w-full px-3 py-1.5 retro-bevel-in bg-white text-xs font-bold text-[#4c3406] focus:outline-none"
+                placeholder="Introduce la clave de acceso..." />
+              <p id="teacher-pass-error" class="hidden text-[11px] font-bold text-[#a3281d]">
+                ⛔ Clave incorrecta. Inténtalo de nuevo o entra con un puesto estándar.
               </p>
             </div>
 
-            <div id="seat-picker-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-1.5 max-h-32 overflow-y-auto p-1"></div>
-            <div class="text-[11px] text-sky-800 mt-1.5 flex items-center justify-between flex-wrap gap-1">
-              <span>Tu puesto quedará recordado en este navegador.</span>
-              <span id="local-tabs-detected" class="font-semibold text-emerald-700"></span>
+            <div id="seat-picker-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-1.5 max-h-32 overflow-y-auto p-1.5 retro-bevel-in"></div>
+            <div class="text-[11px] text-[#3f3d36] mt-1.5 flex items-center justify-between flex-wrap gap-1">
+              <span>Tu puesto quedará guardado automáticamente en este navegador.</span>
+              <span id="local-tabs-detected" class="font-bold text-[#256335]"></span>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-sky-900 mb-1.5">
-              4. Icono de perfil Aero
-            </label>
-            <div id="avatar-picker" class="grid grid-cols-6 gap-2"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-7">
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#16325c] mb-1.5">
+                4. Emblema / Retrato del Ágora
+              </label>
+              <div id="avatar-picker" class="grid grid-cols-6 gap-1.5"></div>
+            </div>
+
+            <div class="sm:col-span-5">
+              <label for="input-signal-strategy" class="block text-xs font-bold uppercase tracking-wider text-[#16325c] mb-1.5">
+                5. Descubrimiento P2P (Trystero)
+              </label>
+              <select id="input-signal-strategy" class="w-full px-2.5 py-2 retro-bevel-in bg-white text-xs font-bold text-[#16325c] focus:outline-none">
+                <option value="nostr">⚡ Nostr (5 relays · Predeterminado)</option>
+                <option value="mqtt">📡 MQTT-Signal (4 brokers · Alternativo)</option>
+                <option value="torrent">🧲 Torrent-Signal (3 trackers)</option>
+              </select>
+              <p class="text-[10.5px] text-[#5d5a50] mt-1 leading-tight">
+                Solo presenta a los equipos 1 s (cifrado). Los mensajes siempre van directos PC↔PC.
+              </p>
+            </div>
           </div>
 
-          <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="text-[11px] text-slate-600 flex items-center gap-1.5">
-              <span>🔒</span>
-              <span>Privacidad local: ningún mensaje ni archivo se almacena en la nube.</span>
+          <div class="pt-2 border-t border-[#d4ccb8] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-[11px] text-[#4a4840] flex items-center gap-1.5">
+              <span>🏛️</span>
+              <span>Consejo: conecta todos los dispositivos al <strong>mismo Wi-Fi / LAN</strong>.</span>
             </div>
-            <button type="submit" class="aero-btn aero-btn-aqua w-full sm:w-auto px-7 py-2.5 text-sm flex items-center justify-center gap-2">
-              <span>Entrar al Escritorio</span>
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-              </svg>
+            <button type="submit" class="aero-btn aero-btn-aqua w-full sm:w-auto px-6 py-2 text-sm flex items-center justify-center gap-2">
+              <span>Entrar al Ágora</span>
+              <span>→</span>
             </button>
           </div>
         </form>
@@ -616,47 +718,47 @@
   </main>
 
   <!-- =========================================================================
-       PANTALLA 2: ESCRITORIO INTERACTIVO PANAL AERO OS
+       PANTALLA 2: ESCRITORIO INTERACTIVO ÁGORA LAN OS
        ========================================================================= -->
-  <div id="desktop-stage" class="hidden relative z-10 w-full h-[calc(100vh-46px)] overflow-hidden" onclick="onDesktopBackgroundClick(event)">
+  <div id="desktop-stage" class="hidden relative z-10 w-full stage-height overflow-hidden" onclick="onDesktopBackgroundClick(event)">
 
-    <!-- Iconos del Escritorio (columna izquierda fluida) -->
+    <!-- Iconos del Escritorio (columna izquierda) -->
     <div id="desktop-icons" class="absolute top-3 left-3 z-[5] flex flex-col flex-wrap max-h-[calc(100%-24px)] gap-2 content-start">
-      <button type="button" onclick="openMessengerWindow()" class="desktop-icon" title="Abrir Panal Messenger (Contactos y Canales)">
-        <div class="desktop-icon-glyph">💬</div>
-        <span class="desktop-icon-label">Panal Messenger</span>
+      <button type="button" onclick="openMessengerWindow()" class="desktop-icon" title="Abrir Ágora Messenger (Contactos y Salas)">
+        <div class="desktop-icon-glyph">🏛️</div>
+        <span class="desktop-icon-label">Ágora Chat</span>
       </button>
 
-      <button type="button" onclick="openChatWindow('#plaza-general', 'forum')" class="desktop-icon" title="Abrir foro #plaza-general">
-        <div class="desktop-icon-glyph">🌐</div>
-        <span class="desktop-icon-label">Plaza General</span>
+      <button type="button" onclick="openChatWindow('#la-plaza', 'forum')" class="desktop-icon" title="Abrir foro general #la-plaza">
+        <div class="desktop-icon-glyph">🗣️</div>
+        <span class="desktop-icon-label">La Plaza</span>
       </button>
 
-      <button type="button" onclick="openFilesWindow()" class="desktop-icon relative" title="Abrir Buzón de Entregas y Archivos">
-        <div class="desktop-icon-glyph">📂</div>
-        <span id="desktop-files-badge" class="hidden absolute top-1 right-2 px-1.5 py-0.2 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow border border-white">0</span>
-        <span class="desktop-icon-label">Entregas P2P</span>
+      <button type="button" onclick="openFilesWindow()" class="desktop-icon relative" title="Abrir Archivo de Pergaminos y Entregas P2P">
+        <div class="desktop-icon-glyph">📜</div>
+        <span id="desktop-files-badge" class="hidden absolute top-1 right-2 px-1.5 py-0.2 bg-[#2a5d38] text-white text-[10px] font-bold border border-white">0</span>
+        <span class="desktop-icon-label">Pergaminos</span>
       </button>
 
-      <button type="button" onclick="openSnifferWindow()" class="desktop-icon relative" title="Abrir Sniffer de Paquetes LAN">
+      <button type="button" onclick="openSnifferWindow()" class="desktop-icon relative" title="Abrir Escriba LAN (Sniffer de Paquetes JSON)">
         <div class="desktop-icon-glyph">🔍</div>
-        <span id="desktop-sniffer-badge" class="hidden absolute top-1 right-2 px-1.5 py-0.2 rounded-full bg-sky-600 text-white text-[10px] font-bold shadow border border-white">0</span>
-        <span class="desktop-icon-label">Sniffer LAN</span>
+        <span id="desktop-sniffer-badge" class="hidden absolute top-1 right-2 px-1.5 py-0.2 bg-[#1d3c6a] text-white text-[10px] font-bold border border-white">0</span>
+        <span class="desktop-icon-label">Escriba LAN</span>
       </button>
 
-      <button type="button" onclick="openTopologyWindow()" class="desktop-icon" title="Abrir Mapa Visual de Malla P2P">
+      <button type="button" onclick="openTopologyWindow()" class="desktop-icon" title="Abrir Mapa Visual y Diagnóstico P2P">
         <div class="desktop-icon-glyph">🕸️</div>
-        <span class="desktop-icon-label">Mapa P2P</span>
+        <span class="desktop-icon-label">Red Local</span>
       </button>
 
-      <button type="button" id="desktop-admin-icon" onclick="openAdminWindow()" class="hidden desktop-icon" title="Abrir Consola de Control de Sala">
+      <button type="button" id="desktop-admin-icon" onclick="openAdminWindow()" class="hidden desktop-icon" title="Abrir Consola del Arconte (Control de Sala)">
         <div class="desktop-icon-glyph">👑</div>
-        <span class="desktop-icon-label">Control Sala</span>
+        <span class="desktop-icon-label">Arconte</span>
       </button>
 
-      <button type="button" onclick="openInfoWindow()" class="desktop-icon" title="Información del Sistema y Red">
+      <button type="button" onclick="openInfoWindow()" class="desktop-icon" title="Códice y Guía del Sistema">
         <div class="desktop-icon-glyph">📘</div>
-        <span class="desktop-icon-label">Guía del Sistema</span>
+        <span class="desktop-icon-label">Códice</span>
       </button>
     </div>
 
@@ -665,168 +767,196 @@
   </div>
 
   <!-- =========================================================================
-       MENÚ INICIO FUNCIONAL ESTILO WINDOWS VISTA
+       MENÚ INICIO CLÁSICO ESTILO WINDOWS 98 / 2000 · ÁGORA LAN OS
        ========================================================================= -->
-  <div id="start-menu" class="hidden fixed bottom-[50px] left-2 z-[9500] w-[calc(100vw-16px)] max-w-[440px] vista-start-menu rounded-2xl overflow-hidden text-white">
-    <!-- Cabecera superior del Menú Inicio -->
-    <div class="px-4 py-3 bg-gradient-to-r from-sky-500/35 via-cyan-400/20 to-emerald-500/30 border-b border-white/20 flex items-center gap-3">
-      <div id="start-avatar-frame" class="msn-avatar-frame status-online w-12 h-12 flex-shrink-0 bg-white flex items-center justify-center"></div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-1.5">
-          <span id="start-seat-badge" class="px-1.5 py-0.5 rounded bg-sky-400 text-sky-950 text-[10px] font-extrabold">PC-01</span>
-          <span id="start-user-name" class="font-bold text-sm truncate">Usuario</span>
-        </div>
-        <div class="text-[11px] text-sky-200 truncate">Sala LAN: <strong id="start-room-name">—</strong></div>
+  <div id="start-menu" class="hidden fixed bottom-[44px] left-1.5 z-[9500] w-[calc(100vw-12px)] max-w-[445px] vista-start-menu overflow-hidden text-[#1b2432]">
+    <div class="flex">
+      <!-- Banda vertical clásica con el nombre del sistema operativo -->
+      <div class="start-vertical-banner w-8 flex-shrink-0 flex items-center justify-start py-3 font-agora-serif font-extrabold text-xs select-none border-r border-[#807b6f]">
+        ÁGORA LAN OS 2.0
       </div>
-      <button type="button" onclick="copyRoomInfo(); toggleStartMenu(false);" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-semibold cursor-pointer" title="Copiar datos de la sala">
-        📋 Copiar
-      </button>
-    </div>
 
-    <!-- Cuerpo en 2 columnas clásicas de Vista -->
-    <div class="grid grid-cols-1 sm:grid-cols-12">
-      <!-- Columna izquierda (Aplicaciones y Canales) -->
-      <div class="sm:col-span-7 bg-white/95 text-sky-950 p-2.5 space-y-1">
-        <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700/80">Comunicación y Foros</div>
-        <button type="button" onclick="openMessengerWindow(); toggleStartMenu(false);" class="w-full px-2.5 py-2 rounded-xl hover:bg-sky-100 flex items-center gap-2.5 text-left text-xs font-bold transition cursor-pointer">
-          <span class="text-base">💬</span>
-          <div>
-            <div>Panal Messenger</div>
-            <div class="text-[10px] font-normal text-slate-500">Contactos, estado y salas</div>
+      <div class="flex-1 min-w-0">
+        <!-- Cabecera de usuario -->
+        <div class="px-3 py-2.5 bg-[#efe9d8] border-b border-[#b7b09d] flex items-center gap-2.5">
+          <div id="start-avatar-frame" class="msn-avatar-frame status-online w-11 h-11 flex-shrink-0 bg-white flex items-center justify-center"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span id="start-seat-badge" class="px-1.5 py-0.5 bg-[#1d3c6a] text-[#f8f4e8] text-[10px] font-extrabold">PC-01</span>
+              <span id="start-user-name" class="font-bold text-xs sm:text-sm truncate text-[#16325c]">Ciudadano</span>
+            </div>
+            <div class="text-[11px] text-[#555248] truncate">Sala LAN: <strong id="start-room-name">—</strong></div>
           </div>
-        </button>
-
-        <div id="start-forums-list" class="space-y-0.5"></div>
-
-        <div class="border-t border-sky-200 my-1.5"></div>
-        <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700/80">Herramientas de Red</div>
-
-        <button type="button" onclick="openFilesWindow(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-xl hover:bg-sky-100 flex items-center justify-between text-left text-xs font-semibold transition cursor-pointer">
-          <span class="flex items-center gap-2"><span>📂</span><span>Buzón de Entregas P2P</span></span>
-          <span id="start-files-count" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px]">0</span>
-        </button>
-
-        <button type="button" onclick="openSnifferWindow(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-xl hover:bg-sky-100 flex items-center justify-between text-left text-xs font-semibold transition cursor-pointer">
-          <span class="flex items-center gap-2"><span>🔍</span><span>Sniffer LAN (JSON)</span></span>
-          <span id="start-sniffer-count" class="px-1.5 py-0.2 rounded-full bg-sky-700 text-white text-[10px]">0</span>
-        </button>
-
-        <button type="button" onclick="openTopologyWindow(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-xl hover:bg-sky-100 flex items-center gap-2 text-left text-xs font-semibold transition cursor-pointer">
-          <span>🕸️</span><span>Mapa de Topología P2P</span>
-        </button>
-      </div>
-
-      <!-- Columna derecha cristal oscuro (Sistema y Controles) -->
-      <div class="sm:col-span-5 p-2.5 flex flex-col justify-between gap-2 text-xs">
-        <div class="space-y-1">
-          <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Sistema</div>
-
-          <button type="button" id="start-admin-btn" onclick="openAdminWindow(); toggleStartMenu(false);" class="hidden w-full px-2.5 py-1.5 rounded-lg hover:bg-amber-400/20 text-amber-200 font-semibold flex items-center gap-2 text-left transition cursor-pointer">
-            <span>👑</span><span>Control de Sala</span>
-          </button>
-
-          <button type="button" onclick="cascadeAllWindows(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/15 flex items-center gap-2 text-left transition cursor-pointer">
-            <span>🪟</span><span>Ordenar ventanas</span>
-          </button>
-
-          <button type="button" onclick="minimizeAllWindows(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/15 flex items-center gap-2 text-left transition cursor-pointer">
-            <span>🖥️</span><span>Mostrar escritorio</span>
-          </button>
-
-          <button type="button" id="start-bots-btn" onclick="toggleSimulatedClass(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/15 flex items-center justify-between text-left transition cursor-pointer">
-            <span class="flex items-center gap-2"><span>🤖</span><span>Simular Red</span></span>
-            <span id="start-bots-state" class="text-[10px] px-1.5 py-0.2 rounded bg-white/15">OFF</span>
-          </button>
-
-          <button type="button" onclick="openInfoWindow(); toggleStartMenu(false);" class="w-full px-2.5 py-1.5 rounded-lg hover:bg-white/15 flex items-center gap-2 text-left transition cursor-pointer">
-            <span>📘</span><span>Guía del Sistema</span>
+          <button type="button" onclick="copyRoomInfo(); toggleStartMenu(false);" class="aero-btn px-2 py-1 text-[10.5px]" title="Copiar datos de la sala">
+            📋 Copiar
           </button>
         </div>
 
-        <div class="pt-2 border-t border-white/15">
-          <button type="button" onclick="disconnectAndLogout()" class="w-full px-3 py-2 rounded-xl bg-gradient-to-b from-red-400/85 to-red-600/90 hover:brightness-110 border border-red-200/50 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer">
-            <span>🔌</span><span>Cerrar Sesión</span>
-          </button>
+        <div class="grid grid-cols-1 sm:grid-cols-12">
+          <!-- Columna izquierda: Comunicación y herramientas -->
+          <div class="sm:col-span-7 bg-[#f8f4e8] p-2 space-y-0.5 border-b sm:border-b-0 sm:border-r border-[#c5beab]">
+            <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6e6858]">Asamblea y Salas</div>
+            <button type="button" onclick="openMessengerWindow(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center gap-2 text-left text-xs font-bold cursor-pointer">
+              <span class="text-sm">🏛️</span>
+              <div>
+                <div>Ágora Messenger</div>
+                <div class="text-[10px] font-normal opacity-75">Contactos, estado y foros</div>
+              </div>
+            </button>
+
+            <div id="start-forums-list" class="space-y-0.5"></div>
+
+            <div class="border-t border-[#d4ccb8] my-1.5"></div>
+            <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6e6858]">Biblioteca y Red</div>
+
+            <button type="button" onclick="openFilesWindow(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center justify-between text-left text-xs font-semibold cursor-pointer">
+              <span class="flex items-center gap-2"><span>📜</span><span>Archivo de Pergaminos</span></span>
+              <span id="start-files-count" class="px-1.5 py-0.2 bg-[#2a5d38] text-white text-[10px] font-bold">0</span>
+            </button>
+
+            <button type="button" onclick="openSnifferWindow(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center justify-between text-left text-xs font-semibold cursor-pointer">
+              <span class="flex items-center gap-2"><span>🔍</span><span>Escriba LAN (Sniffer)</span></span>
+              <span id="start-sniffer-count" class="px-1.5 py-0.2 bg-[#1d3c6a] text-white text-[10px] font-bold">0</span>
+            </button>
+
+            <button type="button" onclick="openTopologyWindow(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center gap-2 text-left text-xs font-semibold cursor-pointer">
+              <span>🕸️</span><span>Mapa de Red Local</span>
+            </button>
+          </div>
+
+          <!-- Columna derecha: Sistema -->
+          <div class="sm:col-span-5 bg-[#e6e1d4] p-2 flex flex-col justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6e6858]">Sistema</div>
+
+              <button type="button" id="start-admin-btn" onclick="openAdminWindow(); toggleStartMenu(false);" class="hidden w-full px-2 py-1.5 hover:bg-[#c2932e] hover:text-[#1b1404] text-[#6d4f0a] font-bold flex items-center gap-2 text-left cursor-pointer">
+                <span>👑</span><span>Consola Arconte</span>
+              </button>
+
+              <button type="button" onclick="cascadeAllWindows(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center gap-2 text-left font-medium cursor-pointer">
+                <span>🪟</span><span>Ordenar ventanas</span>
+              </button>
+
+              <button type="button" onclick="minimizeAllWindows(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center gap-2 text-left font-medium cursor-pointer">
+                <span>🖥️</span><span>Mostrar mármol</span>
+              </button>
+
+              <button type="button" id="start-bots-btn" onclick="toggleSimulatedClass(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center justify-between text-left font-medium cursor-pointer">
+                <span class="flex items-center gap-2"><span>🤖</span><span>Simular Red</span></span>
+                <span id="start-bots-state" class="text-[10px] px-1.5 py-0.2 bg-[#cfc8b6] text-[#1b2432] font-bold">OFF</span>
+              </button>
+
+              <button type="button" onclick="openInfoWindow(); toggleStartMenu(false);" class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center gap-2 text-left font-medium cursor-pointer">
+                <span>📘</span><span>Códice del Sistema</span>
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-[#bdb6a4]">
+              <button type="button" onclick="disconnectAndLogout()" class="aero-btn aero-btn-crimson w-full px-2.5 py-1.5 text-xs flex items-center justify-center gap-1.5">
+                <span>🔌</span><span>Cerrar Sesión</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       BARRA DE TAREAS INFERIOR WINDOWS VISTA (VENTANAS ABIERTAS + BANDEJA)
+       BARRA DE TAREAS CLÁSICA INFERIOR (INICIO + VENTANAS + BANDEJA HUNDIDA)
        ========================================================================= -->
-  <footer id="vista-taskbar" class="vista-taskbar fixed bottom-0 left-0 right-0 z-[9600] px-2 flex items-center gap-2 select-none text-white">
-    <!-- Botón Orbe de Inicio -->
-    <button type="button" id="btn-start-orb" onclick="toggleStartMenu()" class="vista-start-orb" title="Menú Inicio de Panal Aero OS">
-      <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2L4 6.5v11L12 22l8-4.5v-11L12 2zm0 2.3l5.7 3.2L12 10.7 6.3 7.5 12 4.3z"/>
-      </svg>
+  <footer id="vista-taskbar" class="vista-taskbar fixed bottom-0 left-0 right-0 z-[9600] px-1.5 flex items-center gap-1.5 select-none">
+    <button type="button" id="btn-start-orb" onclick="toggleStartMenu()" class="vista-start-orb" title="Menú Inicio de Ágora LAN OS">
+      <span class="text-base leading-none">🏛️</span>
+      <span class="font-agora-serif tracking-wide">Inicio</span>
     </button>
 
-    <div class="h-6 w-px bg-white/20 flex-shrink-0"></div>
+    <div class="h-6 w-[2px] border-l border-[#807b6f] border-r border-white flex-shrink-0"></div>
 
-    <!-- Lista dinámica de ventanas abiertas (Messenger, Chats, Entregas, Sniffer, Mapa...) -->
     <div id="taskbar-windows" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-      <span class="text-xs text-sky-200/75 px-2">Inicia sesión para abrir aplicaciones en la red local</span>
+      <span class="text-xs text-[#555248] px-2">Inicia sesión para abrir aplicaciones en el Ágora local</span>
     </div>
 
-    <!-- Bandeja del sistema (Red, Sonido y Reloj) -->
-    <div class="flex items-center gap-1.5 sm:gap-2.5 pl-2 border-l border-white/20 flex-shrink-0">
-      <button type="button" onclick="if(state.connected) openTopologyWindow();" id="tray-net-btn" class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/15 transition cursor-pointer" title="Estado de red P2P (clic para ver Mapa P2P)">
-        <span id="tray-net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow"></span>
-        <span id="tray-net-text" class="hidden lg:inline text-[11px] text-sky-100 font-medium">Desconectado</span>
+    <div class="retro-tray-well px-2 py-0.5 flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+      <button type="button" onclick="if(state.connected) openTopologyWindow();" id="tray-net-btn" class="flex items-center gap-1.5 px-1.5 py-0.5 hover:bg-black/5 cursor-pointer" title="Estado de red P2P (clic para ver Mapa y Diagnóstico)">
+        <span id="tray-net-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-black/30"></span>
+        <span id="tray-net-text" class="hidden md:inline text-[11px] text-[#1b2432] font-bold">Desconectado</span>
       </button>
 
-      <button type="button" onclick="toggleSound()" id="tray-sound-btn" class="w-7 h-7 rounded-md hover:bg-white/15 flex items-center justify-center text-sm transition cursor-pointer" title="Activar o silenciar sonidos del sistema">
+      <button type="button" onclick="toggleSound()" id="tray-sound-btn" class="w-6 h-6 hover:bg-black/5 flex items-center justify-center text-sm cursor-pointer" title="Activar o silenciar sonidos">
         <span id="sound-icon">🔊</span>
       </button>
 
-      <div class="text-right leading-tight pr-1">
-        <div id="vista-clock-time" class="font-semibold text-xs">12:00</div>
-        <div id="vista-clock-date" class="text-[10px] text-sky-200/80">15/12/2026</div>
+      <div class="text-right leading-tight pl-1 border-l border-[#aba596] font-mono-code">
+        <div id="vista-clock-time" class="font-bold text-[11px] text-[#16325c]">12:00</div>
+        <div id="vista-clock-date" class="text-[9.5px] text-[#555248]">15/12/2026</div>
       </div>
     </div>
   </footer>
 
   <!-- =========================================================================
-       MOTOR COMPLETO: GESTOR DE VENTANAS + P2P (WebRTC/BC) + CHATS + ARCHIVOS
+       MOTOR COMPLETO: GESTOR DE VENTANAS + TRYSTERO P2P (WebRTC) + CHATS + ARCHIVOS
        ========================================================================= -->
   <script>
     'use strict';
 
     /* -------------------------------------------------------------------------
-       1. CONSTANTES, AVATARES Y ESTADO GLOBAL
+       1. CONSTANTES, AVATARES CLÁSICOS Y ESTADO GLOBAL
        ------------------------------------------------------------------------- */
     const DEFAULT_FORUMS = [
-      { id: '#plaza-general', icon: '🌐', title: '#plaza-general', desc: 'Foro general abierto · Difusión a todos los equipos conectados' },
-      { id: '#proyectos',     icon: '🛠️', title: '#proyectos',     desc: 'Compartir avances, ideas, entregas y resolver dudas técnicas' },
-      { id: '#laboratorio',   icon: '🔐', title: '#laboratorio',   desc: 'Pruebas de cifrado, experimentos de red y retos en vivo' }
+      { id: '#la-plaza',   icon: '🏛️', title: '#la-plaza',   desc: 'La Plaza (General) · Foro abierto P2P para todos los puestos' },
+      { id: '#el-oraculo', icon: '🔥', title: '#el-oraculo', desc: 'El Oráculo (Dudas) · Consultas, proyectos y entrega de archivos' },
+      { id: '#el-senado',  icon: '📜', title: '#el-senado',  desc: 'El Senado (Debate) · Pruebas de cifrado, consensos y retos LAN' }
     ];
+
+    const TRYSTERO_STRATEGIES = {
+      nostr: {
+        label: 'Nostr (5 relays)',
+        urls: [
+          'https://esm.run/trystero@0.27.0',
+          'https://esm.sh/trystero@0.27.0'
+        ]
+      },
+      mqtt: {
+        label: 'MQTT-Signal (4 brokers)',
+        urls: [
+          'https://esm.run/@trystero-p2p/mqtt@0.27.0',
+          'https://esm.sh/@trystero-p2p/mqtt@0.27.0'
+        ]
+      },
+      torrent: {
+        label: 'Torrent-Signal (3 trackers)',
+        urls: [
+          'https://esm.run/@trystero-p2p/torrent@0.27.0',
+          'https://esm.sh/@trystero-p2p/torrent@0.27.0'
+        ]
+      }
+    };
 
     const AERO_AVATARS = [
       {
-        id: 'orb-aqua', label: 'Agua',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><radialGradient id="g1" cx="35%" cy="25%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="url(#g1)"/><ellipse cx="26" cy="18" rx="13" ry="7" fill="rgba(255,255,255,0.65)" transform="rotate(-15 26 18)"/><circle cx="42" cy="40" r="5" fill="rgba(255,255,255,0.35)"/></svg>`
+        id: 'bust-socrates', label: 'Filósofo',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#e9e2d0"/><path d="M18 58c2-10 8-14 14-14s12 4 14 14z" fill="#d3cbb8" stroke="#46433c" stroke-width="2"/><circle cx="32" cy="27" r="12" fill="#f4efe2" stroke="#46433c" stroke-width="2"/><path d="M22 30c1 9 6 14 10 14s9-5 10-14c-3 3-6 4-10 4s-7-1-10-4z" fill="#d9d2c0" stroke="#46433c" stroke-width="1.6"/><path d="M21 20c3-6 19-6 22 0" fill="none" stroke="#6c665a" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="26" r="1.5" fill="#1d3c6a"/><circle cx="36" cy="26" r="1.5" fill="#1d3c6a"/></svg>`
       },
       {
-        id: 'leaf-eco', label: 'Hoja',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="14" fill="#ecfdf5"/><path d="M14 48C14 24 32 12 52 14C50 34 38 50 14 48Z" fill="url(#g2)"/><path d="M16 46C26 36 36 28 48 18" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round"/><ellipse cx="34" cy="22" rx="9" ry="4" fill="rgba(255,255,255,0.45)" transform="rotate(-25 34 22)"/></svg>`
+        id: 'bust-athena', label: 'Atenea',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#e2ebf5"/><path d="M18 58c2-10 8-14 14-14s12 4 14 14z" fill="#2c5990" stroke="#16325c" stroke-width="2"/><circle cx="32" cy="30" r="11" fill="#f7f1e3" stroke="#46433c" stroke-width="2"/><path d="M20 26c0-10 24-10 24 0l-2-8c-4-7-16-7-20 0z" fill="#c2932e" stroke="#5b410d" stroke-width="1.8"/><path d="M32 7c6 2 8 6 7 11H25c-1-5 1-9 7-11z" fill="#b43d2d" stroke="#5b1812" stroke-width="1.5"/><circle cx="28.5" cy="30" r="1.5" fill="#16325c"/><circle cx="35.5" cy="30" r="1.5" fill="#16325c"/></svg>`
       },
       {
-        id: 'panal-bee', label: 'Panal',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="14" fill="#fffbeb"/><polygon points="32,10 50,21 50,43 32,54 14,43 14,21" fill="url(#g3)" stroke="#fff" stroke-width="2"/><ellipse cx="32" cy="20" rx="12" ry="5" fill="rgba(255,255,255,0.55)"/></svg>`
+        id: 'owl-agora', label: 'Búho',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#f3ebd6"/><ellipse cx="32" cy="38" rx="16" ry="18" fill="#8b6b43" stroke="#3f2e1a" stroke-width="2"/><ellipse cx="32" cy="43" rx="10" ry="11" fill="#efe6d0"/><circle cx="25" cy="27" r="6" fill="#fffdf8" stroke="#3f2e1a" stroke-width="2"/><circle cx="39" cy="27" r="6" fill="#fffdf8" stroke="#3f2e1a" stroke-width="2"/><circle cx="25" cy="27" r="2.5" fill="#1d3c6a"/><circle cx="39" cy="27" r="2.5" fill="#1d3c6a"/><polygon points="32,30 28,35 36,35" fill="#d99f26" stroke="#5c400a" stroke-width="1.3"/></svg>`
       },
       {
-        id: 'msn-buddy', label: 'Clásico',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient><linearGradient id="g4b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="14" fill="#f0f9ff"/><circle cx="32" cy="23" r="11" fill="url(#g4)"/><path d="M14 52c2-11 10-16 18-16s16 5 18 16H14z" fill="url(#g4b)"/><ellipse cx="29" cy="18" rx="5" ry="2.5" fill="rgba(255,255,255,0.65)"/></svg>`
+        id: 'column-marble', label: 'Columna',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#dce5f0"/><rect x="14" y="12" width="36" height="8" rx="2" fill="#f7f3e8" stroke="#46433c" stroke-width="2"/><rect x="14" y="48" width="36" height="7" fill="#e2dccb" stroke="#46433c" stroke-width="2"/><rect x="21" y="20" width="22" height="28" fill="#f8f4e8" stroke="#46433c" stroke-width="2"/><line x1="27" y1="20" x2="27" y2="48" stroke="#9e9788" stroke-width="2"/><line x1="32" y1="20" x2="32" y2="48" stroke="#9e9788" stroke-width="2"/><line x1="37" y1="20" x2="37" y2="48" stroke="#9e9788" stroke-width="2"/><circle cx="16" cy="18" r="3.5" fill="#efe8d5" stroke="#46433c" stroke-width="1.6"/><circle cx="48" cy="18" r="3.5" fill="#efe8d5" stroke="#46433c" stroke-width="1.6"/></svg>`
       },
       {
-        id: 'globe-lan', label: 'Red',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><radialGradient id="g5" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient></defs><circle cx="32" cy="32" r="27" fill="url(#g5)"/><ellipse cx="32" cy="32" rx="12" ry="26" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"/><line x1="6" y1="32" x2="58" y2="32" stroke="rgba(255,255,255,0.55)" stroke-width="2"/><ellipse cx="26" cy="18" rx="12" ry="6" fill="rgba(255,255,255,0.55)" transform="rotate(-12 26 18)"/></svg>`
+        id: 'scroll-quill', label: 'Pergamino',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#e7efe9"/><rect x="15" y="14" width="34" height="36" rx="3" fill="#faf2dc" stroke="#6b5630" stroke-width="2"/><rect x="11" y="11" width="42" height="7" rx="3" fill="#e5c882" stroke="#6b5630" stroke-width="2"/><rect x="11" y="46" width="42" height="7" rx="3" fill="#e5c882" stroke="#6b5630" stroke-width="2"/><line x1="22" y1="25" x2="42" y2="25" stroke="#1d3c6a" stroke-width="2.2"/><line x1="22" y1="32" x2="40" y2="32" stroke="#5e594d" stroke-width="2"/><line x1="22" y1="39" x2="35" y2="39" stroke="#5e594d" stroke-width="2"/></svg>`
       },
       {
-        id: 'fish-aero', label: 'Koi',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="14" fill="url(#g6)"/><path d="M16 34c6-12 20-12 28-2l8-8v20l-8-8c-8 10-22 10-28-2z" fill="#fb923c" stroke="#fff" stroke-width="1.5"/><circle cx="24" cy="31" r="2.5" fill="#0c2340"/><circle cx="15" cy="20" r="3" fill="rgba(255,255,255,0.75)"/><circle cx="21" cy="14" r="2" fill="rgba(255,255,255,0.65)"/></svg>`
+        id: 'torch-fire', label: 'Antorcha',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#f5eae4"/><path d="M32 9c7 7 11 13 11 19a11 11 0 0 1-22 0c0-6 4-12 11-19z" fill="#e67e22" stroke="#7c2d12" stroke-width="2"/><path d="M32 17c4 4 6 8 6 11a6 6 0 0 1-12 0c0-3 2-7 6-11z" fill="#fde047"/><polygon points="24,36 40,36 36,55 28,55" fill="#9c8a70" stroke="#46433c" stroke-width="2"/><rect x="22" y="34" width="20" height="5" fill="#c2932e" stroke="#46433c" stroke-width="1.8"/></svg>`
       }
     ];
 
@@ -835,16 +965,17 @@
 
     const state = {
       connected: false,
-      room: 'aula-lan-01',
-      roomSlug: 'aula-lan-01',
+      room: 'agora-aula-01',
+      roomSlug: 'agora-aula-01',
+      signalStrategy: 'nostr',
       forums: [...DEFAULT_FORUMS],
       me: {
         seat: 'PC-01',
         name: '',
         role: 'student',
-        avatar: 'orb-aqua',
+        avatar: 'bust-socrates',
         status: 'online',
-        bio: 'Conectado a la red local',
+        bio: 'En la plaza de la red local',
         peerId: '',
         joinedAt: Date.now()
       },
@@ -862,13 +993,20 @@
       fileStore: new Map(),
       botsActive: false,
       botTimers: [],
-      // Red
+      // Red dual: BroadcastChannel + Trystero WebRTC
       bc: null,
       previewBc: null,
       occupiedLocalSeats: new Set(),
-      peer: null,
-      isHub: false,
-      connections: new Map(),
+      trysteroRoom: null,
+      trysteroPktAction: null,
+      trysteroPeers: new Set(), // remote Trystero peerIds conectados directamente
+      netDiag: {
+        engine: 'Trystero 0.27 (WebRTC)',
+        strategyLabel: 'Nostr (5 relays)',
+        status: 'Iniciando...',
+        lastError: '',
+        cdnUsed: ''
+      },
       heartbeatTimer: null,
       // Topología
       pulses: [],
@@ -879,7 +1017,7 @@
        2. GESTOR DE VENTANAS DEL SISTEMA OPERATIVO (DRAG, RESIZE, Z-INDEX, TASKBAR)
        ------------------------------------------------------------------------- */
     const WM = {
-      windows: new Map(),       // id -> winObj
+      windows: new Map(),
       zCounter: 30,
       focusedId: null,
       cascadeStep: 0
@@ -896,9 +1034,8 @@
 
       const layer = document.getElementById('windows-layer');
       const stageW = window.innerWidth;
-      const stageH = window.innerHeight - 46;
+      const stageH = window.innerHeight - 42;
 
-      // Posición inicial inteligente en cascada dentro de pantalla
       const w = Math.min(cfg.w || 520, stageW - 24);
       const h = Math.min(cfg.h || 440, stageH - 24);
       let x = typeof cfg.x === 'number' ? cfg.x : (115 + (WM.cascadeStep % 7) * 32);
@@ -917,10 +1054,10 @@
       winEl.style.height = `${h}px`;
 
       winEl.innerHTML = `
-        <div class="aero-titlebar px-3 py-1.5 flex items-center justify-between gap-2 select-none flex-shrink-0" data-drag-handle="true">
+        <div class="aero-titlebar px-2.5 py-1.5 flex items-center justify-between gap-2 select-none flex-shrink-0" data-drag-handle="true">
           <div class="flex items-center gap-2 min-w-0 pointer-events-none">
-            <span class="text-sm flex-shrink-0" data-win-icon>${cfg.icon || '🪟'}</span>
-            <span class="font-bold text-xs sm:text-sm text-sky-950 truncate" data-win-title>${escapeHtml(cfg.title)}</span>
+            <span class="text-sm flex-shrink-0" data-win-icon>${cfg.icon || '🏛️'}</span>
+            <span class="font-bold text-xs sm:text-[13px] tracking-wide truncate" data-win-title>${escapeHtml(cfg.title)}</span>
           </div>
           <div class="flex items-center gap-1 flex-shrink-0" data-no-drag="true">
             <button type="button" class="vista-caption-btn" data-action="min" title="Minimizar a la barra">_</button>
@@ -928,7 +1065,7 @@
             <button type="button" class="vista-caption-btn vista-caption-close" data-action="close" title="Cerrar ventana">✕</button>
           </div>
         </div>
-        <div class="flex-1 flex flex-col min-h-0 overflow-hidden bg-white/88" data-win-body></div>
+        <div class="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f8f4e8] border-t border-[#7b766c]" data-win-body></div>
         <div class="os-resize-handle" data-resize-handle="true" title="Redimensionar ventana"></div>
       `;
 
@@ -951,20 +1088,17 @@
         onFocus: cfg.onFocus || null
       };
 
-      // Foco al pulsar en cualquier punto de la ventana
       winEl.addEventListener('pointerdown', () => {
         focusWindow(cfg.id);
         toggleStartMenu(false);
       });
 
-      // Doble clic en la barra de título maximiza/restaura
       const titlebar = winEl.querySelector('[data-drag-handle]');
       titlebar.addEventListener('dblclick', (e) => {
         if (e.target.closest('[data-no-drag]')) return;
         toggleMaximizeWindow(cfg.id);
       });
 
-      // Botones de control de ventana
       winEl.querySelector('[data-action="min"]').addEventListener('click', (e) => {
         e.stopPropagation();
         minimizeWindow(cfg.id);
@@ -978,14 +1112,11 @@
         closeWindow(cfg.id);
       });
 
-      // Arrastre fluido (ratón y táctil con Pointer Events)
       attachWindowDrag(winObj, titlebar);
-      // Redimensionado fluido desde la esquina inferior derecha
       attachWindowResize(winObj, winEl.querySelector('[data-resize-handle]'));
 
       layer.appendChild(winEl);
       WM.windows.set(cfg.id, winObj);
-      // Omitimos onFocus en la creación inicial porque el contenido interno aún no se ha inyectado
       focusWindow(cfg.id, true);
       return winObj;
     }
@@ -1072,7 +1203,6 @@
       winObj.el.style.zIndex = WM.zCounter;
       WM.focusedId = id;
 
-      // Limpiar avisos no leídos si es una ventana de chat
       winObj.unread = 0;
       if (winObj.channelKey) {
         state.unread.set(winObj.channelKey, 0);
@@ -1188,12 +1318,12 @@
       const container = document.getElementById('taskbar-windows');
       if (!container) return;
       if (!state.connected) {
-        container.innerHTML = `<span class="text-xs text-sky-200/75 px-2">Inicia sesión para abrir aplicaciones en la red local</span>`;
+        container.innerHTML = `<span class="text-xs text-[#555248] px-2">Inicia sesión para abrir aplicaciones en el Ágora local</span>`;
         return;
       }
 
       if (WM.windows.size === 0) {
-        container.innerHTML = `<span class="text-xs text-sky-200/70 px-2">Escritorio limpio · Abre una app desde Inicio o los iconos</span>`;
+        container.innerHTML = `<span class="text-xs text-[#555248] px-2">Escritorio limpio · Abre una app desde Inicio o los iconos</span>`;
         return;
       }
 
@@ -1212,7 +1342,7 @@
           <button type="button" onclick="onTaskbarItemClick('${safeId}')" class="${cls}" title="${escapeHtml(w.title)}">
             <span class="text-sm flex-shrink-0">${w.icon}</span>
             <span class="truncate flex-1 text-left">${escapeHtml(w.shortTitle)}</span>
-            ${hasUnread ? `<span class="px-1.5 py-0.2 rounded-full bg-white text-amber-900 text-[10px] font-extrabold shadow">${w.unread}</span>` : ''}
+            ${hasUnread ? `<span class="px-1.5 py-0.2 bg-[#16325c] text-[#fdf6dc] text-[10px] font-extrabold">${w.unread}</span>` : ''}
           </button>
         `);
       });
@@ -1242,16 +1372,16 @@
 
     function hydrateStartMenu() {
       document.getElementById('start-avatar-frame').innerHTML = getAvatarSvg(state.me.avatar);
-      document.getElementById('start-avatar-frame').className = `msn-avatar-frame status-${state.me.status} w-12 h-12 flex-shrink-0 bg-white flex items-center justify-center`;
+      document.getElementById('start-avatar-frame').className = `msn-avatar-frame status-${state.me.status} w-11 h-11 flex-shrink-0 bg-white flex items-center justify-center`;
       document.getElementById('start-seat-badge').textContent = state.me.seat;
-      document.getElementById('start-user-name').textContent = state.me.name || (state.me.role === 'teacher' ? 'Administrador' : 'Usuario LAN');
+      document.getElementById('start-user-name').textContent = state.me.name || (state.me.role === 'teacher' ? 'Arconte (Admin)' : 'Ciudadano LAN');
       document.getElementById('start-room-name').textContent = state.room;
       document.getElementById('start-files-count').textContent = state.receivedFiles.length;
       document.getElementById('start-sniffer-count').textContent = state.snifferLogs.length;
       document.getElementById('start-bots-state').textContent = state.botsActive ? 'ON' : 'OFF';
       document.getElementById('start-bots-state').className = state.botsActive
-        ? 'text-[10px] px-1.5 py-0.2 rounded bg-emerald-500 text-white font-bold'
-        : 'text-[10px] px-1.5 py-0.2 rounded bg-white/15';
+        ? 'text-[10px] px-1.5 py-0.2 bg-[#2a5d38] text-white font-bold'
+        : 'text-[10px] px-1.5 py-0.2 bg-[#cfc8b6] text-[#1b2432] font-bold';
 
       const adminBtn = document.getElementById('start-admin-btn');
       if (state.me.role === 'teacher') adminBtn.classList.remove('hidden');
@@ -1263,9 +1393,9 @@
         const safeId = f.id.replace(/'/g, "\\'");
         return `
           <button type="button" onclick="openChatWindow('${safeId}', 'forum'); toggleStartMenu(false);"
-            class="w-full px-2.5 py-1.5 rounded-xl hover:bg-sky-100 flex items-center justify-between text-left text-xs font-semibold transition cursor-pointer">
+            class="w-full px-2 py-1.5 hover:bg-[#1d3c6a] hover:text-white flex items-center justify-between text-left text-xs font-semibold cursor-pointer">
             <span class="flex items-center gap-2 truncate"><span>${f.icon}</span><span class="truncate">${escapeHtml(f.title)}</span></span>
-            ${unread > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-amber-400 text-amber-950 text-[10px] font-bold">${unread}</span>` : ''}
+            ${unread > 0 ? `<span class="px-1.5 py-0.2 bg-[#e5be57] text-[#291c04] text-[10px] font-bold">${unread}</span>` : ''}
           </button>
         `;
       }).join('');
@@ -1326,8 +1456,8 @@
 
     function getFileIcon(fileName, mimeType) {
       const lower = (fileName || '').toLowerCase();
-      if (lower.endsWith('.json')) return '🐝';
-      if (lower.endsWith('.html') || lower.endsWith('.htm')) return '🌐';
+      if (lower.endsWith('.json')) return '📜';
+      if (lower.endsWith('.html') || lower.endsWith('.htm')) return '🏛️';
       if (lower.endsWith('.css')) return '🎨';
       if (lower.endsWith('.js') || lower.endsWith('.py') || lower.endsWith('.ts')) return '💻';
       if ((mimeType || '').startsWith('image/')) return '🖼️';
@@ -1372,26 +1502,26 @@
     }
 
     function copyRoomInfo() {
-      copyTextSafe(`Sala Panal Aero LAN: ${state.room} (Puesto: ${state.me.seat})`);
+      copyTextSafe(`Sala Ágora LAN: ${state.room} · Descubrimiento: ${state.signalStrategy.toUpperCase()} (Puesto: ${state.me.seat})`);
     }
 
     function showToast(title, body, variant = 'aqua', onClickAction = null) {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const borderMap = {
-        aqua: 'border-sky-400 bg-white/95 text-sky-950',
-        emerald: 'border-emerald-400 bg-emerald-50/95 text-emerald-950',
-        amber: 'border-amber-400 bg-amber-50/95 text-amber-950',
-        crimson: 'border-red-400 bg-red-50/95 text-red-950'
+        aqua: 'border-[#1d3c6a] bg-[#f8f4e8] text-[#16253b]',
+        emerald: 'border-[#2a5d38] bg-[#edf6ef] text-[#183821]',
+        amber: 'border-[#b8861e] bg-[#fdf6dc] text-[#453007]',
+        crimson: 'border-[#9e2b20] bg-[#faeae8] text-[#54140e]'
       };
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto p-3 rounded-xl border-2 shadow-xl backdrop-blur-md transition-all duration-300 translate-x-4 opacity-0 ${onClickAction ? 'cursor-pointer hover:scale-[1.01]' : ''} ${borderMap[variant] || borderMap.aqua}`;
+      toast.className = `pointer-events-auto p-3 border-2 shadow-[4px_4px_0_rgba(27,36,50,0.28)] transition-all duration-200 translate-x-4 opacity-0 ${onClickAction ? 'cursor-pointer hover:brightness-[0.98]' : ''} ${borderMap[variant] || borderMap.aqua}`;
       toast.innerHTML = `
         <div class="flex items-start justify-between gap-2">
           <div class="text-xs font-bold">${escapeHtml(title)}</div>
           <button type="button" class="text-xs opacity-60 hover:opacity-100 cursor-pointer" data-close-toast>✕</button>
         </div>
-        <div class="text-[11px] opacity-85 mt-0.5 leading-snug">${escapeHtml(body)}</div>
+        <div class="text-[11px] opacity-90 mt-0.5 leading-snug">${escapeHtml(body)}</div>
       `;
       toast.querySelector('[data-close-toast]').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1530,12 +1660,24 @@
        ------------------------------------------------------------------------- */
     function initLoginUI() {
       let saved = {};
-      try { saved = JSON.parse(localStorage.getItem('panal_aero_profile') || '{}'); } catch {}
+      try { saved = JSON.parse(localStorage.getItem('agora_lan_profile') || '{}'); } catch {}
 
       if (saved.room) document.getElementById('input-room').value = saved.room;
       if (saved.name) document.getElementById('input-nick').value = saved.name;
       if (saved.seat && saved.seat !== 'ADMIN') state.me.seat = saved.seat;
-      if (saved.avatar) state.me.avatar = saved.avatar;
+      if (saved.avatar && AERO_AVATARS.some(a => a.id === saved.avatar)) state.me.avatar = saved.avatar;
+      if (saved.signalStrategy && TRYSTERO_STRATEGIES[saved.signalStrategy]) {
+        document.getElementById('input-signal-strategy').value = saved.signalStrategy;
+      }
+
+      // Permitir configurar sala por URL: ?sala=taller-web&red=mqtt
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('sala')) document.getElementById('input-room').value = params.get('sala').slice(0, 24);
+        if (params.get('red') && TRYSTERO_STRATEGIES[params.get('red')]) {
+          document.getElementById('input-signal-strategy').value = params.get('red');
+        }
+      } catch {}
 
       renderSeatGrid();
       renderAvatarPicker();
@@ -1581,7 +1723,7 @@
         state.occupiedLocalSeats.clear();
         const slug = slugifyRoom(document.getElementById('input-room').value);
         if (typeof BroadcastChannel === 'undefined') return;
-        state.previewBc = new BroadcastChannel(`panal-aero-lan-${slug}`);
+        state.previewBc = new BroadcastChannel(`agora-lan-v2-${slug}`);
         state.previewBc.onmessage = (ev) => {
           const msg = ev.data;
           if (!msg) return;
@@ -1616,9 +1758,9 @@
 
       if (isTeacher) {
         grid.innerHTML = `
-          <div class="col-span-5 sm:col-span-6 p-3 rounded-xl bg-amber-100/90 border border-amber-300 text-amber-950 text-xs font-semibold flex items-center justify-between">
-            <span>👑 Puesto asignado: <strong>ADMIN</strong> (Coordinador + Consola de Control)</span>
-            <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px]">COORDINADOR</span>
+          <div class="col-span-5 sm:col-span-6 p-2.5 bg-[#fdf6dc] border border-[#c2932e] text-[#4c3406] text-xs font-bold flex items-center justify-between">
+            <span>👑 Puesto asignado: <strong>ADMIN</strong> (Arconte · Control de Sala + Entregas)</span>
+            <span class="px-2 py-0.5 bg-[#1d3c6a] text-[#f8f4e8] text-[10px]">ADMIN</span>
           </div>
         `;
         return;
@@ -1630,11 +1772,11 @@
         const occupied = state.occupiedLocalSeats.has(seatId);
         const selected = state.me.seat === seatId;
         const cls = occupied
-          ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed line-through'
+          ? 'bg-[#d9d4c7] text-[#8d887c] border-[#b7b1a1] cursor-not-allowed line-through'
           : selected
-            ? 'bg-gradient-to-b from-sky-400 to-sky-600 text-white border-sky-700 shadow font-bold scale-[1.03]'
-            : 'bg-white hover:bg-sky-100 text-sky-950 border-sky-200 cursor-pointer';
-        html += `<button type="button" ${occupied ? 'disabled' : ''} onclick="selectSeat('${seatId}')" class="py-1.5 px-1 rounded-lg border text-xs transition ${cls}">${seatId}</button>`;
+            ? 'bg-[#1d3c6a] text-[#fdf6dc] border-[#0f2544] font-extrabold shadow-inner'
+            : 'bg-[#fffdf8] hover:bg-[#e5edf7] text-[#1b2432] border-[#b8b19e] cursor-pointer font-semibold';
+        html += `<button type="button" ${occupied ? 'disabled' : ''} onclick="selectSeat('${seatId}')" class="py-1.5 px-1 border text-xs transition ${cls}">${seatId}</button>`;
       }
       grid.innerHTML = html;
     }
@@ -1650,9 +1792,9 @@
         const active = state.me.avatar === av.id;
         return `
           <button type="button" onclick="selectAvatar('${av.id}')"
-            class="p-1.5 rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${active ? 'bg-sky-100 border-sky-500 ring-2 ring-sky-300 shadow-sm' : 'bg-white/80 border-sky-200 hover:bg-sky-50'}">
-            <div class="w-9 h-9">${av.svg}</div>
-            <span class="text-[10px] font-semibold text-sky-900">${av.label}</span>
+            class="p-1.5 border flex flex-col items-center gap-1 transition cursor-pointer ${active ? 'bg-[#e3edf8] border-2 border-[#1d3c6a] shadow-inner' : 'bg-[#fffdf8] border-[#bfb8a6] hover:bg-[#f1ead9]'}">
+            <div class="w-8 h-8 border border-[#968f7f]">${av.svg}</div>
+            <span class="text-[9.5px] font-bold text-[#16325c]">${av.label}</span>
           </button>
         `;
       }).join('');
@@ -1670,12 +1812,13 @@
     }
 
     /* -------------------------------------------------------------------------
-       6. ARRANQUE DEL ESCRITORIO Y CAPA DE RED DUAL (BroadcastChannel + PeerJS)
+       6. ARRANQUE DEL ESCRITORIO Y MOTOR P2P TRYSTERO (SIN NODO COORDINADOR)
        ------------------------------------------------------------------------- */
     function connectToDesktop() {
       const roomInput = document.getElementById('input-room').value.trim() || 'aula-lan-01';
       const nickInput = document.getElementById('input-nick').value.trim();
       const isTeacher = document.getElementById('input-teacher-mode').checked;
+      const strategy = document.getElementById('input-signal-strategy').value || 'nostr';
 
       if (isTeacher) {
         const passInput = document.getElementById('input-teacher-pass');
@@ -1692,6 +1835,7 @@
 
       state.room = roomInput;
       state.roomSlug = slugifyRoom(roomInput);
+      state.signalStrategy = TRYSTERO_STRATEGIES[strategy] ? strategy : 'nostr';
       state.me.name = nickInput;
       state.me.role = isTeacher ? 'teacher' : 'student';
       state.me.seat = isTeacher ? 'ADMIN' : (state.me.seat || 'PC-01');
@@ -1699,11 +1843,12 @@
       state.me.peerId = `local-${state.me.seat}-${Math.random().toString(36).slice(2, 7)}`;
 
       try {
-        localStorage.setItem('panal_aero_profile', JSON.stringify({
+        localStorage.setItem('agora_lan_profile', JSON.stringify({
           room: state.room,
           name: state.me.name,
           seat: isTeacher ? 'PC-01' : state.me.seat,
-          avatar: state.me.avatar
+          avatar: state.me.avatar,
+          signalStrategy: state.signalStrategy
         }));
       } catch {}
 
@@ -1718,6 +1863,7 @@
       });
 
       state.peers.clear();
+      state.trysteroPeers.clear();
       state.peers.set(state.me.seat, { ...state.me, transport: 'LOCAL', lastSeen: Date.now() });
 
       // Mostrar escritorio OS
@@ -1726,44 +1872,49 @@
       document.getElementById('desktop-admin-icon').classList.toggle('hidden', state.me.role !== 'teacher');
       state.connected = true;
 
-      // Abrir ventanas iniciales organizadas en el escritorio (Messenger + Plaza General)
+      // Abrir ventanas iniciales organizadas
       const stageW = window.innerWidth;
-      const stageH = window.innerHeight - 46;
-      const msgW = Math.min(320, stageW - 24);
-      const chatW = Math.min(580, stageW - msgW - 150);
+      const stageH = window.innerHeight - 42;
+      const isMobile = stageW < 768;
 
-      openMessengerWindow({
-        x: Math.max(115, stageW - msgW - 20),
-        y: 18,
-        w: msgW,
-        h: Math.min(560, stageH - 36)
-      });
+      if (isMobile) {
+        openMessengerWindow({}, true);
+        openChatWindow('#la-plaza', 'forum', {});
+      } else {
+        const msgW = Math.min(315, stageW - 24);
+        const chatW = Math.min(580, stageW - msgW - 150);
+        openMessengerWindow({
+          x: Math.max(115, stageW - msgW - 18),
+          y: 16,
+          w: msgW,
+          h: Math.min(560, stageH - 32)
+        });
+        openChatWindow('#la-plaza', 'forum', {
+          x: 112,
+          y: 18,
+          w: Math.max(400, chatW),
+          h: Math.min(520, stageH - 36)
+        });
+      }
 
-      openChatWindow('#plaza-general', 'forum', {
-        x: 115,
-        y: 22,
-        w: Math.max(400, chatW),
-        h: Math.min(520, stageH - 44)
-      });
-
-      addSystemMessage('#plaza-general', `Sesión iniciada en «${state.room}» como ${getDisplayLabel(state.me.seat, state.me.name)}. Puedes abrir más canales o herramientas desde Inicio o el escritorio.`);
+      addSystemMessage('#la-plaza', `Has entrado en el Ágora «${state.room}» como ${getDisplayLabel(state.me.seat, state.me.name)}. Motor P2P Trystero (${TRYSTERO_STRATEGIES[state.signalStrategy].label}) activo.`);
       playSound('join');
 
       initBroadcastChannel();
-      initPeerJS();
+      initTrysteroP2P();
 
       if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
       state.heartbeatTimer = setInterval(() => {
         broadcastPacket({ type: 'HEARTBEAT' });
         pruneStalePeers();
-      }, 4000);
+      }, 4500);
     }
 
     function initBroadcastChannel() {
       try {
         if (typeof BroadcastChannel === 'undefined') return;
         if (state.bc) state.bc.close();
-        state.bc = new BroadcastChannel(`panal-aero-lan-${state.roomSlug}`);
+        state.bc = new BroadcastChannel(`agora-lan-v2-${state.roomSlug}`);
         state.bc.onmessage = (ev) => {
           const pkt = ev.data;
           if (!pkt) return;
@@ -1778,110 +1929,145 @@
       } catch {}
     }
 
-    function initPeerJS() {
-      const hubId = `panal-aero-hub-${state.roomSlug}`;
-      if (typeof Peer === 'undefined') {
-        updateNetStatus('amber', 'Local (sin PeerJS)');
-        return;
-      }
-
-      updateNetStatus('amber', 'Buscando red P2P...');
-
-      const tryAsHub = () => {
+    async function loadTrysteroModule(strategyKey) {
+      const cfg = TRYSTERO_STRATEGIES[strategyKey] || TRYSTERO_STRATEGIES.nostr;
+      let lastErr = null;
+      for (const url of cfg.urls) {
         try {
-          const p = new Peer(hubId, { debug: 0 });
-          p.on('open', (id) => {
-            state.peer = p;
-            state.isHub = true;
-            state.me.peerId = id;
-            updatePeerSelf();
-            updateNetStatus('emerald', 'P2P Malla (Coordinador)');
-            showToast('📡 Red LAN P2P lista', `Coordinando la sala «${state.room}». Otros equipos ya pueden conectarse.`, 'emerald');
-            p.on('connection', attachConnectionEvents);
-          });
-          p.on('error', (err) => {
-            if (err && err.type === 'unavailable-id') {
-              try { p.destroy(); } catch {}
-              connectAsRegularPeer(hubId);
-            } else {
-              updateNetStatus('amber', 'Modo Local / Offline');
-            }
-          });
-        } catch {
-          updateNetStatus('amber', 'Modo Local');
-        }
-      };
-
-      const connectAsRegularPeer = (targetHubId) => {
-        try {
-          const randId = `panal-aero-n-${state.roomSlug}-${Math.random().toString(36).slice(2, 8)}`;
-          const p = new Peer(randId, { debug: 0 });
-          p.on('open', (id) => {
-            state.peer = p;
-            state.isHub = false;
-            state.me.peerId = id;
-            updatePeerSelf();
-            p.on('connection', attachConnectionEvents);
-            openDataConnection(targetHubId, true);
-          });
-          p.on('error', () => updateNetStatus('amber', 'Modo Local (Offline)'));
-        } catch {
-          updateNetStatus('amber', 'Modo Local');
-        }
-      };
-
-      tryAsHub();
-    }
-
-    function openDataConnection(remotePeerId, isHubConn = false) {
-      if (!state.peer || !remotePeerId || remotePeerId === state.me.peerId) return;
-      if (state.connections.has(remotePeerId)) return;
-      try {
-        const conn = state.peer.connect(remotePeerId, { reliable: true });
-        attachConnectionEvents(conn, isHubConn);
-      } catch {}
-    }
-
-    function attachConnectionEvents(conn, isHubConn = false) {
-      conn.on('open', () => {
-        state.connections.set(conn.peer, conn);
-        updateNetStatus('emerald', `P2P WebRTC (${state.connections.size})`);
-        sendPacketToConn(conn, buildPacket({ type: 'HELLO' }));
-
-        if (state.isHub) {
-          const peerIds = Array.from(state.connections.keys()).filter(id => id !== conn.peer);
-          sendPacketToConn(conn, buildPacket({ type: 'PEER_LIST', peerIds }));
-          sendPacketToConn(conn, buildPacket({ type: 'ADMIN_STATE', adminState: state.adminState }));
-        }
-      });
-
-      conn.on('data', (pkt) => {
-        if (!pkt || typeof pkt !== 'object') return;
-        handleIncomingPacket(pkt, 'WebRTC-P2P');
-
-        if (state.isHub && pkt.type !== 'PEER_LIST' && !pkt.relayedByHub) {
-          const relayed = { ...pkt, relayedByHub: true };
-          state.connections.forEach((otherConn, pid) => {
-            if (pid !== conn.peer && otherConn.open) {
-              try { otherConn.send(relayed); } catch {}
-            }
-          });
-        }
-      });
-
-      conn.on('close', () => {
-        state.connections.delete(conn.peer);
-        for (const [seat, info] of state.peers.entries()) {
-          if (info.peerId === conn.peer && seat !== state.me.seat) {
-            state.peers.delete(seat);
-            addSystemMessage('#plaza-general', `${getDisplayLabel(seat, info.name)} ha desconectado su equipo.`);
+          const mod = await import(url);
+          if (mod && typeof mod.joinRoom === 'function') {
+            state.netDiag.cdnUsed = url;
+            return mod;
           }
+        } catch (err) {
+          lastErr = err;
         }
-        renderMessengerContent();
-        if (isHubConn && state.connections.size === 0) updateNetStatus('amber', 'Reconectando...');
-      });
+      }
+      throw lastErr || new Error('No se pudo cargar Trystero desde CDN.');
+    }
 
-      conn.on('error', () => state.connections.delete(conn.peer));
+    async function initTrysteroP2P() {
+      const strat = TRYSTERO_STRATEGIES[state.signalStrategy] || TRYSTERO_STRATEGIES.nostr;
+      state.netDiag.strategyLabel = strat.label;
+      state.netDiag.lastError = '';
+      state.netDiag.status = `Cargando Trystero (${strat.label})...`;
+      updateNetStatus('amber', 'Iniciando P2P...');
+      renderTopologyDiag();
+
+      try {
+        const mod = await loadTrysteroModule(state.signalStrategy);
+        if (!state.connected) return;
+
+        // Limpiar sala previa si existiera
+        if (state.trysteroRoom) {
+          try { await state.trysteroRoom.leave(); } catch {}
+          state.trysteroRoom = null;
+        }
+
+        // Unirse a la sala P2P con descubrimiento cifrado y sin coordinador único
+        const room = mod.joinRoom(
+          {
+            appId: 'agora-lan-os-v2',
+            identity: 'none', // Permite abrir varias pestañas en el mismo navegador como puestos distintos
+            password: `agora-lan-${state.roomSlug}`
+          },
+          state.roomSlug
+        );
+
+        state.trysteroRoom = room;
+
+        const selfInfo = await room.getSelf();
+        if (!state.connected) {
+          try { await room.leave(); } catch {}
+          return;
+        }
+        if (selfInfo && selfInfo.peerId) {
+          state.me.peerId = selfInfo.peerId;
+          updatePeerSelf();
+        }
+
+        const pktAction = room.makeAction('agora-pkt');
+        state.trysteroPktAction = pktAction;
+
+        pktAction.onMessage((pkt, meta) => {
+          if (!pkt || typeof pkt !== 'object') return;
+          if (meta && meta.peerId) {
+            state.trysteroPeers.add(meta.peerId);
+            updateTrysteroNetBadge();
+          }
+          handleIncomingPacket(pkt, 'WebRTC-P2P');
+        });
+
+        room.onPeerJoin(({ peerId }) => {
+          state.trysteroPeers.add(peerId);
+          state.netDiag.status = `Conectado P2P directo (${state.trysteroPeers.size} enlace/s)`;
+          state.netDiag.lastError = '';
+          updateTrysteroNetBadge();
+          renderTopologyDiag();
+
+          // Presentarse inmediatamente al nuevo equipo directo por WebRTC
+          const helloPkt = buildPacket({ type: 'HELLO' });
+          state.seenMsgIds.add(helloPkt.id);
+          pktAction.send(helloPkt, { target: peerId }).catch(() => {});
+
+          if (state.me.role === 'teacher') {
+            const adminPkt = buildPacket({ type: 'ADMIN_STATE', adminState: state.adminState });
+            state.seenMsgIds.add(adminPkt.id);
+            pktAction.send(adminPkt, { target: peerId }).catch(() => {});
+          }
+        }, { replay: true });
+
+        room.onPeerLeave(({ peerId }) => {
+          state.trysteroPeers.delete(peerId);
+          for (const [seat, info] of state.peers.entries()) {
+            if (info.peerId === peerId && seat !== state.me.seat) {
+              state.peers.delete(seat);
+              addSystemMessage('#la-plaza', `${getDisplayLabel(seat, info.name)} ha desconectado su equipo.`);
+            }
+          }
+          renderMessengerContent();
+          updateTrysteroNetBadge();
+          renderTopologyDiag();
+        });
+
+        room.onError((err) => {
+          const code = (err && err.code) || 'error';
+          const msg = (err && err.message) || String(err);
+          state.netDiag.lastError = `${code}: ${msg}`;
+          if (code === 'relay-failed') {
+            state.netDiag.status = 'Relays bloqueados (solo modo local)';
+            updateNetStatus('amber', 'Relays bloqueados');
+            showToast('⚠️ Relays de descubrimiento bloqueados', 'Prueba a cambiar a "MQTT-Signal" al iniciar sesión o revisa el firewall.', 'amber');
+          } else if (code === 'peer-connect-failed') {
+            state.netDiag.status = 'Enlace WebRTC bloqueado entre 2 equipos';
+            showToast('⚠️ No se pudo abrir túnel directo', 'Asegúrate de que ambos aparatos estén en el mismo Wi-Fi (evita mezclar 4G y Wi-Fi).', 'amber');
+          }
+          renderTopologyDiag();
+        });
+
+        state.netDiag.status = `Listo en «${state.room}» · Esperando equipos (${strat.label})`;
+        updateTrysteroNetBadge();
+        renderTopologyDiag();
+        showToast('🏛️ Red P2P Ágora lista', `Sala «${state.room}» activa (${strat.label}). Abre la misma sala en tus otros equipos.`, 'emerald');
+
+      } catch (err) {
+        state.netDiag.status = 'Sin conexión al motor Trystero (Modo Local)';
+        state.netDiag.lastError = (err && err.message) || 'Error cargando Trystero';
+        updateNetStatus('amber', 'Modo Local (Offline)');
+        renderTopologyDiag();
+        showToast('⚠️ Modo Local', 'No se pudo cargar Trystero desde internet. Funcionando entre pestañas de este equipo.', 'amber');
+      }
+    }
+
+    function updateTrysteroNetBadge() {
+      const n = state.trysteroPeers.size;
+      if (n > 0) {
+        updateNetStatus('emerald', `P2P Directo (${n})`);
+      } else if (state.trysteroRoom) {
+        updateNetStatus('emerald', `P2P Listo (0 pares)`);
+      } else {
+        updateNetStatus('amber', 'Modo Local');
+      }
     }
 
     function buildPacket(payload) {
@@ -1901,10 +2087,6 @@
       };
     }
 
-    function sendPacketToConn(conn, pkt) {
-      try { if (conn && conn.open) conn.send(pkt); } catch {}
-    }
-
     function broadcastPacket(payload, mode = 'all') {
       const pkt = buildPacket(payload);
       state.seenMsgIds.add(pkt.id);
@@ -1915,9 +2097,26 @@
         triggerTopologyPulse(state.me.seat, pkt.to || 'ALL');
       }
 
-      if (state.bc) { try { state.bc.postMessage(pkt); } catch {} }
-      if (mode !== 'bc-only') {
-        state.connections.forEach(conn => sendPacketToConn(conn, pkt));
+      if (state.bc) {
+        try { state.bc.postMessage(pkt); } catch {}
+      }
+
+      if (mode !== 'bc-only' && state.trysteroPktAction) {
+        // Si es privado (DM) y conocemos el peerId del destinatario, enviarlo solo a ese peer
+        let targetPeerId = null;
+        if (pkt.channelType === 'dm' && pkt.to && state.peers.has(pkt.to)) {
+          const destPeer = state.peers.get(pkt.to);
+          if (destPeer && destPeer.peerId && state.trysteroPeers.has(destPeer.peerId)) {
+            targetPeerId = destPeer.peerId;
+          }
+        }
+        try {
+          if (targetPeerId) {
+            state.trysteroPktAction.send(pkt, { target: targetPeerId }).catch(() => {});
+          } else {
+            state.trysteroPktAction.send(pkt).catch(() => {});
+          }
+        } catch {}
       }
       return pkt;
     }
@@ -1925,8 +2124,8 @@
     function updateNetStatus(color, text) {
       const dot = document.getElementById('tray-net-dot');
       const label = document.getElementById('tray-net-text');
-      const map = { emerald: 'bg-emerald-400 shadow-[0_0_8px_#34d399]', amber: 'bg-amber-400', red: 'bg-red-500' };
-      if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${map[color] || 'bg-sky-400'}`;
+      const map = { emerald: 'bg-[#2f7d46]', amber: 'bg-[#d99f26]', red: 'bg-[#b43d2d]' };
+      if (dot) dot.className = `w-2.5 h-2.5 rounded-full border border-black/30 ${map[color] || 'bg-[#265085]'}`;
       if (label) label.textContent = text;
     }
 
@@ -1940,7 +2139,7 @@
       let changed = false;
       for (const [seat, p] of state.peers.entries()) {
         if (seat === state.me.seat || p.isBot) continue;
-        if (now - (p.lastSeen || 0) > 15000) {
+        if (now - (p.lastSeen || 0) > 18000) {
           state.peers.delete(seat);
           changed = true;
         }
@@ -1962,7 +2161,7 @@
         triggerTopologyPulse(pkt.fromSeat, pkt.to || 'ALL');
       }
 
-      // Colisión de puesto único
+      // Colisión de puesto único entre dos aparatos
       if (pkt.fromSeat && pkt.fromSeat === state.me.seat && pkt.fromPeerId !== state.me.peerId) {
         const otherWins = (pkt.fromRole === 'teacher' && state.me.role !== 'teacher') ||
                           ((pkt.joinedAt || 0) < state.me.joinedAt);
@@ -1988,7 +2187,7 @@
           seat: pkt.fromSeat,
           name: pkt.fromName || '',
           role: pkt.fromRole || 'student',
-          avatar: pkt.fromAvatar || 'orb-aqua',
+          avatar: pkt.fromAvatar || 'bust-socrates',
           status: pkt.fromStatus || 'online',
           bio: pkt.fromBio || '',
           peerId: pkt.fromPeerId || '',
@@ -1998,8 +2197,8 @@
         });
         renderMessengerContent();
 
-        if (isNew && pkt.type === 'HELLO') {
-          addSystemMessage('#plaza-general', `${getDisplayLabel(pkt.fromSeat, pkt.fromName)} se ha conectado a la red.`);
+        if (isNew && (pkt.type === 'HELLO' || pkt.type === 'HEARTBEAT')) {
+          addSystemMessage('#la-plaza', `${getDisplayLabel(pkt.fromSeat, pkt.fromName)} ha entrado al Ágora (${transportLabel}).`);
           playSound('join');
           broadcastPacket({ type: 'HEARTBEAT' });
           if (state.me.role === 'teacher') {
@@ -2009,9 +2208,6 @@
       }
 
       switch (pkt.type) {
-        case 'PEER_LIST':
-          if (Array.isArray(pkt.peerIds)) pkt.peerIds.forEach(pid => openDataConnection(pid));
-          break;
         case 'CHAT':
           receiveChatMessage(pkt);
           break;
@@ -2029,14 +2225,14 @@
           break;
         case 'ANNOUNCE':
           addAnnouncementMessage(pkt);
-          showToast(`📢 Aviso de ${pkt.fromSeat}`, pkt.text || '', 'amber', () => openChatWindow('#plaza-general', 'forum'));
+          showToast(`📢 Bando de ${pkt.fromSeat}`, pkt.text || '', 'amber', () => openChatWindow('#la-plaza', 'forum'));
           playSound('join');
           break;
         case 'BYE':
           if (pkt.fromSeat && state.peers.has(pkt.fromSeat)) {
             const info = state.peers.get(pkt.fromSeat);
             state.peers.delete(pkt.fromSeat);
-            addSystemMessage('#plaza-general', `${getDisplayLabel(pkt.fromSeat, info.name)} cerró su sesión.`);
+            addSystemMessage('#la-plaza', `${getDisplayLabel(pkt.fromSeat, info.name)} abandonó el Ágora.`);
             renderMessengerContent();
           }
           break;
@@ -2049,31 +2245,30 @@
         if (pkt.fromSeat === state.me.seat) return pkt.to;
         return null;
       }
-      const ch = pkt.to || '#plaza-general';
-      // Si llega un canal foro personalizado nuevo, registrarlo automáticamente
+      const ch = pkt.to || '#la-plaza';
       if (ch.startsWith('#') && !state.forums.some(f => f.id === ch)) {
-        state.forums.push({ id: ch, icon: '💬', title: ch, desc: 'Canal temático de la red local' });
+        state.forums.push({ id: ch, icon: '🏛️', title: ch, desc: 'Sala temática de la red local' });
         renderMessengerContent();
       }
       return ch;
     }
 
     /* -------------------------------------------------------------------------
-       8. VENTANA 1: PANAL MESSENGER (PERFIL, CANALES Y EQUIPOS EN LA LAN)
+       8. VENTANA 1: ÁGORA MESSENGER (PERFIL, FOROS Y EQUIPOS EN LA LAN)
        ------------------------------------------------------------------------- */
-    function openMessengerWindow(posCfg = {}) {
+    function openMessengerWindow(posCfg = {}, startMinimized = false) {
       const winId = 'app:messenger';
       if (WM.windows.has(winId)) {
-        focusWindow(winId);
+        if (!startMinimized) focusWindow(winId);
         renderMessengerContent();
         return;
       }
 
       const winObj = createOrFocusWindow({
         id: winId,
-        title: 'Panal Messenger · Red LAN',
-        shortTitle: 'Messenger',
-        icon: '💬',
+        title: 'Ágora LAN Chat · Directorio',
+        shortTitle: 'Ágora Chat',
+        icon: '🏛️',
         type: 'messenger',
         w: posCfg.w || 315,
         h: posCfg.h || 540,
@@ -2082,58 +2277,67 @@
       });
 
       winObj.bodyEl.innerHTML = `
-        <!-- Tarjeta de perfil estilo Windows Live Messenger -->
-        <div class="p-3 bg-gradient-to-b from-white via-sky-50 to-sky-100/90 border-b border-sky-200 flex-shrink-0">
+        <!-- Barra de herramientas clásica con iconos -->
+        <div class="px-2 py-1.5 bg-[#e6e1d4] border-b border-[#b7b09d] flex items-center justify-between gap-1 flex-shrink-0 text-[11px]">
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="openChatWindow('#la-plaza','forum')" class="aero-btn px-2 py-0.5 text-xs" title="La Plaza">🏛️</button>
+            <button type="button" onclick="openFilesWindow()" class="aero-btn px-2 py-0.5 text-xs" title="Archivo de Pergaminos">📜</button>
+            <button type="button" onclick="openSnifferWindow()" class="aero-btn px-2 py-0.5 text-xs" title="Escriba LAN (Sniffer)">🔍</button>
+            <button type="button" onclick="openTopologyWindow()" class="aero-btn px-2 py-0.5 text-xs" title="Mapa de Red Local">🕸️</button>
+          </div>
+          <span class="font-agora-serif font-bold text-[10px] text-[#1d3c6a]">v2.0</span>
+        </div>
+
+        <div class="p-3 bg-[#efe9d8] border-b border-[#c5beab] flex-shrink-0">
           <div class="flex items-center gap-2.5">
             <div id="msn-my-avatar" class="msn-avatar-frame status-${state.me.status} w-12 h-12 flex-shrink-0 bg-white flex items-center justify-center"></div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span id="msn-my-seat" class="px-1.5 py-0.5 rounded bg-sky-700 text-white text-[10px] font-bold"></span>
-                <span id="msn-my-name" class="font-bold text-sm text-sky-950 truncate"></span>
+                <span id="msn-my-seat" class="px-1.5 py-0.5 bg-[#1d3c6a] text-[#f8f4e8] text-[10px] font-bold"></span>
+                <span id="msn-my-name" class="font-bold text-sm text-[#16325c] truncate"></span>
               </div>
-              <select id="msn-status-select" onchange="updateMyStatus(this.value)" class="mt-1 w-full text-[11px] font-semibold bg-white border border-sky-300 rounded-lg px-2 py-0.5 text-sky-900 focus:outline-none">
-                <option value="online">🟢 Disponible</option>
-                <option value="coding">🔵 Programando</option>
+              <select id="msn-status-select" onchange="updateMyStatus(this.value)" class="mt-1 w-full text-[11px] font-bold bg-white retro-bevel-in px-1.5 py-0.5 text-[#1b2432] focus:outline-none">
+                <option value="online">🟢 En la Plaza</option>
+                <option value="coding">🔵 Estudiando / Código</option>
                 <option value="away">🟡 Ausente</option>
                 <option value="busy">🔴 Ocupado</option>
               </select>
             </div>
           </div>
-          <input id="msn-bio-input" type="text" maxlength="42" placeholder="Escribe un mensaje personal..."
+          <input id="msn-bio-input" type="text" maxlength="42" placeholder="Lema o mensaje personal..."
             onchange="updateMyBio(this.value)"
-            class="mt-2 w-full text-[11px] px-2.5 py-1 rounded-lg bg-white/90 border border-sky-200 text-slate-700 focus:outline-none focus:border-sky-400" />
+            class="mt-2 w-full text-[11px] px-2 py-1 retro-bevel-in bg-white text-[#3a3832] focus:outline-none" />
         </div>
 
-        <!-- Lista de Foros y Equipos conectados -->
-        <div class="flex-1 overflow-y-auto p-2.5 space-y-4 bg-gradient-to-b from-sky-50/50 to-white">
+        <div class="flex-1 overflow-y-auto p-2.5 space-y-4 bg-[#f8f4e8]">
           <div>
-            <div class="px-1 mb-1.5 flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-900/75">📡 Foros de la Sala</span>
-              <button type="button" onclick="toggleNewChannelInput()" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 cursor-pointer">+ Canal</button>
+            <div class="px-1 mb-1.5 flex items-center justify-between border-b border-[#d4ccb8] pb-1">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#16325c]">🏛️ Salas del Ágora</span>
+              <button type="button" onclick="toggleNewChannelInput()" class="aero-btn px-2 py-0.5 text-[10px]">+ Sala</button>
             </div>
             <form id="msn-new-channel-form" class="hidden mb-2 flex items-center gap-1" onsubmit="createCustomForum(event)">
-              <input id="msn-new-channel-input" type="text" maxlength="18" placeholder="#nuevo-tema" class="flex-1 px-2 py-1 text-xs rounded-lg border border-sky-300 bg-white focus:outline-none" />
+              <input id="msn-new-channel-input" type="text" maxlength="18" placeholder="#nueva-sala" class="flex-1 px-2 py-1 text-xs retro-bevel-in bg-white focus:outline-none" />
               <button type="submit" class="aero-btn aero-btn-aqua px-2.5 py-1 text-[10px]">Crear</button>
             </form>
             <div id="msn-forums-list" class="space-y-1"></div>
           </div>
 
           <div>
-            <div class="px-1 mb-1.5 flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-900/75">💻 Equipos en la LAN</span>
-              <span id="msn-peer-count" class="px-2 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">1</span>
+            <div class="px-1 mb-1.5 flex items-center justify-between border-b border-[#d4ccb8] pb-1">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#16325c]">💻 Ciudadanos en la LAN</span>
+              <span id="msn-peer-count" class="px-2 py-0.2 bg-[#2a5d38] text-white text-[10px] font-bold">1</span>
             </div>
             <div id="msn-peers-list" class="space-y-1.5"></div>
           </div>
         </div>
 
-        <!-- Pie informativo -->
-        <div class="px-3 py-2 bg-sky-100/85 border-t border-sky-200 text-[11px] text-sky-900 flex items-center justify-between flex-shrink-0">
-          <span class="truncate">Sala: <strong>${escapeHtml(state.room)}</strong></span>
-          <span class="text-[10px] text-sky-700 font-semibold">Clic para abrir chat</span>
+        <div class="px-2.5 py-1.5 bg-[#e6e1d4] border-t border-[#b7b09d] text-[11px] text-[#3a3832] flex items-center justify-between flex-shrink-0">
+          <span class="truncate">Sala: <strong class="text-[#16325c]">${escapeHtml(state.room)}</strong></span>
+          <button type="button" onclick="openTopologyWindow()" class="text-[10.5px] text-[#1d3c6a] hover:underline font-bold cursor-pointer">Diagnóstico P2P</button>
         </div>
       `;
 
+      if (startMinimized) minimizeWindow(winId);
       renderMessengerContent();
     }
 
@@ -2176,11 +2380,10 @@
         av.className = `msn-avatar-frame status-${state.me.status} w-12 h-12 flex-shrink-0 bg-white flex items-center justify-center`;
       }
       if (seat) seat.textContent = state.me.seat;
-      if (name) name.textContent = state.me.name || (state.me.role === 'teacher' ? 'Administrador' : 'Usuario');
+      if (name) name.textContent = state.me.name || (state.me.role === 'teacher' ? 'Arconte' : 'Ciudadano');
       if (bio && document.activeElement !== bio) bio.value = state.me.bio;
       if (statusSel) statusSel.value = state.me.status;
 
-      // Foros
       const fList = win.el.querySelector('#msn-forums-list');
       if (fList) {
         fList.innerHTML = state.forums.map(f => {
@@ -2189,21 +2392,20 @@
           const safeId = f.id.replace(/'/g, "\\'");
           return `
             <button type="button" onclick="openChatWindow('${safeId}', 'forum')"
-              class="w-full px-2.5 py-2 rounded-xl border flex items-center justify-between gap-2 text-left transition cursor-pointer ${isOpen ? 'bg-sky-100/90 border-sky-300 text-sky-950 font-bold' : 'bg-white/85 hover:bg-sky-50 border-sky-200/80 text-sky-950 font-medium'}">
+              class="w-full px-2.5 py-1.5 border flex items-center justify-between gap-2 text-left transition cursor-pointer ${isOpen ? 'bg-[#e3edf8] border-[#4e77ab] text-[#16325c] font-bold' : 'bg-[#fffdf8] hover:bg-[#efe9d8] border-[#cfc7b4] text-[#1b2432] font-medium'}">
               <span class="flex items-center gap-2 truncate text-xs">
                 <span>${f.icon}</span>
                 <span class="truncate">${escapeHtml(f.title)}</span>
               </span>
               <span class="flex items-center gap-1 flex-shrink-0">
-                ${isOpen ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-500" title="Ventana abierta"></span>` : ''}
-                ${unread > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-amber-400 text-amber-950 text-[10px] font-bold">${unread}</span>` : ''}
+                ${isOpen ? `<span class="w-2 h-2 rounded-full bg-[#1d3c6a]" title="Ventana abierta"></span>` : ''}
+                ${unread > 0 ? `<span class="px-1.5 py-0.2 bg-[#e5be57] text-[#291c04] text-[10px] font-bold">${unread}</span>` : ''}
               </span>
             </button>
           `;
         }).join('');
       }
 
-      // Equipos en la LAN
       const pList = win.el.querySelector('#msn-peers-list');
       const pCount = win.el.querySelector('#msn-peer-count');
       const peersArr = Array.from(state.peers.values()).sort((a, b) => {
@@ -2217,24 +2419,24 @@
         pList.innerHTML = peersArr.map(p => {
           const isMe = p.seat === state.me.seat;
           const unread = state.unread.get(p.seat) || 0;
-          const badgeText = isMe ? 'TÚ' : (p.isBot ? 'SIM' : (p.transport === 'WebRTC-P2P' ? 'LAN' : 'TAB'));
-          const badgeColor = isMe ? 'bg-sky-600 text-white' : (p.isBot ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800');
+          const badgeText = isMe ? 'TÚ' : (p.isBot ? 'SIM' : (p.transport === 'WebRTC-P2P' ? 'P2P' : 'TAB'));
+          const badgeColor = isMe ? 'bg-[#1d3c6a] text-white' : (p.isBot ? 'bg-[#ebe2f5] text-[#4b2b7a]' : 'bg-[#dfeee3] text-[#1f512d]');
           const safeSeat = p.seat.replace(/'/g, "\\'");
           return `
             <div onclick="${isMe ? '' : `openChatWindow('${safeSeat}', 'dm')`}"
-              class="p-2 rounded-xl border transition flex items-center gap-2.5 ${isMe ? 'bg-sky-100/80 border-sky-300' : 'bg-white hover:bg-sky-50 border-sky-200 hover:border-sky-400 cursor-pointer hover:shadow-sm'}">
-              <div class="relative w-9 h-9 flex-shrink-0 rounded-lg bg-sky-50 border border-sky-200 p-0.5">
+              class="p-2 border transition flex items-center gap-2.5 ${isMe ? 'bg-[#e7eff9] border-[#7898c2]' : 'bg-[#fffdf8] hover:bg-[#f2ecdc] border-[#cfc7b4] hover:border-[#1d3c6a] cursor-pointer'}">
+              <div class="relative w-9 h-9 flex-shrink-0 bg-white border border-[#8d8677] p-0.5">
                 ${getAvatarSvg(p.avatar)}
                 <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${getStatusColor(p.status)}"></span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="font-bold text-xs text-sky-950 truncate">${p.role === 'teacher' ? '👑 ' : ''}${escapeHtml(p.seat)}</span>
-                  <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full ${badgeColor}">${badgeText}</span>
+                  <span class="font-bold text-xs text-[#16325c] truncate">${p.role === 'teacher' ? '👑 ' : ''}${escapeHtml(p.seat)}</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.2 ${badgeColor}">${badgeText}</span>
                 </div>
-                <div class="text-[11px] text-slate-600 truncate">${escapeHtml(p.name || p.bio || 'Disponible')}</div>
+                <div class="text-[11px] text-[#555248] truncate">${escapeHtml(p.name || p.bio || 'En la plaza')}</div>
               </div>
-              ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950">${unread}</span>` : ''}
+              ${unread > 0 ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-[#e5be57] text-[#291c04]">${unread}</span>` : ''}
             </div>
           `;
         }).join('');
@@ -2273,7 +2475,7 @@
       const peerMeta = channelType === 'dm' ? state.peers.get(channelKey) : null;
 
       const title = channelType === 'forum'
-        ? `${forumMeta.title} · Foro LAN`
+        ? `${forumMeta.title} · Foro del Ágora`
         : `Privado · ${peerMeta ? getDisplayLabel(channelKey, peerMeta.name) : channelKey}`;
       const shortTitle = channelType === 'forum'
         ? forumMeta.title
@@ -2281,7 +2483,7 @@
       const icon = channelType === 'forum' ? forumMeta.icon : '🔒';
       const desc = channelType === 'forum'
         ? forumMeta.desc
-        : 'Conversación directa 1 a 1 · Arrastra archivos o activa cifrado si quieres ocultarlo en el Sniffer';
+        : 'Diálogo privado 1 a 1 · Arrastra pergaminos (.json) o activa cifrado';
 
       const winObj = createOrFocusWindow({
         id: winId,
@@ -2304,80 +2506,74 @@
 
       const safeKey = channelKey.replace(/'/g, "\\'");
 
-      winObj.bodyEl.className = 'relative flex-1 flex flex-col min-h-0 overflow-hidden bg-white/95';
+      winObj.bodyEl.className = 'relative flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f8f4e8]';
       winObj.bodyEl.innerHTML = `
-        <!-- Overlay Drag & Drop P2P exclusivo de esta ventana de chat -->
-        <div data-role="dropzone" class="hidden absolute inset-0 z-30 bg-sky-500/25 backdrop-blur-md border-4 border-dashed border-white/90 flex flex-col items-center justify-center p-5 text-center pointer-events-none">
-          <div class="p-4 rounded-2xl bg-white/92 border border-sky-300 shadow-2xl max-w-xs">
-            <div class="text-3xl mb-1">🫧📂</div>
-            <p class="text-sm font-bold text-sky-950">Suelta tu archivo aquí</p>
-            <p class="text-[11px] text-sky-800 mt-1">Se enviará por P2P directo a <strong>${escapeHtml(channelKey)}</strong> (máx. 2 MB)</p>
+        <div data-role="dropzone" class="hidden absolute inset-0 z-30 bg-[#1d3c6a]/25 backdrop-blur-[2px] border-4 border-dashed border-[#c2932e] flex flex-col items-center justify-center p-5 text-center pointer-events-none">
+          <div class="p-4 retro-bevel-out max-w-xs">
+            <div class="text-3xl mb-1">📜🏛️</div>
+            <p class="font-agora-serif text-sm font-bold text-[#16325c]">Suelta tu pergamino aquí</p>
+            <p class="text-[11px] text-[#4a4840] mt-1">Se enviará por P2P directo a <strong>${escapeHtml(channelKey)}</strong> (máx. 2 MB)</p>
           </div>
         </div>
 
-        <!-- Cabecera interna del chat -->
-        <div class="px-3 py-2 bg-gradient-to-b from-white to-sky-50 border-b border-sky-200 flex items-center justify-between gap-2 flex-shrink-0">
+        <div class="px-3 py-2 bg-[#efe9d8] border-b border-[#bfb8a5] flex items-center justify-between gap-2 flex-shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-lg ${channelType === 'dm' ? 'bg-white border border-emerald-400 p-0.5' : 'bg-gradient-to-br from-sky-400 to-blue-600 text-white border border-white'} flex items-center justify-center text-base shadow-sm flex-shrink-0">
+            <div class="w-8 h-8 ${channelType === 'dm' ? 'bg-white border border-[#2a5d38] p-0.5' : 'bg-[#1d3c6a] text-[#fdf6dc] border border-[#c2932e]'} flex items-center justify-center text-base flex-shrink-0">
               ${channelType === 'dm' && peerMeta ? getAvatarSvg(peerMeta.avatar) : icon}
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-xs sm:text-sm text-sky-950 truncate">${escapeHtml(title)}</div>
-              <div class="text-[10.5px] text-slate-500 truncate">${escapeHtml(desc)}</div>
+              <div class="font-bold text-xs sm:text-sm text-[#16325c] truncate">${escapeHtml(title)}</div>
+              <div class="text-[10.5px] text-[#5c584d] truncate">${escapeHtml(desc)}</div>
             </div>
           </div>
           <div class="flex items-center gap-1 flex-shrink-0">
-            <button type="button" onclick="sendNudgeTo('${safeKey}', '${channelType}')" class="aero-btn aero-btn-amber px-2.5 py-1 text-[11px] flex items-center gap-1" title="Enviar ¡Zumbido! estilo MSN">
-              <span>⚡</span><span class="hidden sm:inline">Zumbido</span>
+            <button type="button" onclick="sendNudgeTo('${safeKey}', '${channelType}')" class="aero-btn aero-btn-amber px-2.5 py-1 text-[11px] flex items-center gap-1" title="Enviar ¡Zumbido! / Llamada de antorcha">
+              <span>🔥</span><span class="hidden sm:inline">Zumbido</span>
             </button>
             <button type="button" onclick="clearChannelMessages('${safeKey}')" class="aero-btn px-2 py-1 text-[11px]" title="Limpiar mensajes visibles">🧹</button>
           </div>
         </div>
 
-        <!-- Banner de Modo Enfoque -->
-        <div data-role="focus-banner" class="hidden px-3 py-1.5 bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-200 border-b border-amber-400 text-amber-950 text-[11px] font-semibold flex items-center gap-1.5 flex-shrink-0">
+        <div data-role="focus-banner" class="hidden px-3 py-1.5 bg-[#fdf4d3] border-b border-[#c2932e] text-[#4c3406] text-[11px] font-bold flex items-center gap-1.5 flex-shrink-0">
           <span>🔒</span>
-          <span data-role="focus-text">Modo Enfoque activo: el envío está pausado temporalmente.</span>
+          <span data-role="focus-text">Silencio en la Asamblea: el envío está pausado temporalmente.</span>
         </div>
 
-        <!-- Feed de mensajes -->
-        <div data-role="feed" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-gradient-to-b from-white to-sky-50/40"></div>
+        <div data-role="feed" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#faf6eb] retro-bevel-in m-1.5"></div>
 
-        <!-- Compositor + Emoticonos + Laboratorio de Cifrado -->
-        <div class="p-2.5 bg-gradient-to-b from-sky-50 to-sky-100/90 border-t border-sky-200 flex-shrink-0 space-y-1.5">
+        <div class="p-2 bg-[#e6e1d4] border-t border-[#b7b09d] flex-shrink-0 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center gap-1 flex-wrap">
-              ${['✨','🫧','💻','🐝','🔥','👍','^_^','xD'].map(sym => `
-                <button type="button" data-emoji="${escapeHtml(sym)}" class="px-1.5 py-0.5 rounded-lg bg-white/85 hover:bg-white border border-sky-200 text-xs font-bold text-sky-900 transition cursor-pointer">${escapeHtml(sym)}</button>
+              ${['🏛️','📜','🔥','⚖️','💻','✨','^_^','xD'].map(sym => `
+                <button type="button" data-emoji="${escapeHtml(sym)}" class="aero-btn px-1.5 py-0.5 text-xs">${escapeHtml(sym)}</button>
               `).join('')}
             </div>
 
             <div class="flex items-center gap-1 text-xs">
-              <span class="text-[11px] font-semibold text-sky-900 hidden sm:inline">🔐</span>
-              <select data-role="cipher-mode" class="px-1.5 py-0.5 rounded-lg bg-white border border-sky-300 text-sky-950 font-semibold text-[11px] focus:outline-none">
+              <span class="text-[11px] font-bold text-[#16325c] hidden sm:inline">🔐</span>
+              <select data-role="cipher-mode" class="px-1.5 py-0.5 retro-bevel-in bg-white text-[#16325c] font-bold text-[11px] focus:outline-none">
                 <option value="none">En claro</option>
                 <option value="caesar">César (+N)</option>
                 <option value="xor">XOR (Clave)</option>
               </select>
               <input data-role="cipher-key" type="text" value="3" maxlength="16"
-                class="hidden w-20 px-1.5 py-0.5 rounded-lg bg-amber-50 border border-amber-400 text-amber-950 font-mono-code text-[11px] font-bold focus:outline-none"
+                class="hidden w-20 px-1.5 py-0.5 retro-bevel-in bg-[#fdf6dc] text-[#4c3406] font-mono-code text-[11px] font-bold focus:outline-none"
                 placeholder="Clave" />
             </div>
           </div>
 
           <form data-role="form" class="flex items-center gap-1.5">
             <input data-role="file-input" type="file" class="hidden" />
-            <button type="button" data-role="attach-btn" class="aero-btn px-2.5 py-2 text-xs flex-shrink-0" title="Adjuntar archivo (.json, .html, imagen... máx. 2 MB)">📎</button>
+            <button type="button" data-role="attach-btn" class="aero-btn px-2.5 py-1.5 text-xs flex-shrink-0" title="Adjuntar archivo (.json, .html, imagen... máx. 2 MB)">📎</button>
             <input data-role="input" type="text" autocomplete="off" maxlength="400"
-              placeholder="${channelType === 'forum' ? `Escribe en ${escapeHtml(channelKey)}...` : `Mensaje privado para ${escapeHtml(channelKey)}...`}"
-              class="flex-1 px-3 py-2 rounded-xl bg-white border border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-400 text-xs sm:text-sm text-sky-950 shadow-inner min-w-0" />
-            <button type="submit" data-role="send-btn" class="aero-btn aero-btn-emerald px-4 py-2 text-xs sm:text-sm flex-shrink-0">Enviar</button>
+              placeholder="${channelType === 'forum' ? `Intervenir en ${escapeHtml(channelKey)}...` : `Mensaje privado para ${escapeHtml(channelKey)}...`}"
+              class="flex-1 px-2.5 py-1.5 retro-bevel-in bg-white text-xs sm:text-sm text-[#1b2432] focus:outline-none min-w-0" />
+            <button type="submit" data-role="send-btn" class="aero-btn aero-btn-aqua px-4 py-1.5 text-xs sm:text-sm flex-shrink-0">Enviar</button>
           </form>
-          <div data-role="slow-ind" class="hidden text-[10.5px] text-amber-800 font-semibold">🐢 Modo Lento activo (1 mensaje cada 8 segundos).</div>
+          <div data-role="slow-ind" class="hidden text-[10.5px] text-[#7a540b] font-bold">🐢 Modo Lento activo (1 mensaje cada 8 segundos).</div>
         </div>
       `;
 
-      // Enlazar eventos propios de esta ventana de chat
       const form = winObj.el.querySelector('[data-role="form"]');
       const input = winObj.el.querySelector('[data-role="input"]');
       const fileInput = winObj.el.querySelector('[data-role="file-input"]');
@@ -2401,7 +2597,7 @@
         } else {
           cipherKeyInp.classList.remove('hidden');
           if (mode === 'caesar' && isNaN(parseInt(cipherKeyInp.value, 10))) cipherKeyInp.value = '3';
-          if (mode === 'xor' && (!cipherKeyInp.value || !isNaN(Number(cipherKeyInp.value)))) cipherKeyInp.value = 'PANAL';
+          if (mode === 'xor' && (!cipherKeyInp.value || !isNaN(Number(cipherKeyInp.value)))) cipherKeyInp.value = 'AGORA';
         }
         renderChatWindowMessages(channelKey);
       });
@@ -2427,12 +2623,9 @@
         sendChatMessageTo(channelKey, channelType, input, cipherModeSel.value, cipherKeyInp.value.trim());
       });
 
-      // Drag & Drop directo sobre esta ventana
       attachChatWindowDropzone(winObj, channelKey, channelType);
 
-      if (startMinimized) {
-        minimizeWindow(winId);
-      }
+      if (startMinimized) minimizeWindow(winId);
 
       applyAdminStateToWindow(winObj);
       renderChatWindowMessages(channelKey);
@@ -2478,7 +2671,7 @@
       if (!rawText) return;
 
       if (state.adminState.focusMode && state.me.role !== 'teacher') {
-        showToast('🔒 Modo Enfoque activo', 'El coordinador ha pausado el chat temporalmente.', 'amber');
+        showToast('🔒 Modo Enfoque activo', 'El administrador ha pausado el chat temporalmente.', 'amber');
         return;
       }
 
@@ -2503,7 +2696,7 @@
       state.lastSentTs = Date.now();
       receiveChatMessage(pkt);
       inputEl.value = '';
-      inputEl.focus();
+      if (window.innerWidth >= 768) inputEl.focus();
 
       if (state.botsActive) {
         maybeTriggerBotReply(rawText, channelKey, channelType, cipherMode, cipherKey);
@@ -2520,7 +2713,6 @@
       const winId = `chat:${chKey}`;
       let winObj = WM.windows.get(winId);
 
-      // Si llega un privado de otro compañero y no tenemos ventana abierta, abrirla minimizada parpadeando en la barra (estilo MSN)
       if (!winObj && pkt.channelType === 'dm' && pkt.fromSeat !== state.me.seat) {
         winObj = openChatWindow(chKey, 'dm', {}, true);
       }
@@ -2557,16 +2749,17 @@
       const cipherModeEl = winObj.el.querySelector('[data-role="cipher-mode"]');
       const cipherKeyEl = winObj.el.querySelector('[data-role="cipher-key"]');
       if (!feed || !cipherModeEl || !cipherKeyEl) return;
+
       const cipherMode = cipherModeEl.value;
       const cipherKey = cipherKeyEl.value.trim();
       const list = state.messages.get(channelKey) || [];
 
       if (list.length === 0) {
         feed.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center p-5 text-slate-400">
-            <div class="w-14 h-14 mb-2 opacity-80">${getAvatarSvg('orb-aqua')}</div>
-            <p class="text-xs font-bold text-sky-900/75">Sin mensajes todavía en ${escapeHtml(channelKey)}</p>
-            <p class="text-[11px] mt-1 max-w-xs">Escribe abajo o arrastra un archivo (.json, código, imagen) directamente a esta ventana.</p>
+          <div class="h-full flex flex-col items-center justify-center text-center p-5 text-[#6b6659]">
+            <div class="w-14 h-14 mb-2 border border-[#b7b09d] bg-white p-1">${getAvatarSvg('column-marble')}</div>
+            <p class="font-agora-serif text-xs font-bold text-[#16325c]">La sala ${escapeHtml(channelKey)} está en silencio</p>
+            <p class="text-[11px] mt-1 max-w-xs">Escribe abajo para iniciar el diálogo o arrastra un archivo (.json, código, imagen) a esta ventana.</p>
           </div>
         `;
         return;
@@ -2578,8 +2771,8 @@
         if (m.system) {
           return `
             <div class="flex justify-center">
-              <div class="px-3 py-1 rounded-full bg-sky-100/90 border border-sky-200 text-[10.5px] font-medium text-sky-800 text-center">
-                ${escapeHtml(m.text)} · <span class="opacity-65">${formatTime(m.ts)}</span>
+              <div class="px-3 py-1 bg-[#ece6d6] border border-[#c7bfa9] text-[10.5px] font-semibold text-[#474338] text-center">
+                🏛️ ${escapeHtml(m.text)} · <span class="opacity-70">${formatTime(m.ts)}</span>
               </div>
             </div>
           `;
@@ -2587,12 +2780,12 @@
 
         if (m.announcement) {
           return `
-            <div class="p-2.5 rounded-xl bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-2 border-amber-400 shadow-sm">
-              <div class="flex items-center justify-between text-[11px] font-bold text-amber-900 mb-0.5">
-                <span>📢 ANUNCIO GLOBAL (${escapeHtml(m.fromSeat)})</span>
+            <div class="p-2.5 bg-[#fdf4d3] border-2 border-[#c2932e] shadow-sm">
+              <div class="flex items-center justify-between text-[11px] font-bold text-[#634407] mb-0.5">
+                <span class="font-agora-serif">📢 BANDO DEL ARCONTE (${escapeHtml(m.fromSeat)})</span>
                 <span class="font-normal opacity-75">${formatTime(m.ts)}</span>
               </div>
-              <p class="text-xs sm:text-sm font-semibold text-amber-950">${escapeHtml(m.text)}</p>
+              <p class="text-xs sm:text-sm font-semibold text-[#2d1e04]">${escapeHtml(m.text)}</p>
             </div>
           `;
         }
@@ -2601,7 +2794,7 @@
         const isTeacher = m.fromRole === 'teacher';
         const bubbleClass = isTeacher ? 'msg-bubble-teacher' : (isMine ? 'msg-bubble-mine' : 'msg-bubble-other');
 
-        let contentHtml = `<p class="text-xs sm:text-sm text-sky-950 break-words leading-snug">${escapeHtml(m.text)}</p>`;
+        let contentHtml = `<p class="text-xs sm:text-sm text-[#1b2432] break-words leading-snug">${escapeHtml(m.text)}</p>`;
 
         if (m.type === 'FILE') {
           const isImg = (m.mimeType || '').startsWith('image/');
@@ -2609,22 +2802,22 @@
           const isJson = (m.fileName || '').toLowerCase().endsWith('.json');
           contentHtml = `
             <div class="space-y-1.5">
-              <div class="flex items-center gap-2 p-2 rounded-xl bg-white/85 border border-sky-200 shadow-inner">
-                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-100 to-emerald-100 border border-sky-200 flex items-center justify-center text-lg flex-shrink-0">
+              <div class="flex items-center gap-2 p-2 bg-[#f8f4e8] border border-[#c2baa4]">
+                <div class="w-9 h-9 bg-white border border-[#968f7f] flex items-center justify-center text-lg flex-shrink-0">
                   ${getFileIcon(m.fileName, m.mimeType)}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="font-bold text-xs text-sky-950 truncate">${escapeHtml(m.fileName)}</div>
-                  <div class="text-[10.5px] text-slate-500 flex items-center gap-1.5">
+                  <div class="font-bold text-xs text-[#16325c] truncate">${escapeHtml(m.fileName)}</div>
+                  <div class="text-[10.5px] text-[#5a564c] flex items-center gap-1.5">
                     <span>${formatBytes(m.fileSize)}</span>
-                    ${isJson ? `<span class="px-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[9.5px]">JSON</span>` : ''}
+                    ${isJson ? `<span class="px-1.5 bg-[#fdf4d3] text-[#634407] border border-[#c2932e] font-bold text-[9.5px]">JSON</span>` : ''}
                   </div>
                 </div>
               </div>
-              ${isImg ? `<img src="${m.dataUrl}" alt="${escapeHtml(m.fileName)}" onclick="openFilePreviewWindow('${m.id}')" class="max-h-40 rounded-xl border border-sky-200 cursor-pointer hover:opacity-95 transition" />` : ''}
+              ${isImg ? `<img src="${m.dataUrl}" alt="${escapeHtml(m.fileName)}" onclick="openFilePreviewWindow('${m.id}')" class="max-h-40 border border-[#8d8677] cursor-pointer hover:opacity-95 transition" />` : ''}
               <div class="flex items-center gap-1.5 flex-wrap">
-                ${canPreview ? `<button type="button" onclick="openFilePreviewWindow('${m.id}')" class="aero-btn px-2.5 py-0.5 text-[11px]">👁️ Abrir visor</button>` : ''}
-                <button type="button" onclick="downloadFileById('${m.id}')" class="aero-btn aero-btn-emerald px-2.5 py-0.5 text-[11px]">⬇️ Descargar</button>
+                ${canPreview ? `<button type="button" onclick="openFilePreviewWindow('${m.id}')" class="aero-btn px-2.5 py-0.5 text-[11px]">👁️ Leer</button>` : ''}
+                <button type="button" onclick="downloadFileById('${m.id}')" class="aero-btn aero-btn-emerald px-2.5 py-0.5 text-[11px]">⬇️ Guardar</button>
               </div>
             </div>
           `;
@@ -2641,34 +2834,34 @@
           contentHtml = `
             <div class="space-y-1.5">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/90 text-amber-950 border border-amber-400">🔐 ${cipherLabel}</span>
-                ${decrypted ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">🔓 Descifrado</span>` : ''}
+                <span class="px-2 py-0.5 text-[10px] font-bold bg-[#fdf4d3] text-[#5e4007] border border-[#c2932e]">🔐 Cifrado ${cipherLabel}</span>
+                ${decrypted ? `<span class="px-2 py-0.5 text-[10px] font-bold bg-[#e2efe5] text-[#1f512d] border border-[#6ca07a]">🔓 Descifrado</span>` : ''}
               </div>
-              <div class="font-mono-code text-[11px] px-2 py-1.5 rounded-lg bg-slate-900/90 text-emerald-300 break-all">${escapeHtml(m.text)}</div>
+              <div class="font-mono-code text-[11px] px-2 py-1.5 bg-[#1b2432] text-[#f5d57a] border border-[#46433c] break-all">${escapeHtml(m.text)}</div>
               ${decrypted ? `
-                <div class="text-xs sm:text-sm text-sky-950 font-medium bg-white/85 px-2.5 py-1 rounded-lg border border-emerald-200">${escapeHtml(decrypted)}</div>
+                <div class="text-xs sm:text-sm text-[#1b2432] font-medium bg-white px-2.5 py-1 border border-[#7ca988]">${escapeHtml(decrypted)}</div>
               ` : `
                 <div class="flex items-center gap-1 pt-0.5">
-                  <input id="${inputId}" type="text" placeholder="Clave ${cipherLabel}..." class="px-2 py-0.5 rounded-lg bg-white border border-sky-300 text-[11px] font-mono-code w-28 focus:outline-none" />
+                  <input id="${inputId}" type="text" placeholder="Clave ${cipherLabel}..." class="px-2 py-0.5 retro-bevel-in bg-white text-[11px] font-mono-code w-28 focus:outline-none" />
                   <button type="button" onclick="tryInlineDecrypt('${safeKey}', ${idx}, '${m.cipher}', '${inputId}', '${outId}')" class="aero-btn aero-btn-aqua px-2 py-0.5 text-[10px]">Descifrar</button>
                 </div>
-                <div id="${outId}" class="hidden text-xs font-semibold text-emerald-900 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-300"></div>
+                <div id="${outId}" class="hidden text-xs font-semibold text-[#1f512d] bg-[#e6f2e8] px-2 py-1 border border-[#7ca988]"></div>
               `}
             </div>
           `;
         }
 
         return `
-          <div class="flex items-end gap-2 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
-            <div class="w-7 h-7 rounded-lg bg-white border border-sky-200 p-0.5 flex-shrink-0 shadow-sm hidden sm:block">
-              ${getAvatarSvg(m.fromAvatar || 'orb-aqua')}
+          <div class="flex items-start gap-2 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
+            <div class="w-8 h-8 bg-white border border-[#8d8677] p-0.5 flex-shrink-0 hidden sm:block">
+              ${getAvatarSvg(m.fromAvatar || 'bust-socrates')}
             </div>
-            <div class="max-w-[88%] sm:max-w-[78%] rounded-2xl px-3 py-1.5 ${bubbleClass}">
-              <div class="flex items-center justify-between gap-3 mb-0.5">
-                <span class="text-[10.5px] font-bold ${isTeacher ? 'text-amber-900' : 'text-sky-900'}">
+            <div class="max-w-[88%] sm:max-w-[78%] px-3 py-1.5 ${bubbleClass}">
+              <div class="flex items-center justify-between gap-3 mb-0.5 border-b border-black/10 pb-0.5">
+                <span class="text-[10.5px] font-bold ${isTeacher ? 'text-[#6e4c08]' : 'text-[#16325c]'}">
                   ${isTeacher ? '👑 ' : ''}${escapeHtml(getDisplayLabel(m.fromSeat, m.fromName))}
                 </span>
-                <span class="text-[9.5px] text-slate-500">${formatTime(m.ts)}</span>
+                <span class="text-[9.5px] text-[#6a6558] font-mono-code">${formatTime(m.ts)}</span>
               </div>
               ${contentHtml}
             </div>
@@ -2706,7 +2899,7 @@
     }
 
     function addAnnouncementMessage(pkt) {
-      const targets = new Set(['#plaza-general']);
+      const targets = new Set(['#la-plaza']);
       WM.windows.forEach(w => { if (w.type === 'chat' && w.channelKey) targets.add(w.channelKey); });
       targets.forEach(ch => {
         if (!state.messages.has(ch)) state.messages.set(ch, []);
@@ -2757,9 +2950,7 @@
       const chKey = getChannelKeyForIncoming(pkt);
       if (!chKey) return;
       const winId = `chat:${chKey}`;
-      if (WM.windows.has(winId)) {
-        shakeWindow(winId);
-      }
+      if (WM.windows.has(winId)) shakeWindow(winId);
       playSound('nudge');
       addSystemMessage(chKey, `⚡ ¡${getDisplayLabel(pkt.fromSeat, pkt.fromName)} envió un ZUMBIDO!`);
       showToast('⚡ ¡ZUMBIDO!', `${getDisplayLabel(pkt.fromSeat, pkt.fromName)} te llama en ${chKey}.`, 'amber', () => openChatWindow(chKey, pkt.channelType || 'forum'));
@@ -2889,20 +3080,20 @@
 
       const winObj = createOrFocusWindow({
         id: winId,
-        title: 'Buzón de Entregas y Archivos P2P',
-        shortTitle: 'Entregas P2P',
-        icon: '📂',
+        title: 'Archivo de Pergaminos · Entregas P2P',
+        shortTitle: 'Pergaminos',
+        icon: '📜',
         type: 'files',
         w: 620,
         h: 440
       });
 
       winObj.bodyEl.innerHTML = `
-        <div class="p-3 bg-gradient-to-b from-white to-sky-50 border-b border-sky-200 flex items-center justify-between gap-2 flex-shrink-0 text-xs">
-          <span class="text-sky-900">Todos los archivos <strong>.json</strong>, código e imágenes compartidos en esta sesión.</span>
-          <span data-role="files-summary" class="font-bold text-emerald-700 whitespace-nowrap">0 archivos</span>
+        <div class="p-2.5 bg-[#efe9d8] border-b border-[#bfb8a5] flex items-center justify-between gap-2 flex-shrink-0 text-xs">
+          <span class="text-[#16325c]">Todos los pergaminos <strong>.json</strong>, código e imágenes compartidos en esta sesión.</span>
+          <span data-role="files-summary" class="font-bold text-[#256335] whitespace-nowrap">0 archivos</span>
         </div>
-        <div data-role="files-list" class="flex-1 overflow-y-auto p-3 space-y-2 bg-white/95"></div>
+        <div data-role="files-list" class="flex-1 overflow-y-auto p-3 space-y-2 bg-[#faf6eb] retro-bevel-in m-1.5"></div>
       `;
 
       renderFilesWindowContent();
@@ -2913,13 +3104,14 @@
       if (!winObj) return;
       const listEl = winObj.el.querySelector('[data-role="files-list"]');
       const sumEl = winObj.el.querySelector('[data-role="files-summary"]');
+      if (!listEl || !sumEl) return;
       sumEl.textContent = `${state.receivedFiles.length} archivo(s)`;
 
       if (state.receivedFiles.length === 0) {
         listEl.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
-            <div class="text-4xl mb-2">📂</div>
-            <p class="text-sm font-bold text-sky-900">El buzón de entregas está vacío</p>
+          <div class="h-full flex flex-col items-center justify-center text-center p-6 text-[#6b6659]">
+            <div class="text-4xl mb-2">📜</div>
+            <p class="font-agora-serif text-sm font-bold text-[#16325c]">El archivo de pergaminos está vacío</p>
             <p class="text-xs mt-1 max-w-sm">Arrastra cualquier archivo (.json, .html, imagen...) dentro de una ventana de chat o pulsa <strong>📎</strong>.</p>
           </div>
         `;
@@ -2927,27 +3119,27 @@
       }
 
       listEl.innerHTML = state.receivedFiles.map(f => `
-        <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-sky-400 transition">
+        <div class="p-2.5 bg-[#fffdf8] border border-[#cfc7b4] flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:border-[#1d3c6a] transition">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-xl flex-shrink-0 shadow-sm">
+            <div class="w-10 h-10 bg-[#f3ede0] border border-[#9e9788] flex items-center justify-center text-xl flex-shrink-0">
               ${getFileIcon(f.fileName, f.mimeType)}
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-xs sm:text-sm text-sky-950 truncate">${escapeHtml(f.fileName)}</div>
-              <div class="text-[11px] text-slate-600 flex flex-wrap items-center gap-1.5">
-                <span class="font-semibold text-sky-800">${escapeHtml(getDisplayLabel(f.fromSeat, f.fromName))}</span>
+              <div class="font-bold text-xs sm:text-sm text-[#16325c] truncate">${escapeHtml(f.fileName)}</div>
+              <div class="text-[11px] text-[#5a564c] flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-[#1d3c6a]">${escapeHtml(getDisplayLabel(f.fromSeat, f.fromName))}</span>
                 <span>·</span>
                 <span>${f.channelType === 'dm' ? '🔒 Privado' : escapeHtml(f.channelKey)}</span>
                 <span>·</span>
                 <span>${formatBytes(f.fileSize)}</span>
                 <span>·</span>
-                <span>${formatTime(f.ts)}</span>
+                <span class="font-mono-code">${formatTime(f.ts)}</span>
               </div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button type="button" onclick="openFilePreviewWindow('${f.id}')" class="aero-btn px-3 py-1 text-xs">👁️ Ver</button>
-            <button type="button" onclick="downloadFileById('${f.id}')" class="aero-btn aero-btn-emerald px-3 py-1 text-xs">⬇️ Descargar</button>
+            <button type="button" onclick="openFilePreviewWindow('${f.id}')" class="aero-btn px-3 py-1 text-xs">👁️ Leer</button>
+            <button type="button" onclick="downloadFileById('${f.id}')" class="aero-btn aero-btn-emerald px-3 py-1 text-xs">⬇️ Guardar</button>
           </div>
         </div>
       `).join('');
@@ -2987,16 +3179,16 @@
       }
 
       winObj.bodyEl.innerHTML = `
-        <div class="px-3 py-2 bg-sky-100/90 border-b border-sky-200 flex items-center justify-between gap-2 flex-shrink-0 text-[11px] text-sky-950">
+        <div class="px-3 py-2 bg-[#efe9d8] border-b border-[#bfb8a5] flex items-center justify-between gap-2 flex-shrink-0 text-[11px] text-[#16325c]">
           <span class="truncate">De <strong>${escapeHtml(getDisplayLabel(pkt.fromSeat, pkt.fromName))}</strong> · ${formatBytes(pkt.fileSize)} · ${formatTime(pkt.ts)}</span>
-          <button type="button" onclick="downloadFileById('${fileId}')" class="aero-btn aero-btn-emerald px-3 py-1 text-xs flex-shrink-0">⬇️ Descargar</button>
+          <button type="button" onclick="downloadFileById('${fileId}')" class="aero-btn aero-btn-emerald px-3 py-1 text-xs flex-shrink-0">⬇️ Guardar</button>
         </div>
         ${bodyInner}
       `;
     }
 
     /* -------------------------------------------------------------------------
-       11. VENTANAS DE HERRAMIENTAS: SNIFFER LAN, MAPA P2P, CONTROL SALA Y GUÍA
+       11. VENTANAS DE HERRAMIENTAS: SNIFFER LAN, MAPA + DIAGNÓSTICO P2P, ADMIN Y GUÍA
        ------------------------------------------------------------------------- */
     function logSnifferPacket(pkt, transport) {
       if (state.snifferPaused) return;
@@ -3032,8 +3224,8 @@
 
       const winObj = createOrFocusWindow({
         id: winId,
-        title: 'Sniffer LAN · Inspector de Paquetes JSON',
-        shortTitle: 'Sniffer LAN',
+        title: 'Escriba LAN · Inspector de Paquetes JSON',
+        shortTitle: 'Escriba LAN',
         icon: '🔍',
         type: 'sniffer',
         w: 700,
@@ -3041,16 +3233,16 @@
       });
 
       winObj.bodyEl.innerHTML = `
-        <div class="px-3 py-2 bg-sky-100 border-b border-sky-200 flex items-center justify-between gap-2 flex-wrap flex-shrink-0 text-xs">
-          <span class="text-sky-900"><strong>💡 Prueba en vivo:</strong> Compara paquetes enviados en claro frente a paquetes cifrados (César / XOR).</span>
+        <div class="px-3 py-2 bg-[#efe9d8] border-b border-[#bfb8a5] flex items-center justify-between gap-2 flex-wrap flex-shrink-0 text-xs">
+          <span class="text-[#16325c]"><strong>💡 Prueba en vivo:</strong> Observa los paquetes en claro frente a los mensajes cifrados (César / XOR).</span>
           <div class="flex items-center gap-1.5">
             <button type="button" data-role="pause-btn" onclick="toggleSnifferPause()" class="aero-btn px-3 py-1 text-[11px]">${state.snifferPaused ? '▶️ Reanudar' : '⏸️ Pausar'}</button>
             <button type="button" onclick="clearSnifferLogs()" class="aero-btn px-3 py-1 text-[11px]">🗑️ Limpiar</button>
           </div>
         </div>
-        <div class="flex-1 overflow-auto bg-slate-950 text-sky-100">
+        <div class="flex-1 overflow-auto bg-[#17202e] text-[#eae6dc] retro-bevel-in m-1.5">
           <table class="w-full text-left border-collapse text-[11px] font-mono-code">
-            <thead class="sticky top-0 bg-sky-950 text-sky-300 border-b border-sky-800">
+            <thead class="sticky top-0 bg-[#1d3c6a] text-[#f5d57a] border-b border-[#c2932e]">
               <tr>
                 <th class="p-2">Hora</th>
                 <th class="p-2">Red</th>
@@ -3070,6 +3262,7 @@
       const winObj = WM.windows.get('app:sniffer');
       if (!winObj) return;
       const tbody = winObj.el.querySelector('[data-role="tbody"]');
+      if (!tbody) return;
       if (state.snifferLogs.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="p-5 text-center text-slate-400">Esperando tráfico de paquetes en la red LAN...</td></tr>`;
         return;
@@ -3110,18 +3303,19 @@
       const winId = 'app:topology';
       if (WM.windows.has(winId)) {
         focusWindow(winId);
+        renderTopologyDiag();
         startTopologyLoop();
         return;
       }
 
       const winObj = createOrFocusWindow({
         id: winId,
-        title: 'Mapa de Topología P2P en Vivo',
-        shortTitle: 'Mapa P2P',
+        title: 'Red Local · Mapa y Diagnóstico P2P',
+        shortTitle: 'Red Local',
         icon: '🕸️',
         type: 'topology',
-        w: 580,
-        h: 430,
+        w: 600,
+        h: 495,
         onResize: () => drawTopologyIfVisible(),
         onClose: () => {
           if (state.topoAnimFrame) {
@@ -3131,17 +3325,55 @@
         }
       });
 
-      winObj.bodyEl.className = 'flex-1 flex flex-col min-h-0 bg-gradient-to-br from-sky-950 via-slate-900 to-teal-950 p-2.5';
+      winObj.bodyEl.className = 'flex-1 flex flex-col min-h-0 bg-[#e6e1d4] p-2 gap-2';
       winObj.bodyEl.innerHTML = `
-        <div class="mb-2 flex items-center justify-between text-xs text-sky-200 flex-shrink-0">
-          <span>Malla Peer-to-Peer activa (los destellos verdes son paquetes reales).</span>
-          <span data-role="topo-stats" class="font-mono-code text-emerald-300 font-semibold"></span>
+        <div class="flex items-center justify-between text-xs text-[#16325c] px-1 flex-shrink-0">
+          <span class="font-bold">Topología Peer-to-Peer WebRTC directa (sin servidor intermedio)</span>
+          <span data-role="topo-stats" class="font-mono-code text-[#256335] font-bold"></span>
         </div>
-        <div data-role="canvas-wrap" class="flex-1 min-h-0 rounded-xl border border-sky-500/35 bg-black/25 overflow-hidden relative">
+        <div data-role="canvas-wrap" class="flex-1 min-h-[195px] retro-bevel-in bg-[#faf6eb] overflow-hidden relative">
           <canvas data-role="canvas" class="block w-full h-full"></canvas>
         </div>
+        <!-- Panel de Diagnóstico de Red P2P -->
+        <div data-role="diag-box" class="p-2.5 retro-bevel-out bg-[#f3ede0] text-[11px] text-[#1b2432] space-y-1 flex-shrink-0"></div>
       `;
+      renderTopologyDiag();
       startTopologyLoop();
+    }
+
+    function renderTopologyDiag() {
+      const winObj = WM.windows.get('app:topology');
+      if (!winObj) return;
+      const box = winObj.el.querySelector('[data-role="diag-box"]');
+      if (!box) return;
+
+      const d = state.netDiag;
+      const p2pCount = state.trysteroPeers.size;
+      const errHtml = d.lastError
+        ? `<div class="text-[#a3281d] font-bold">⚠️ Aviso: ${escapeHtml(d.lastError)}</div>`
+        : '';
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="font-bold text-[#1d3c6a]">📡 ${escapeHtml(d.engine)} · ${escapeHtml(d.strategyLabel)}</span>
+          <button type="button" onclick="reconnectTrysteroManual()" class="aero-btn aero-btn-aqua px-2.5 py-0.5 text-[10px]">🔄 Rebuscar pares</button>
+        </div>
+        <div class="text-[#3a3832]">
+          <strong>Estado:</strong> ${escapeHtml(d.status)} · <strong>Sala:</strong> <code class="font-bold text-[#256335]">${escapeHtml(state.roomSlug)}</code> · <strong>Túneles WebRTC directos:</strong> <strong class="text-[#16325c]">${p2pCount}</strong>
+        </div>
+        <div class="text-[10.5px] text-[#5e5a4f]">
+          <strong>Tu Peer ID:</strong> <span class="font-mono-code text-[#1d3c6a]">${escapeHtml(state.me.peerId || '—')}</span>
+        </div>
+        ${errHtml}
+        <div class="text-[10.5px] text-[#5a564c] pt-1 border-t border-[#c7bfa9]">
+          💡 Si dos aparatos no se ven: comprueba que ambos tienen la misma <strong>Sala</strong>, el mismo <strong>Descubrimiento</strong> (${escapeHtml(state.signalStrategy.toUpperCase())}) y están en el <strong>mismo Wi-Fi</strong>.
+        </div>
+      `;
+    }
+
+    async function reconnectTrysteroManual() {
+      showToast('🔄 Rebuscando equipos...', 'Reconectando al descubrimiento P2P de Trystero.', 'aqua');
+      await initTrysteroP2P();
     }
 
     function triggerTopologyPulse(fromSeat, toTarget) {
@@ -3185,9 +3417,19 @@
       const h = rect.height;
       ctx.clearRect(0, 0, w, h);
 
+      // Cuadrícula sutil de mapa clásico sobre pergamino
+      ctx.strokeStyle = 'rgba(130, 122, 104, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 24; gx < w; gx += 24) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 24; gy < h; gy += 24) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
       const nodes = Array.from(state.peers.values());
       const statsEl = winObj.el.querySelector('[data-role="topo-stats"]');
-      if (statsEl) statsEl.textContent = `${nodes.length} nodo(s)`;
+      if (statsEl) statsEl.textContent = `${nodes.length} equipo(s)`;
 
       const cx = w / 2;
       const cy = h / 2;
@@ -3201,8 +3443,8 @@
         positions.set(n.seat, { x, y, node: n });
       });
 
-      // Enlaces en malla
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      // Enlaces en malla directa estilo diagrama clásico de red LAN
+      ctx.strokeStyle = 'rgba(29, 60, 106, 0.38)';
       ctx.lineWidth = 1.5;
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
@@ -3215,7 +3457,7 @@
         }
       }
 
-      // Destellos de paquetes
+      // Pulsos de paquetes en tránsito
       for (let i = state.pulses.length - 1; i >= 0; i--) {
         const pulse = state.pulses[i];
         pulse.progress += 0.025;
@@ -3231,45 +3473,52 @@
           const py = fromPos.y + (tPos.y - fromPos.y) * pulse.progress;
           ctx.beginPath();
           ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#34d399';
-          ctx.shadowColor = '#34d399';
-          ctx.shadowBlur = 12;
+          ctx.fillStyle = '#c2932e';
+          ctx.strokeStyle = '#1d3c6a';
+          ctx.lineWidth = 1.5;
           ctx.fill();
-          ctx.shadowBlur = 0;
+          ctx.stroke();
         });
       }
 
-      // Orbes de nodos
+      // Dibujar cada equipo como un pequeño monitor CRT retro estilo años 90
       positions.forEach(({ x, y, node }) => {
         const isMe = node.seat === state.me.seat;
         const isTeacher = node.role === 'teacher';
-        const r = isMe ? 23 : 19;
-        const grad = ctx.createRadialGradient(x - 6, y - 6, 3, x, y, r);
-        if (isTeacher) {
-          grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.5, '#f59e0b'); grad.addColorStop(1, '#92400e');
-        } else if (isMe) {
-          grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.45, '#34d399'); grad.addColorStop(1, '#047857');
-        } else {
-          grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.45, '#38bdf8'); grad.addColorStop(1, '#0369a1');
-        }
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.stroke();
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px Inter, sans-serif';
+        // Carcasa del monitor
+        ctx.fillStyle = isTeacher ? '#e5be57' : '#dcd7c9';
+        ctx.strokeStyle = '#3c3932';
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(x - 16, y - 14, 32, 22);
+        ctx.strokeRect(x - 16, y - 14, 32, 22);
+
+        // Pantalla CRT
+        ctx.fillStyle = isTeacher ? '#4c3406' : (isMe ? '#2a5d38' : '#1d3c6a');
+        ctx.fillRect(x - 12, y - 10, 24, 14);
+
+        // Reflejo CRT
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.fillRect(x - 10, y - 8, 9, 3);
+
+        // Base del monitor
+        ctx.fillStyle = '#b9b2a1';
+        ctx.fillRect(x - 7, y + 8, 14, 4);
+        ctx.strokeRect(x - 7, y + 8, 14, 4);
+        ctx.fillRect(x - 12, y + 12, 24, 3);
+        ctx.strokeRect(x - 12, y + 12, 24, 3);
+
+        // Etiqueta de puesto
+        ctx.fillStyle = '#16325c';
+        ctx.font = 'bold 11px Tahoma, Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(node.seat, x, y + r + 15);
+        ctx.fillText(node.seat, x, y + 27);
       });
     }
 
     function openAdminWindow() {
       if (state.me.role !== 'teacher') {
-        showToast('👑 Solo Administrador', 'Inicia sesión con la clave de administrador para abrir la consola de control.', 'amber');
+        showToast('👑 Solo Arconte', 'Inicia sesión con la clave de administrador para abrir la consola de control.', 'amber');
         return;
       }
       const winId = 'app:admin';
@@ -3281,8 +3530,8 @@
 
       const winObj = createOrFocusWindow({
         id: winId,
-        title: 'Consola de Control de Sala',
-        shortTitle: 'Control Sala',
+        title: 'Consola del Arconte · Control de Sala',
+        shortTitle: 'Arconte',
         icon: '👑',
         type: 'admin',
         w: 440,
@@ -3290,19 +3539,19 @@
       });
 
       winObj.bodyEl.innerHTML = `
-        <div class="p-4 space-y-4 overflow-y-auto flex-1 bg-gradient-to-b from-amber-50/70 to-white">
+        <div class="p-4 space-y-4 overflow-y-auto flex-1 bg-[#f8f4e8]">
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" data-role="focus-btn" onclick="toggleFocusMode()" class="aero-btn py-2.5 px-3 text-xs flex flex-col items-center gap-1"></button>
             <button type="button" data-role="slow-btn" onclick="toggleSlowMode()" class="aero-btn py-2.5 px-3 text-xs flex flex-col items-center gap-1"></button>
           </div>
 
-          <form data-role="announce-form" class="p-3 rounded-xl bg-white border border-amber-300 shadow-sm space-y-2">
-            <label class="block text-xs font-bold text-amber-950">📢 Enviar Anuncio Global a toda la red</label>
+          <form data-role="announce-form" class="p-3 bg-[#fdf6dc] border border-[#c2932e] space-y-2">
+            <label class="block text-xs font-bold text-[#4c3406]">📢 Proclamar Bando Global a toda el Ágora</label>
             <textarea data-role="announce-text" rows="3" maxlength="220" required
-              class="w-full p-2.5 rounded-lg border border-sky-300 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
-              placeholder="Ej: En 5 minutos compartid vuestro archivo .json por privado a ADMIN."></textarea>
+              class="w-full p-2 retro-bevel-in bg-white text-xs focus:outline-none"
+              placeholder="Ej: En 5 minutos enviad vuestro archivo .json por privado a ADMIN."></textarea>
             <div class="flex justify-end">
-              <button type="submit" class="aero-btn aero-btn-amber px-4 py-1.5 text-xs">Difundir Anuncio</button>
+              <button type="submit" class="aero-btn aero-btn-amber px-4 py-1.5 text-xs">Proclamar Bando</button>
             </div>
           </form>
         </div>
@@ -3316,7 +3565,7 @@
         const pkt = broadcastPacket({ type: 'ANNOUNCE', text });
         addAnnouncementMessage(pkt);
         ta.value = '';
-        showToast('📢 Anuncio enviado', 'Todos los equipos conectados han recibido el aviso.', 'emerald');
+        showToast('📢 Bando proclamado', 'Todos los equipos conectados han recibido el aviso.', 'emerald');
       });
 
       renderAdminWindowContent();
@@ -3368,6 +3617,7 @@
       const sendBtn = winObj.el.querySelector('[data-role="send-btn"]');
       const attachBtn = winObj.el.querySelector('[data-role="attach-btn"]');
       const slowInd = winObj.el.querySelector('[data-role="slow-ind"]');
+      if (!banner || !input) return;
 
       if (state.adminState.focusMode) {
         banner.classList.remove('hidden');
@@ -3400,28 +3650,28 @@
 
       const winObj = createOrFocusWindow({
         id: winId,
-        title: 'Guía del Sistema · Panal Aero OS',
-        shortTitle: 'Guía Sistema',
+        title: 'Códice del Sistema · Ágora LAN OS',
+        shortTitle: 'Códice',
         icon: '📘',
         type: 'info',
-        w: 500,
-        h: 410
+        w: 520,
+        h: 430
       });
 
       winObj.bodyEl.innerHTML = `
-        <div class="p-4 space-y-3 overflow-y-auto text-xs text-slate-700 leading-relaxed bg-white/95 flex-1">
-          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
-            <h3 class="font-bold text-sm text-sky-950 mb-1">🌐 Escritorio de Red Local P2P (Cero servidores)</h3>
+        <div class="p-4 space-y-3 overflow-y-auto text-xs text-[#3a3832] leading-relaxed bg-[#faf6eb] flex-1">
+          <div class="p-3 bg-[#edf6ef] border border-[#7ca988]">
+            <h3 class="font-agora-serif font-bold text-sm text-[#183821] mb-1">⚡ Motor P2P Trystero (100 % directo entre equipos)</h3>
             <p>
-              Esta aplicación simula un sistema operativo en red para cualquier taller, aula, proyecto colaborativo o LAN Party.
-              Al abrirla desde una URL HTTPS (como GitHub Pages), los equipos se descubren en 1 segundo y establecen túneles directos <strong>WebRTC DataChannels</strong> entre sí. En un mismo ordenador también funciona offline al instante entre pestañas.
+              Para encontrarse sin servidor propio, Trystero utiliza varios relays públicos en paralelo <strong>solo durante 1 segundo</strong> para intercambiar tarjetas de conexión cifradas (AES-256-GCM).
+              Una vez presentados, <strong>todos los chats y archivos viajan directos por WebRTC</strong> entre vuestros aparatos sin pasar por internet ni guardarse en la nube.
             </p>
           </div>
           <ul class="space-y-2">
-            <li><strong>🪟 Multiventana real:</strong> Arrastra las barras de título, redimensiona desde la esquina inferior derecha, minimiza a la barra de tareas y abre varios chats, el Sniffer y el Buzón de Entregas a la vez.</li>
-            <li><strong>📂 Entregas e intercambio P2P:</strong> Arrastra archivos (<code>.json</code>, código, imágenes...) directamente sobre cualquier ventana de chat. Puedes abrir varios visores de archivo en paralelo.</li>
-            <li><strong>🔍 Laboratorio de Red y Cifrado:</strong> Proyecta el <em>Sniffer LAN</em> mientras envías mensajes en claro y luego activa el cifrado <em>César</em> o <em>XOR</em> para ver la diferencia en tiempo real.</li>
-            <li><strong>🤖 Pruebas rápidas en solitario:</strong> Abre el <em>Menú Inicio → Simular Red</em> para probar chats privados, zumbidos, cifrado y entregas JSON sin necesitar otro ordenador.</li>
+            <li><strong>🏛️ Tres espacios de serie:</strong> <code>#la-plaza</code> (general), <code>#el-oraculo</code> (dudas y archivos) y <code>#el-senado</code> (debates y cifrado), además de chats privados 1 a 1.</li>
+            <li><strong>📶 Misma red local:</strong> Conecta el PC, tablets y móviles al mismo Wi-Fi o cable Ethernet para lograr enlace directo instantáneo.</li>
+            <li><strong>📜 Entregas P2P:</strong> Arrastra archivos (<code>.json</code>, código, imágenes...) sobre cualquier ventana de chat o usa 📎; todos quedan catalogados en <strong>Pergaminos</strong>.</li>
+            <li><strong>🔧 Plan B ante firewalls:</strong> Si una red bloquea Nostr, selecciona <strong>MQTT-Signal</strong> en el acceso (en todos los aparatos). Sigue siendo 100 % P2P WebRTC.</li>
           </ul>
         </div>
       `;
@@ -3431,8 +3681,8 @@
        12. SIMULADOR DE RED (BOTS DE PRUEBA DESDE EL MENÚ INICIO)
        ------------------------------------------------------------------------- */
     const DEMO_BOTS = [
-      { seat: 'PC-02', name: 'Clara', role: 'student', avatar: 'leaf-eco', status: 'online', bio: 'Compartiendo archivos P2P ✨', isBot: true },
-      { seat: 'PC-09', name: 'Mateo', role: 'student', avatar: 'fish-aero', status: 'coding', bio: 'Probando cifrado César', isBot: true }
+      { seat: 'PC-02', name: 'Hipatia', role: 'student', avatar: 'bust-athena', status: 'online', bio: 'Compartiendo pergaminos P2P 📜', isBot: true },
+      { seat: 'PC-09', name: 'Arquímedes', role: 'student', avatar: 'owl-agora', status: 'coding', bio: 'Probando cifrado César (+3)', isBot: true }
     ];
 
     function toggleSimulatedClass() {
@@ -3443,14 +3693,14 @@
         DEMO_BOTS.forEach(b => {
           if (state.peers.has(b.seat) && state.peers.get(b.seat).isBot) state.peers.delete(b.seat);
         });
-        addSystemMessage('#plaza-general', 'Simulación de red desactivada.');
+        addSystemMessage('#la-plaza', 'Simulación de red desactivada.');
         renderMessengerContent();
-        showToast('🤖 Simulación desactivada', 'Los equipos simulados han salido de la red.', 'aqua');
+        showToast('🤖 Simulación desactivada', 'Los equipos simulados han salido del Ágora.', 'aqua');
         return;
       }
 
       state.botsActive = true;
-      showToast('🤖 Simulación activada', 'Clara (PC-02) y Mateo (PC-09) se están conectando a la LAN.', 'emerald');
+      showToast('🤖 Simulación activada', 'Hipatia (PC-02) y Arquímedes (PC-09) se están conectando a la LAN.', 'emerald');
 
       DEMO_BOTS.forEach((bot, idx) => {
         if (bot.seat === state.me.seat) return;
@@ -3463,16 +3713,16 @@
       state.botTimers.push(setTimeout(() => {
         if (!state.botsActive || state.adminState.focusMode) return;
         injectBotPacket(DEMO_BOTS[0], {
-          type: 'CHAT', to: '#plaza-general', channelType: 'forum',
-          text: '¡Buenas! Qué pasada poder mover las ventanas y tener cada chat en la barra de tareas 🫧', cipher: 'none'
+          type: 'CHAT', to: '#la-plaza', channelType: 'forum',
+          text: '¡Salve! Qué pasada esta biblioteca virtual retro con ventanas flotantes y conexión P2P directa 🏛️', cipher: 'none'
         });
       }, 1700));
 
       state.botTimers.push(setTimeout(() => {
         if (!state.botsActive || state.adminState.focusMode) return;
         injectBotPacket(DEMO_BOTS[1], {
-          type: 'CHAT', to: '#plaza-general', channelType: 'forum',
-          text: encryptMessage('Mensaje cifrado por LAN: sin servidores ni nube!', 'caesar', '3'),
+          type: 'CHAT', to: '#la-plaza', channelType: 'forum',
+          text: encryptMessage('Eureka! Mensaje cifrado por LAN sin servidores ni nube.', 'caesar', '3'),
           cipher: 'caesar'
         });
       }, 4000));
@@ -3480,11 +3730,11 @@
       state.botTimers.push(setTimeout(() => {
         if (!state.botsActive || state.adminState.focusMode) return;
         const sampleJson = JSON.stringify({
-          proyecto: 'Proyecto Colaborativo P2P',
-          equipo: 'PC-02',
-          autora: 'Clara',
-          modulo: 'Interfaz Web + Red Local',
-          estado: 'Entregado por LAN',
+          proyecto: 'Manuscrito Digital P2P',
+          puesto: 'PC-02',
+          autora: 'Hipatia',
+          sala: state.room,
+          estado: 'Entregado por red local',
           fecha: new Date().toISOString()
         }, null, 2);
         const bytes = new TextEncoder().encode(sampleJson);
@@ -3492,9 +3742,9 @@
         bytes.forEach(b => { bin += String.fromCharCode(b); });
         injectBotPacket(DEMO_BOTS[0], {
           type: 'FILE',
-          to: state.me.role === 'teacher' ? state.me.seat : '#plaza-general',
+          to: state.me.role === 'teacher' ? state.me.seat : '#la-plaza',
           channelType: state.me.role === 'teacher' ? 'dm' : 'forum',
-          fileName: 'entrega_clara_pc02.json',
+          fileName: 'pergamino_hipatia_pc02.json',
           fileSize: bytes.length,
           mimeType: 'application/json',
           dataUrl: `data:application/json;base64,${btoa(bin)}`
@@ -3533,12 +3783,12 @@
           }
           injectBotPacket(bot, { type: 'CHAT', to: state.me.seat, channelType: 'dm', text: reply, cipher: cipherMode });
         }, 1100);
-      } else if (lower.includes('hola') || lower.includes('buenas') || lower.includes('prueba')) {
+      } else if (lower.includes('hola') || lower.includes('buenas') || lower.includes('salve') || lower.includes('prueba')) {
         setTimeout(() => {
           if (!state.botsActive || state.adminState.focusMode) return;
           injectBotPacket(DEMO_BOTS[0], {
             type: 'CHAT', to: channelKey, channelType: 'forum',
-            text: `¡Hola ${state.me.name || state.me.seat}! Aquí PC-02 recibiendo fuerte y claro ✨`, cipher: 'none'
+            text: `¡Hola ${state.me.name || state.me.seat}! Aquí PC-02 recibiendo fuerte y claro en la plaza 🏛️`, cipher: 'none'
           });
         }, 1200);
       }
@@ -3547,19 +3797,22 @@
     /* -------------------------------------------------------------------------
        13. CIERRE DE SESIÓN, RELOJ Y ARRANQUE GLOBAL
        ------------------------------------------------------------------------- */
-    function disconnectAndLogout() {
+    async function disconnectAndLogout() {
       toggleStartMenu(false);
       broadcastPacket({ type: 'BYE' });
       if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
       if (state.bc) { try { state.bc.close(); } catch {} state.bc = null; }
-      if (state.peer) { try { state.peer.destroy(); } catch {} state.peer = null; }
+      if (state.trysteroRoom) {
+        try { await state.trysteroRoom.leave(); } catch {}
+        state.trysteroRoom = null;
+      }
+      state.trysteroPktAction = null;
+      state.trysteroPeers.clear();
       if (state.topoAnimFrame) { cancelAnimationFrame(state.topoAnimFrame); state.topoAnimFrame = null; }
-      state.connections.clear();
       state.connected = false;
       state.botsActive = false;
       state.botTimers.forEach(t => clearTimeout(t));
 
-      // Cerrar todas las ventanas abiertas
       WM.windows.forEach(w => w.el.remove());
       WM.windows.clear();
       WM.focusedId = null;
@@ -3590,7 +3843,12 @@
       });
 
       window.addEventListener('beforeunload', () => {
-        if (state.connected) broadcastPacket({ type: 'BYE' });
+        if (state.connected) {
+          broadcastPacket({ type: 'BYE' });
+          if (state.trysteroRoom) {
+            try { state.trysteroRoom.leave(); } catch {}
+          }
+        }
       });
     });
   </script>
