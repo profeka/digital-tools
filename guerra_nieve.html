@@ -410,7 +410,7 @@ const Host={
     const p=this.players.get(id);if(!p||this.phase!=='lobby')return;
     x=+x;y=+y;d=((+d)%4+4)%4;
     if(!inside(x,y)||isTree(x,y)||!(x===0||y===0||x===W-1||y===H-1))return;
-    if([...this.players.values()].some(q=>q.id!==id&&q.x===x&&q.y===y)){this.broadcast();return;}
+    if([...this.players.values()].some(q=>q.id!==id&&q.x===x&&q.y===y)){Net.send({t:'spotno',target:id});this.broadcast();return;}
     p.x=x;p.y=y;p.d=d;p.placed=true;this.refresh();},
   addPlayer(id,name){
     name=String(name||'').trim().slice(0,12)||'Jugador';
@@ -664,7 +664,8 @@ const Player={prog:[],target:null,state:null,name:'',max:8,lastSent:'',allow:['a
     pb.addEventListener('dragover',e=>{if(this.dragging&&this.dragging.kind==='move'){e.preventDefault();pb.classList.add('trash');}});
     pb.addEventListener('dragleave',()=>pb.classList.remove('trash'));
     pb.addEventListener('drop',e=>{pb.classList.remove('trash');if(this.dragging&&this.dragging.kind==='move'){e.preventDefault();this.removeBlock(this.dragging.b);this.dragging=null;this.render();}});
-    Net.on(p=>{if(p.t==='_net'&&this.name)this.join();if(p.t==='state')this.onState(p);});
+    Net.on(p=>{if(p.t==='_net'&&this.name)this.join();if(p.t==='state')this.onState(p);
+      if(p.t==='spotno'&&p.target===Net.me)this.spotMsg('❌ Otro compañero ha cogido esa casilla justo antes. Elige otra con círculo.');});
     setInterval(()=>{if(this.name&&!this.known())this.join();},4000);
     setInterval(()=>this.tick(),500);
     window.addEventListener('resize',()=>this.drawBoard());
@@ -784,8 +785,11 @@ const Player={prog:[],target:null,state:null,name:'',max:8,lastSent:'',allow:['a
     const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/cs),y=Math.floor((e.clientY-r.top)/cs);
     if(!(x===0||y===0||x===W-1||y===H-1)||isTree(x,y))return;
     const d=x===0?0:x===W-1?2:y===0?1:3; // por defecto mira hacia dentro
-    Net.send({t:'spot',x,y,d});
+    const other=s.players.find(q=>q.id!==Net.me&&q.x===x&&q.y===y);
+    if(other){this.spotMsg('❌ Esa casilla ya es de '+other.name+'. Elige otra con círculo.');return;}
+    Net.send({t:'spot',x,y,d});this.spotMsg('');
   },
+  spotMsg(t){let e=$('spotMsg');if(!e){e=document.createElement('div');e.id='spotMsg';e.style.cssText='font-weight:900;color:#c0392b;margin:4px 0';$('spotHint').after(e);}e.textContent=t;},
   send(){const code=toCode(this.prog);
     if(!this.state||this.state.phase!=='plan'){this.flash('Espera a que empiece la ronda para enviar.');return;}
     Net.send({t:'prog',code,name:this.name});this.lastSent=code;this.render();
