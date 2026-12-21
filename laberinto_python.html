@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="brown">
+<meta name="version" content="burlywood">
 <meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,8 @@
   .card { background:var(--panel); border:var(--bw-big) var(--bstyle) var(--ink); box-shadow:var(--shadow); border-radius:var(--radius); padding:14px; }
   .btn { border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--btn); color:var(--btn-ink); font-weight:700; padding:8px 12px; cursor:pointer; font-size:14px; font-family:var(--font); box-shadow:2px 2px 0 var(--ink); text-decoration:none; display:inline-block; }
   .btn:hover { transform:translate(-1px,-1px); }
+  .sepJefe { list-style:none; font-weight:800; font-size:12.5px; margin:12px 2px 4px; opacity:.85; }
+  .btn.dos { line-height:1.15; text-align:left; } .btn.dos small { display:block; font-size:11px; font-weight:500; opacity:.85; margin-top:2px; }
   .btn:active { transform:translate(1px,1px); box-shadow:none; }
   .btn[disabled] { opacity:.45; cursor:not-allowed; transform:none; }
   .btn.go { background:var(--btn-go); color:var(--btn-go-ink); } .btn.test { background:var(--btn-test); color:var(--btn-test-ink); }
@@ -462,7 +464,7 @@ function iniciarRecordatorios(mostrar){
 /* ===================== Interfaz común con la Máquina Analítica =====================
    Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
    y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
-const LAB_VERSION = 'Brown', LAB_VERSION_NUM = 12;
+const LAB_VERSION = 'BurlyWood', LAB_VERSION_NUM = 13;
 const esMovil = () => window.matchMedia('(max-width:760px)').matches;
 
 const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
@@ -1761,16 +1763,31 @@ function iniciarExamen(cfg){
    Se puede cambiar uno por otro del mismo grupo, una vez. Usa el módulo común de examen. */
 const MODO_EXAMEN = new URLSearchParams(location.search).has('examen');
 const LAB_EX_GRUPOS = [
-  { grupo:'Repetir y funciones', niveles:[3, 4, 6, 7, 8] },
-  { grupo:'Decidir', niveles:[5, 9, 10] },
+  { grupo:'Repetir y funciones', niveles:[3, 4, 6, 7, 8], concepto:'usar algún bucle (for o while) o una función tuya',
+    cumple:a => a.usaFor || a.usaWhile || (a.defs > 0 && a.llamadasDef >= 1) },
+  { grupo:'Decidir', niveles:[5, 9, 10], concepto:'usar while con if, para que el robot decida solo',
+    cumple:a => a.usaWhile && a.usaIf },
 ];
+/* En el examen no se dice qué nivel es: se reescriben título, explicación y estrella ★★ de los niveles que tocan.
+   La ★★ se da por la idea (repetir o decidir), no por una forma concreta: hay muchas soluciones buenas. */
+const LAB_ORIG = {};
+function disfrazarNiveles(){
+  exTareas().forEach((t, i) => {
+    const nv = NIVELES[t.n - 1], g = LAB_EX_GRUPOS[t.grupo];
+    if (!LAB_ORIG[t.n]) LAB_ORIG[t.n] = { titulo:nv.titulo, brief:nv.brief, concepto:nv.concepto };
+    nv.titulo = `Laberinto ${i + 1} · ${g.grupo}`;
+    nv.brief = 'Lleva al robot hasta la meta 🏁. <b>★</b> por llegar.';
+    nv.concepto = g.concepto;
+  });
+}
+function grupoDeNivel(n){ const t = exTareas().find(x => x.n === n); return t ? LAB_EX_GRUPOS[t.grupo] : null; }
 let EXL = null;
 function exTareas(){ return EXL && EXL.st && EXL.st.datos ? EXL.st.datos.tareas : []; }
 function prepararExamenLaberinto(){
   document.body.classList.add('examen');
   const css = document.createElement('style');
   css.textContent = `body.examen #codigo, body.examen #claveOk, body.examen #semilla, body.examen #btnCarnet, body.examen header a.btn, body.examen #btnQuien,
-    body.examen .navEj, body.examen .plazo, body.examen #recordatorio { display:none !important; }
+    body.examen .navEj, body.examen .plazo, body.examen #recordatorio, body.examen #estrena { display:none !important; }
     #exCambio { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:8px 0; font-size:13px; }`;
   document.head.appendChild(css);
   document.querySelector('header h1').textContent = '📝 Examen del Laberinto';
@@ -1786,6 +1803,8 @@ function prepararExamenLaberinto(){
   guardarLS = () => { if (EXL && EXL.st && EXL.st.estado === 'en curso'){ EXL.st.datos.lab = estado; EXL.guardar(); } };
   cargarLS = () => {};
   nivelesDesbloqueados = () => NIVELES.length;
+  const cumpleBase = cumpleConcepto;
+  cumpleConcepto = (n, a) => { const g = grupoDeNivel(n); return g ? g.cumple(a) : cumpleBase(n, a); };
   nivelesListados = () => exTareas().map(t => NIVELES[t.n - 1]);
   const otra = () => { const ts = exTareas(); const i = ts.findIndex(t => t.n === estado.nivel); return ts[(i + 1) % ts.length]; };
   irSiguienteNivel = () => { document.getElementById('exito').classList.remove('on'); const o = otra(); if (o && o.n !== estado.nivel) irANivel(o.n); };
@@ -1796,7 +1815,10 @@ function prepararExamenLaberinto(){
   pintaHecho = () => { pintaHechoBase(); document.getElementById('btnSigHecho').textContent = 'Ir al otro laberinto ➜'; };
   const irBase = irANivel;
   irANivel = n => {
+    disfrazarNiveles();
     irBase(n);
+    pintaLibreta(NIVELES.length);   /* el cuaderno entero: no delata qué nivel es */
+    document.querySelectorAll('#libretaCont .tag').forEach(x => x.remove()); document.querySelectorAll('#libretaCont .nuevo').forEach(x => x.classList.remove('nuevo'));
     const d = estado.carnet.niveles[n];
     if (!d || !d.codigo){ document.getElementById('code').value = '# Escribe aquí tu programa\n'; actualizaGutter(); actualizaLineas(); }   /* sin plantilla: en algunos niveles casi da la solución */
     const ts = exTareas(), i = ts.findIndex(t => t.n === n);
@@ -1809,7 +1831,7 @@ function pintaCambio(){
   const b = document.getElementById('exBtnCambio'), nota = document.getElementById('exNotaCambio');
   b.disabled = !!d.cambio;
   b.textContent = d.cambio ? '🔄 Ya has usado tu cambio' : '🔄 Cambiar este laberinto por otro (solo 1 vez)';
-  nota.textContent = d.cambio ? `Cambiaste «${NIVELES[d.cambio.de - 1].titulo}» por «${NIVELES[d.cambio.a - 1].titulo}».` : 'Lo que hayas hecho en este laberinto se pierde.';
+  nota.textContent = d.cambio ? 'Ya has cambiado un laberinto por otro.' : 'Lo que hayas hecho en este laberinto se pierde.';
 }
 function cambiarLaberinto(){
   const d = EXL.st.datos; if (d.cambio) return;
@@ -1821,6 +1843,7 @@ function cambiarLaberinto(){
   d.cambio = { de:t.n, a:nuevo, t:new Date().toISOString(), datosDescartados:estado.carnet.niveles[t.n] || null };
   EXL.evento('cambio de laberinto', { de:t.n, a:nuevo });
   delete estado.carnet.niveles[t.n];
+  if (LAB_ORIG[t.n]) Object.assign(NIVELES[t.n - 1], LAB_ORIG[t.n]);
   t.n = nuevo; nivelActual = null; guardarLS(); irANivel(nuevo);
 }
 function arrancarExamenLaberinto(){
@@ -1838,10 +1861,10 @@ function arrancarExamenLaberinto(){
       const d = st.datos;
       return { semilla:d.semilla, cambio:d.cambio ? { de:d.cambio.de, a:d.cambio.a, t:d.cambio.t } : null,
         tareas:d.tareas.map(t => { const x = d.lab.carnet.niveles[t.n] || {};
-          return { grupo:LAB_EX_GRUPOS[t.grupo].grupo, nivel:t.n, titulo:NIVELES[t.n - 1].titulo, ok:!!x.ok, estrellas:x.estrellas || 0, lineas:x.lineas ?? null, intentos:x.intentos || 0,
+          return { grupo:LAB_EX_GRUPOS[t.grupo].grupo, nivel:t.n, titulo:(LAB_ORIG[t.n] || NIVELES[t.n - 1]).titulo, ok:!!x.ok, estrellas:x.estrellas || 0, lineas:x.lineas ?? null, intentos:x.intentos || 0,
             codigo:x.codigoOk || x.codigo || '', codigoFinal:x.codigo || '' }; }) };
     },
-    resumenFinal(st){ return '<p>' + st.archivo.datos.tareas.map(t => `${esc(t.titulo)}: <b>${'★'.repeat(t.estrellas)}${'☆'.repeat(3 - t.estrellas)}</b>`).join(' · ') + '</p>'; }
+    resumenFinal(st){ return '<p>' + st.archivo.datos.tareas.map((t, i) => `Laberinto ${i + 1}: <b>${'★'.repeat(t.estrellas)}${'☆'.repeat(3 - t.estrellas)}</b>`).join(' · ') + '</p>'; }
   });
   const prev = document.querySelector('header'); if (prev) prev.style.marginTop = '0';
 }
