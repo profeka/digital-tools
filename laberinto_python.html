@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="burlywood">
+<meta name="version" content="cadetblue">
 <meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -464,7 +464,7 @@ function iniciarRecordatorios(mostrar){
 /* ===================== Interfaz común con la Máquina Analítica =====================
    Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
    y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
-const LAB_VERSION = 'BurlyWood', LAB_VERSION_NUM = 13;
+const LAB_VERSION = 'CadetBlue', LAB_VERSION_NUM = 14;
 const esMovil = () => window.matchMedia('(max-width:760px)').matches;
 
 const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
@@ -1655,14 +1655,28 @@ function iniciarExamen(cfg){
     if (!st || st.estado !== 'en curso' || document.fullscreenElement) return;
     evento('pantalla completa'); avisoSalida('Has salido de la pantalla completa. Queda registrado.');
   });
-  let copiadoDentro = '';
-  document.addEventListener('copy', () => { copiadoDentro = String(window.getSelection() || ''); });
-  document.addEventListener('cut', () => { copiadoDentro = String(window.getSelection() || ''); });
+  /* Se puede pegar todo lo que se haya copiado DENTRO del examen (también en el editor).
+     Lo que viene de fuera se bloquea con un aviso grande y queda registrado. */
+  const copiados = new Set();
+  const norm = t => String(t || '').replace(/\r\n?/g, '\n');
+  const seleccion = () => {
+    const a = document.activeElement;
+    if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && a.selectionEnd > a.selectionStart) return a.value.slice(a.selectionStart, a.selectionEnd);
+    return String(window.getSelection() || '');
+  };
+  const apunta = () => { const t = norm(seleccion()); if (t) copiados.add(t); };
+  document.addEventListener('copy', apunta, true);
+  document.addEventListener('cut', apunta, true);
   document.addEventListener('paste', ev => {
     if (!st || st.estado !== 'en curso') return;
-    const t = (ev.clipboardData && ev.clipboardData.getData('text')) || '';
-    if (t && t !== copiadoDentro){ ev.preventDefault(); ev.stopImmediatePropagation(); evento('pegado bloqueado', { chars:t.length }); avisoCorto('📋 En el examen solo se puede pegar lo que copies dentro del examen.'); }
+    const t = norm((ev.clipboardData && ev.clipboardData.getData('text')) || '');
+    if (t && !copiados.has(t)){ ev.preventDefault(); ev.stopImmediatePropagation(); evento('pegado bloqueado', { chars:t.length }); avisoPegar(t.length); }
   }, true);
+  function avisoPegar(n){
+    capa('exPegar', `<h2 style="color:#b91c1c">📋 No se puede pegar eso</h2><p>Ese texto (${n} caracteres) <b>no se ha copiado dentro del examen</b>, así que no se pega. Queda registrado para el profe.</p><p>Lo que copies de tu propio código, aquí dentro, sí puedes pegarlo.</p><button class="ex-b" id="exPegarOk">Entendido</button>`);
+    const c = $x('exPegar'); c.style.background = '#7f1d1dcc';
+    $x('exPegarOk').onclick = () => quitar('exPegar'); $x('exPegarOk').focus();
+  }
   window.addEventListener('beforeunload', ev => { if (st && st.estado === 'en curso'){ ev.preventDefault(); ev.returnValue = ''; } });
   function avisoSalida(txt){
     capa('exAviso', `<h2>🚪 ${txt}</h2><p>En el examen no se puede salir de esta pantalla ni consultar nada fuera de ella. El profe verá cuántas veces y cuánto rato has salido.</p>
