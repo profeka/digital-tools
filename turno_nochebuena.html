@@ -1,0 +1,465 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turno de Nochebuena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1a1a;--miel:#fbbd14;--paper:#f6f0e1;--white:#fffdf8;--dim:#6b6455;
+  --cyan:#2f6fd6;--mag:#7b4ef0;--red:#e0443e;--green:#2e9e5b;--navi:#c8102e;--pino:#1f7a4d;
+  --sh:5px 5px 0 var(--ink);--sh-sm:3px 3px 0 var(--ink);--head:'Archivo Black','Inter',sans-serif;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;background:var(--paper);
+  background-image:linear-gradient(#e5dcc6 1px,transparent 1px),linear-gradient(90deg,#e5dcc6 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+button{font:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2.5px solid var(--ink);background:var(--miel);font-weight:800;padding:8px 14px;border-radius:10px;box-shadow:var(--sh-sm);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:15px}.btn.w{background:var(--white)}.btn.ok{background:#a3e635}.btn.red{background:#ffb4b4}.btn.big{font-size:18px;padding:12px 16px}
+header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--miel);border-bottom:3px solid var(--ink);padding:8px 16px;
+  background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(200,16,46,.13) 22px 30px)}
+header h1{margin:0;font-family:var(--head);font-weight:400;font-size:24px;white-space:nowrap}
+.ver{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--ink);border-radius:999px;padding:1px 12px 1px 4px;font-weight:800;font-size:14px;background:#fff}
+.ver i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.who{margin-left:auto;font-weight:800}
+.pts{background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:2px 10px;font-weight:800}
+main{max-width:1240px;margin:0 auto;padding:14px 16px 120px}
+/* mapa */
+.mapa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.6fr);gap:12px;margin-bottom:16px}
+@media(max-width:900px){.mapa{grid-template-columns:1fr 1fr}}
+.ronda{border:3px solid var(--ink);border-radius:12px;background:var(--white);box-shadow:var(--sh-sm);padding:6px 8px}
+.ronda.lock{background:#e7e5e4;box-shadow:none;color:#78716c}
+.ronda .rt{font-weight:800;font-size:13px;letter-spacing:.04em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tile{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;position:relative}
+.tile:disabled{cursor:not-allowed;background:#d6d3d1;opacity:.6}
+.tile.sel{outline:4px solid var(--cyan);outline-offset:2px;background:#d9e8ff}
+.tile.done{background:#dcfce7}.tile.done::after{content:"✓";position:absolute;right:-6px;top:-8px;background:var(--green);color:#fff;border:2px solid var(--ink);border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dos{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:start;justify-content:center}
+@media(max-width:940px){.dos{grid-template-columns:1fr}}
+/* móvil */
+.movil{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.notch{height:22px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;justify-content:space-between;padding:2px 18px}
+.appbar{display:flex;align-items:center;gap:10px;color:#fff;padding:10px 14px;border-bottom:3px solid var(--ink);font-weight:800}
+.appbar .av{background:#fff;color:var(--ink)}.appbar small{display:block;font-weight:600;opacity:.85;font-size:13px}
+.pant{padding:12px;min-height:380px}
+.av{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:20px;background:#fde68a}
+.bub{max-width:88%;border:2px solid var(--ink);border-radius:4px 14px 14px 14px;padding:8px 11px;margin:8px 0;background:#fff;font-size:16px;white-space:pre-wrap}
+.bub.me{margin-left:auto;border-radius:14px 4px 14px 14px;background:#dcf8c6}
+.bub .meta{display:block;text-align:right;font-size:11px;color:var(--dim);margin-top:2px}
+.fw{font-size:12px;color:var(--dim);font-style:italic;display:block;margin-bottom:2px}
+.aviso{background:#fff3c4;border:2px dashed #b08900;border-radius:10px;padding:6px 10px;font-size:14px;text-align:center;margin-bottom:8px}
+.wa .pant{background:#efe7dc}.sms .pant{background:#f3f4f6}.sms .bub{background:#e5e7eb}
+/* post Colmena */
+.post{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:12px;box-shadow:3px 3px 0 var(--ink)}
+.pc{display:flex;gap:10px;align-items:center}.pc b{display:block;font-size:15px;line-height:1.15}.pc span{font-size:13px;color:var(--dim)}
+.ptxt{margin:8px 0 0;font-size:16px;white-space:pre-wrap}
+.acc{display:flex;gap:14px;margin-top:8px;font-size:14px;color:var(--dim);font-weight:700}
+.com{font-size:14px;margin:6px 0;border-top:2px dashed #e5dcc6;padding-top:6px}
+/* navegador */
+.nav{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.navtop{background:#e7e5e4;border-bottom:3px solid var(--ink);padding:8px 10px;display:flex;gap:8px;align-items:center}
+.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);margin-right:4px;background:#fca5a5}.dots i+i{background:#fde68a}.dots i+i+i{background:#86efac}
+.url{flex:1;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navbody{padding:14px;min-height:380px}
+.status{border-top:2px solid var(--ink);background:#f5f5f4;font-size:13px;padding:3px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:24px;color:var(--dim)}
+.mailh{border-bottom:2px dashed #d6d3d1;padding-bottom:8px;margin-bottom:10px;font-size:15px}.mailh .asunto{font-weight:800;font-size:18px;margin-bottom:4px}
+.lnkbtn{display:inline-block;background:#1d4ed8;color:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 14px;font-weight:800;text-decoration:none;margin:6px 0;cursor:pointer}
+.prod{display:flex;gap:14px;align-items:flex-start}.prod svg{flex:0 0 130px;border:2px solid var(--ink);border-radius:10px;background:#f1f5f9}
+.precio{font-size:26px;font-weight:800;color:var(--navi)}.tachado{text-decoration:line-through;color:var(--dim);font-size:16px}
+.foot{margin-top:14px;border-top:2px solid #e7e5e4;padding-top:8px;font-size:13px;color:var(--dim)}
+.rev{font-size:14px;border:2px solid #e7e5e4;border-radius:8px;padding:5px 8px;margin-top:6px}
+.perm{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e7e5e4;padding:6px 0;font-size:15px}
+/* pistas */
+.c{border-radius:4px;transition:background .3s}
+.c.found{background:linear-gradient(transparent 40%,rgba(123,78,240,.32) 40%);box-shadow:0 2px 0 var(--mag)}
+.c.found.okc{background:linear-gradient(transparent 40%,rgba(46,158,91,.3) 40%);box-shadow:0 2px 0 var(--green)}
+.c.pista{outline:3px dashed var(--red);outline-offset:3px;animation:parpa .5s 6 alternate}
+@keyframes parpa{to{outline-color:transparent}}
+/* panel */
+.card{background:var(--white);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-family:var(--head);font-weight:400;font-size:21px}
+.card h3{margin:0 0 6px;font-size:19px}
+.sub{color:var(--dim);font-weight:700;font-size:14px;letter-spacing:.03em;text-transform:uppercase}
+.marta{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.mav{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:var(--miel);display:flex;align-items:center;justify-content:center;font-size:24px}
+.mnom{font-size:13px;font-weight:800;color:var(--dim);letter-spacing:.03em;text-transform:uppercase}
+.mbur{background:#fff8dc;border:2.5px solid var(--ink);border-radius:4px 14px 14px 14px;padding:9px 12px;margin-top:3px;font-size:16px}
+.ver2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.vbtn{border:3px solid var(--ink);border-radius:12px;padding:12px;font-weight:800;font-size:17px;box-shadow:var(--sh-sm);text-align:center}
+.vbtn.mal{background:#ffd0d0}.vbtn.bien{background:#d1fadf}
+.vbtn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.vbtn small{display:block;font-weight:600;font-size:13px}
+.res{border:2.5px solid var(--ink);border-radius:10px;padding:8px 12px;margin-top:8px;font-weight:700}
+.res.good{background:#dcfce7}.res.bad{background:#fee2e2}
+.contador{display:flex;gap:6px;margin:8px 0}.contador i{width:30px;height:30px;border:2.5px solid var(--ink);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal}
+.contador i.si{background:var(--mag);color:#fff}
+.hall{border-left:5px solid var(--mag);background:#fff;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:15px;animation:entra .3s}
+.hall.okh{border-left-color:var(--green)}.hall.extra{border-left-color:var(--miel)}
+@keyframes entra{from{opacity:0;transform:translateX(-8px)}}
+.leccion{background:#eaf1ff;border:2.5px solid var(--ink);border-radius:10px;padding:10px 12px;margin-top:10px}
+.msg{margin-top:6px;font-weight:700;font-size:15px;min-height:1.2em}.msg.bad{color:#b91c1c}.msg.good{color:#15803d}
+textarea{width:100%;font:inherit;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;min-height:150px}
+/* escáner */
+#fab{position:fixed;right:24px;bottom:24px;z-index:50;width:86px;height:86px;border-radius:50%;border:3px solid var(--ink);background:var(--mag);color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#fab .ico{font-size:30px;line-height:1}#fab:hover{transform:translate(2px,2px);box-shadow:var(--sh-sm)}#fab.frio{background:#9ca3af}
+@media(max-width:640px){#fab{right:12px;bottom:12px;width:72px;height:72px}}
+#scan-ov{position:fixed;inset:0;z-index:65;cursor:crosshair;touch-action:none;background:rgba(123,78,240,.05);background-image:linear-gradient(rgba(123,78,240,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(123,78,240,.12) 1px,transparent 1px);background-size:32px 32px}
+#scan-ov .hint{position:fixed;top:14px;left:50%;transform:translateX(-50%);font-weight:800;background:var(--white);border:3px solid var(--ink);box-shadow:var(--sh);padding:9px 16px;border-radius:12px;font-size:16px;text-align:center;width:max-content;max-width:92vw;pointer-events:none}
+#scan-ov .hint span{font-weight:600;color:var(--dim);font-size:14px}
+#scan-cancel{position:fixed;right:24px;bottom:24px;z-index:67}
+#sel{position:fixed;border:3px solid var(--mag);background:rgba(123,78,240,.08);box-shadow:0 0 0 9999px rgba(26,26,26,.22);pointer-events:none;z-index:66}
+#sel.lim{border-color:#e37b12}#sel.analiza{animation:selpulse .2s infinite alternate}
+@keyframes selpulse{to{border-color:var(--cyan)}}
+#sel .dim{position:absolute;bottom:-1px;right:0;font-size:11px;font-weight:800;background:var(--mag);color:#fff;padding:0 5px}#sel.lim .dim{background:#e37b12}
+#sel-txt{position:fixed;inset:0;pointer-events:none;z-index:67}
+.hl{position:fixed;background:rgba(123,78,240,.28);border-bottom:3px solid var(--mag);pointer-events:none;border-radius:2px}
+.hl.lim{background:rgba(227,123,18,.25);border-color:#e37b12}.hl.analiza{animation:hlpulse .2s infinite alternate}
+@keyframes hlpulse{to{background:rgba(47,111,214,.3);border-color:var(--cyan)}}
+/* llegada del reporte */
+#scrollwin{overflow:hidden;padding:0 10px 10px 0;margin-right:-10px}
+.relleno{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);padding:14px;margin-bottom:26px}
+.relleno .rc{display:flex;gap:10px;align-items:center;margin-bottom:12px}.relleno .ra{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink)}
+.relleno .rb{height:12px;border-radius:6px;background:#e7e5e4;margin:8px 0}.relleno .ri{height:120px;border-radius:10px;border:2.5px solid var(--ink);margin-top:10px}
+.cinta{display:inline-block;background:var(--navi);color:#fff;font-weight:800;border:2.5px solid var(--ink);border-radius:8px;padding:3px 12px;margin-bottom:10px;box-shadow:var(--sh-sm);animation:cinta .5s .1s both}
+@keyframes cinta{from{opacity:0;transform:scale(.4)}}
+.aparece{animation:aparece .45s both}.d1{animation-delay:.5s}.d2{animation-delay:.9s}
+@keyframes aparece{from{opacity:0;transform:translateY(12px)}}
+.escribe{display:inline-flex;gap:4px}.escribe i{width:8px;height:8px;border-radius:50%;background:var(--dim);animation:salta .5s infinite alternate}.escribe i:nth-child(2){animation-delay:.15s}.escribe i:nth-child(3){animation-delay:.3s}
+@keyframes salta{to{transform:translateY(-5px);opacity:.4}}
+#sheet{position:fixed;left:50%;bottom:0;z-index:60;width:min(720px,100vw);background:var(--white);border:3px solid var(--ink);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 0 rgba(26,26,26,.15);padding:16px 18px 20px;transform:translate(-50%,110%);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+#sheet.up{transform:translate(-50%,0)}
+#sheet h3{margin:0 0 4px;font-family:var(--head);font-weight:400;font-size:21px}
+#sheet .ver2 .vbtn{font-size:19px;padding:16px 12px}
+#sheet .fin{font-size:20px;font-weight:800;padding:12px;border:3px solid var(--ink);border-radius:12px;margin:8px 0;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+#sheet .fin.good{background:#bbf7d0}#sheet .fin.bad{background:#fecaca}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.contador i.si{animation:pop .35s}
+#fab.nuevo{animation:fabin .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fabin{from{transform:scale(0) rotate(-90deg)}}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(26,26,26,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .caja{width:100%;max-width:540px;max-height:92vh;overflow:auto;background:var(--white);border:3px solid var(--ink);border-radius:14px;padding:18px 20px;box-shadow:8px 8px 0 var(--ink)}
+.modal h3{margin:0 0 8px;font-family:var(--head);font-weight:400;font-size:20px}
+.tipos{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.tipo{display:flex;gap:8px;align-items:center;text-align:left;border:2.5px solid var(--ink);border-radius:10px;background:#fff;padding:7px 10px;font-weight:700;font-size:15px}
+.tipo:hover{background:#f3e8ff}.tipo.no{background:#fee2e2;opacity:.6;text-decoration:line-through}
+.citado{background:#f3e8ff;border:2px dashed var(--mag);border-radius:8px;padding:6px 10px;font-size:15px;margin:6px 0}
+#start{position:fixed;inset:0;z-index:70;background:rgba(26,26,26,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#start .card{max-width:500px;width:100%}
+#start input,#profe input,#profe select{font:inherit;border:3px solid var(--ink);border-radius:10px;padding:8px 10px}
+#start input{width:100%;font-size:19px;margin:6px 0}
+#profe{max-width:560px;margin:0 auto 14px}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:90;background:var(--miel);border:3px solid var(--ink);box-shadow:var(--sh-sm);font-weight:800;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+/* nieve */
+#nieve{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#nieve i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 2px #94a3b8;font-style:normal;animation:cae linear infinite}
+@keyframes cae{to{transform:translateY(110vh) rotate(360deg)}}
+.regalo{font-size:84px;text-align:center;animation:bota .6s ease-in-out 3 alternate}
+@keyframes bota{to{transform:translateY(-14px) rotate(-6deg)}}
+.nota{font-family:var(--head);font-size:44px;text-align:center}
+</style></head><body>
+<div id="nieve"></div>
+<header><h1>🎄 Turno de Nochebuena</h1><span class="ver" title="Versión de la herramienta"><i style="background:aliceblue"></i>aliceblue</span>
+<span class="who" id="who"></span><span class="pts">⭐ <span id="ptot">0</span> pts · nota <span id="pnota">0</span></span>
+<button class="btn sm w" id="bSnow" title="Nieve sí / no">❄️</button><button class="btn sm w" id="bJson" title="Descargar tu .json para entregarlo">💾 .json</button><button class="btn sm w" id="bLoad" title="Cargar un .json">📂</button><button class="btn sm red" id="bClear" title="Borrar todo">🗑️</button><button class="btn sm w" id="bProfe" title="Solo para el profe">🔑</button></header>
+<main>
+<div id="profe" class="card hidden"><b>🔑 Abrir una ronda (solo profe)</b><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input type="text" id="pCode" placeholder="Código del profe" autocomplete="off" style="flex:1"><select id="pLv"><option value="2">Ronda 2</option><option value="3">Ronda 3</option><option value="4">Mensaje final</option></select><button class="btn ok" id="pGo">Abrir</button></div><div class="msg bad" id="pMsg"></div></div>
+<div class="mapa" id="mapa"></div>
+<div id="cuerpo"></div>
+</main>
+<div id="start"><div class="card"><h2>🎄 Turno de Nochebuena</h2>
+<div class="marta"><div class="mav">🐝</div><div><div class="mnom">Marta · Moderación de Colmena</div><div class="mbur">¡Hola otra vez! Pasaste la entrevista, así que ya eres <b>moderador/a en prácticas</b> de Colmena. 🎉<br><br>Tu primer turno cae en Nochebuena. En estas fechas la cola de reportes se llena de <b>estafas</b>: paquetes que no existen, chollos imposibles, sorteos falsos… Los usuarios nos mandan lo que les llega y tú decides: <b>¿estafa o de fiar?</b> Después lo demuestras con el escáner.</div></div></div>
+<label for="nm"><b>Tu nombre y apellidos:</b></label><input type="text" id="nm" maxlength="40" autocomplete="off" placeholder="Nombre y apellidos">
+<p style="margin:0 0 10px;font-size:14px;color:var(--dim)">3 rondas de reportes y un mensaje final. Tu progreso se guarda en este navegador y en tu .json.</p>
+<button class="btn" id="bStart" disabled>▶ Empezar el turno</button>
+<hr style="border:0;border-top:3px dashed #c9bfa6;margin:14px 0"><p style="margin:0 0 6px;font-size:15px">¿Ya habías empezado en otro ordenador? Carga tu .json.</p><button class="btn w" id="bLoad0">📂 Cargar .json</button><div class="msg bad" id="startMsg"></div></div></div>
+<button id="fab" class="hidden" title="Escáner"><span class="ico">🔍</span>ESCÁNER</button>
+<div id="scan-ov" class="hidden"><div class="hint">ESCÁNER ACTIVO · Dibuja un recuadro sobre la señal<br><span>Se ilumina el texto que queda dentro · Esc para cancelar</span></div><button class="btn w" id="scan-cancel">✕ CANCELAR</button></div>
+<div id="sel" class="hidden"><span class="dim"></span></div><div id="sel-txt"></div><div id="sheet"></div>
+<div id="modal"></div>
+<input type="file" id="file" accept=".json,application/json" class="hidden"><div id="toast"></div>
+<script>(function(){"use strict";
+var TOOL="turno-nochebuena",VER=1,KEY="turno_nochebuena_v1",VERNAME="aliceblue";
+var PROFE=2862883891;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim()}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("show")},2600)}
+function C(k,h){return '<span class="c" data-c="'+k+'">'+h+"</span>"}
+
+/* ================= TIPOS DE SEÑAL ================= */
+var T={web:["🔗","Dirección web o remitente falso"],cuenta:["👤","Cuenta, número o perfil que no es quien dice"],prisa:["⏰","Te meten prisa o te amenazan"],pago:["💸","Te piden dinero o un pago raro"],datos:["🔑","Te piden datos (tarjeta, teléfono, contraseña…)"],chollo:["🎁","Chollo o premio demasiado bueno"],cadena:["📣","Bulo: sin fuente o «reenvía a todos»"],permisos:["📱","Pide permisos que no necesita"],ok:["✅","Señal de que es de fiar"]};
+var TORD=["web","cuenta","prisa","pago","datos","chollo","cadena","permisos","ok"];
+
+/* ================= MAQUETAS ================= */
+function phone(cls,color,av,nom,subt,body){return '<div class="movil '+cls+'"><div class="notch"><span>18:47</span><span>📶 🔋</span></div><div class="appbar" style="background:'+color+'"><div class="av">'+av+'</div><div>'+nom+'<small>'+subt+'</small></div></div><div class="pant">'+body+"</div></div>"}
+function browser(url,body,status){return '<div class="nav"><div class="navtop"><span class="dots"><i></i><i></i><i></i></span><div class="url">🔒 '+url+'</div></div><div class="navbody">'+body+'</div>'+(status!=null?'<div class="status" id="status">'+status+"</div>":"")+"</div>"}
+function colmena(body){return '<div class="movil"><div class="notch"><span>18:47</span><span>📶 🔋</span></div><div class="appbar" style="background:var(--miel);color:var(--ink)"><div style="font-family:var(--head);font-size:22px;font-weight:400">🐝 Colmena</div><span style="margin-left:auto;font-size:13px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:1px 8px">Reporte</span></div><div class="pant" style="background:#faf7f0">'+body+"</div></div>"}
+function zapa(){return '<svg viewBox="0 0 130 110" width="130"><rect width="130" height="110" fill="#e0f2fe"/><path d="M14 74 Q20 50 44 52 L70 40 Q78 56 100 60 Q118 64 118 78 L118 84 L14 84Z" fill="#fff" stroke="#1a1a1a" stroke-width="3"/><path d="M14 84 L118 84 L118 92 L14 92Z" fill="#c8102e" stroke="#1a1a1a" stroke-width="3"/><path d="M50 54 L60 66 M58 50 L68 62" stroke="#1a1a1a" stroke-width="3"/></svg>'}
+function comic(){return '<svg viewBox="0 0 130 160" width="110"><rect width="130" height="160" fill="#1e3a8a"/><circle cx="65" cy="60" r="28" fill="#fff"/><path d="M0 120 Q40 95 65 115 T130 110 L130 160 L0 160Z" fill="#e0f2fe"/><text x="65" y="148" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="16" fill="#1e3a8a">INVIERNO</text></svg>'}
+function qr(){var s='<svg viewBox="0 0 21 21" width="110" style="border:2px solid #1a1a1a;background:#fff;display:block;margin:8px auto">',r=7;for(var y=0;y<21;y++)for(var x=0;x<21;x++){r=(r*1103515245+12345)&0x7fffffff;var f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);var on=f?((x%6===0||y%6===0||(x>13&&(x-14)%6===0)||(y>13&&(y-14)%6===0))||((x%7>1&&x%7<5)&&(y%7>1&&y%7<5))):(r>>8)%2;if(on)s+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}return s+"</svg>"}
+
+/* ================= REPORTES ================= */
+var IT=[
+{id:"paquete",r:1,ico:"📦",t:"El paquete retenido",v:"mal",rep:["👵","Carmen","Estoy esperando los regalos de mis nietos y me ha llegado este SMS. ¿Pago? Solo es 1,99 €."],
+ html:function(){return phone("sms","#475569","💬",C("num","+44 7520 118 403"),"SMS",'<div class="bub">Envíalo: Tu paquete Nº ES2847 está RETENIDO en aduanas por un pago pendiente de '+C("cent","1,99 €")+'. '+C("plazo","Si no pagas en 24 h será devuelto al remitente.")+'\nPaga aquí: '+C("url","http://envialo-entregas.top/pago")+'<span class="meta">18:31</span></div>')},
+ cl:{num:{t:["cuenta"],req:1,x:"Un número de otro país (+44 es Reino Unido). Las empresas de envíos no te escriben desde móviles extranjeros."},
+     plazo:{t:["prisa"],req:1,x:"Te meten prisa para que no te pares a pensar."},
+     url:{t:["web"],req:1,x:"La web no es la de la empresa: «-entregas.top» es una dirección inventada."},
+     cent:{t:["pago","chollo"],req:0,x:"Piden poco dinero a propósito: lo que quieren es que metas los datos de tu tarjeta."}},
+ lec:"Si esperas un paquete, entra tú en la web o la app oficial y escribe el número de seguimiento. Nunca pagues desde el enlace de un SMS."},
+{id:"sorteo",r:1,ico:"🎮",t:"El sorteo de PS5",v:"mal",rep:["🧑","Leo","¡Tiendazo sortea 50 PS5! Ya he puesto mi número en los comentarios. ¿Por qué lo has reportado?"],
+ html:function(){return colmena('<div class="post"><div class="pc"><div class="av" style="background:#fb923c">🛍️</div><div>'+C("cta","<b>Tiendazo Oficial</b><span>@tiendazo.oficiall · 23 seguidores · cuenta creada hace 2 días</span>")+'</div></div><div class="ptxt">🎄 ¡SORTEO DE NAVIDAD! 🎁\n'+C("ps5","Regalamos 50 PS5 a nuestros seguidores.")+'\nPara participar:\n1️⃣ '+C("tel","Comenta tu número de móvil 👇")+'\n2️⃣ Comparte con 5 amigos\n'+C("hoy","⏰ ¡Solo hasta esta noche!")+'</div><div class="acc">♥ 1.204 · 💬 987 · ↻ 640</div><div class="com"><b>@leo_08</b> 6** ** ** 21 🙏🙏</div><div class="com"><b>@marina.gz</b> 7** ** ** 54 porfa que me toque</div></div>')},
+ cl:{cta:{t:["cuenta"],req:1,x:"Nombre con una «l» de más, 23 seguidores y creada hace 2 días: no es la cuenta de la tienda."},
+     tel:{t:["datos"],req:1,x:"Piden tu número de teléfono en público. Lo usarán para llamarte o mandarte más estafas."},
+     hoy:{t:["prisa"],req:1,x:"«Solo hasta esta noche»: prisa para que participes sin mirar."},
+     ps5:{t:["chollo"],req:0,x:"50 consolas gratis por comentar: demasiado bueno para ser verdad."}},
+ lec:"Los sorteos de verdad están en la cuenta oficial (muchos seguidores, años de antigüedad, marca de verificación) y nunca piden datos en comentarios."},
+{id:"pedido",r:1,ico:"📧",t:"El correo del pedido",v:"bien",rep:["🧑‍🦱","Lucas","Después de lo del paquete ya no me fío de nada. ¿Este correo también es falso?"],
+ html:function(){return browser("correo.colmena.es/bandeja",'<div class="mailh"><div class="asunto">Tu pedido 402-7718 ya está en camino 🎁</div>De: '+C("rem","Tiendazo &lt;pedidos@tiendazo.es&gt;")+'<br>Para: lucas.m@colmena.es</div><p>'+C("nom","Hola, Lucas:")+'</p><p>Tu pedido <b>Sudadera navideña (talla M) · 24,90 €</b> sale hoy del almacén. Llegará entre el 22 y el 23 de diciembre.</p><p>'+C("app","Para ver dónde está, abre la app de Tiendazo o entra en tiendazo.es → Mis pedidos.")+'</p><p>'+C("nunca","Recuerda: nunca te pediremos tu contraseña ni datos de pago por correo.")+'</p><p>— El equipo de Tiendazo</p>',null)},
+ cl:{rem:{t:["ok"],req:1,x:"El remitente es el dominio oficial de la tienda: tiendazo.es."},
+     app:{t:["ok"],req:1,x:"No hay ningún enlace ni botón: te dice que entres tú por la app o la web."},
+     nom:{t:["ok"],req:0,x:"Te llama por tu nombre y habla de un pedido que sí hiciste."},
+     nunca:{t:["ok"],req:0,x:"Avisa de que nunca te pedirán datos por correo."}},
+ lec:"No todo es estafa. Un correo de fiar viene del dominio oficial, habla de algo que tú hiciste y no te pide datos ni que pulses enlaces."},
+{id:"loteria",r:1,ico:"🍀",t:"El premio de la lotería",v:"mal",rep:["👩","Paula","Mi madre dice que este año no compró lotería… pero ¿y si sí? ¡Son 3.000 €!"],
+ html:function(){return phone("wa","#128c7e","👤",C("num","+34 611 48 20 97"),"No está en tus contactos",'<div class="aviso">Este número no está en tus contactos</div><div class="bub">🎉 ¡ENHORABUENA! '+C("premio","Tu número ha sido premiado con 3.000 € en el Sorteo de Navidad")+' 🎄\n\n'+C("bizum","Para cobrar el premio, envía 25 € de gastos de gestión por Bizum a este número")+' '+C("plazo","antes de mañana a las 12:00.")+'<span class="meta">17:02</span></div>')},
+ cl:{premio:{t:["chollo"],req:1,x:"Un premio de algo en lo que no has participado."},
+     bizum:{t:["pago"],req:1,x:"Pagar para cobrar: ningún premio de verdad te pide dinero antes."},
+     num:{t:["cuenta"],req:0,x:"Un móvil desconocido, no una entidad oficial."},
+     plazo:{t:["prisa"],req:0,x:"Plazo muy corto para que no te dé tiempo a preguntar."}},
+ lec:"Si te piden dinero para darte un premio, es estafa. Siempre."},
+{id:"zapas",r:2,ico:"👟",t:"La tienda de zapatillas",v:"mal",rep:["👧","Sofía","¡Las zapatillas que quiero por 19,99 €! Y la web tiene candado 🔒, así que es segura, ¿no?"],
+ html:function(){return browser(C("url","nube9-outlet-navidad.shop/zapatillas"),'<div style="font-family:var(--head);font-size:20px;margin-bottom:8px">NUBE 9 OUTLET ☁️</div><div class="prod">'+zapa()+'<div><b>Zapatillas Nube 9 · Edición Navidad</b><div class="tachado">149,99 €</div>'+C("precio",'<span class="precio">19,99 € (−87 %)</span>')+'<div style="margin:6px 0;font-weight:800;color:var(--navi)">'+C("cuenta","🔥 ¡Últimas 3 unidades! La oferta acaba en 04:59")+'</div><div style="font-size:14px">'+C("pago","Pago: solo transferencia bancaria o Bizum")+'</div></div></div><div class="rev">'+C("revs","★★★★★ «Perfectas» · Ana · 20/12 &nbsp; ★★★★★ «Perfectas, llegaron rápido» · Bea · 20/12 &nbsp; ★★★★★ «Perfectas» · Carla · 20/12")+'</div><div class="foot">© Tienda. Todos los derechos reservados. Contacto: '+C("gmail","nube9outlet.ventas@gmail.com")+'</div>',null)},
+ cl:{precio:{t:["chollo"],req:1,x:"−87 % en unas zapatillas de marca: precio imposible."},
+     pago:{t:["pago"],req:1,x:"Solo transferencia o Bizum: si te estafan, no puedes recuperar el dinero. Las tiendas serias aceptan tarjeta o PayPal."},
+     url:{t:["web"],req:1,x:"Una dirección larga y rara (.shop) que no es la de la marca. El candado solo significa que la conexión está cifrada, no que la tienda sea honrada."},
+     cuenta:{t:["prisa"],req:0,x:"Cuenta atrás y «últimas unidades»: prisa falsa."},
+     revs:{t:["cuenta"],req:0,x:"Opiniones iguales, todas de 5 estrellas y del mismo día: perfiles falsos."},
+     gmail:{t:["web","cuenta"],req:0,x:"Una tienda de verdad no usa un Gmail, y aquí no hay nombre de empresa, CIF ni dirección."}},
+ lec:"El candado 🔒 NO quiere decir que una web sea de fiar. Mira la dirección, cómo se paga y si hay datos de la empresa."},
+{id:"cadena",r:2,ico:"📣",t:"La cadena del grupo familiar",v:"mal",rep:["👨","Hugo","Mi tío lo ha mandado al grupo de la familia. ¿Lo reenvío a 10 personas por si acaso?"],
+ html:function(){return phone("wa","#128c7e","🎄","Familia 🎄","Tío Paco, Abuela, Mamá, tú…",'<div class="bub"><b style="color:#b45309">Tío Paco</b>\n'+C("fw",'<span class="fw">↪↪ Reenviado muchas veces</span>')+C("urg","⚠️ URGENTE ⚠️")+' A partir del 1 de enero WhatsApp será de pago (0,99 €/mes). '+C("diez","Si reenvías este mensaje a 10 contactos tu cuenta quedará GRATIS para siempre.")+'\n'+C("ing","Lo ha confirmado un ingeniero de la empresa.")+' ¡¡PÁSALO!!<span class="meta">16:10</span></div><div class="bub"><b style="color:#7c3aed">Abuela</b>\nAy madre ya lo he mandado 😰<span class="meta">16:12</span></div>')},
+ cl:{fw:{t:["cadena"],req:1,x:"«Reenviado muchas veces»: nadie sabe quién lo escribió."},
+     diez:{t:["cadena"],req:1,x:"«Reenvía a 10 contactos»: así se extienden los bulos. Ninguna empresa funciona así."},
+     ing:{t:["cadena"],req:1,x:"«Un ingeniero» sin nombre ni enlace a la noticia: no hay fuente."},
+     urg:{t:["prisa"],req:0,x:"Mayúsculas y «URGENTE» para asustar."}},
+ lec:"Ante un bulo: no lo reenvíes, busca la noticia en un medio fiable y, si es falso, avisa con cariño al grupo."},
+{id:"banco",r:2,ico:"🏦",t:"El aviso del banco",v:"mal",rep:["🧔","Marcos","Mi padre ha recibido esto. El botón pone «bancopino.es», así que es de verdad, ¿no?"],
+ html:function(){return browser("correo.colmena.es/bandeja",'<div class="mailh"><div class="asunto">⚠️ Acceso inusual a su cuenta</div>De: '+C("rem","Banco Pino &lt;seguridad@bancopino-verificacion.com&gt;")+'</div><p>'+C("est","Estimado cliente:")+'</p><p>Hemos detectado un acceso inusual desde un dispositivo desconocido. Por su seguridad, '+C("bloq","su cuenta será BLOQUEADA en 24 horas")+' si no '+C("verif","verifica sus datos y su contraseña")+'.</p><a class="lnkbtn" id="lnk" href="#">Verificar mi cuenta en bancopino.es</a><p style="font-size:14px;color:var(--dim)">Banco Pino · Atención al cliente</p><p style="font-size:13px;color:var(--dim)">💡 Pasa el ratón por encima del botón (sin pulsar) y mira la barra de abajo.</p>',"&nbsp;")},
+ cl:{rem:{t:["web"],req:1,x:"El correo viene de «bancopino-verificacion.com», no de bancopino.es."},
+     lnk:{t:["web"],req:1,x:"El botón dice una cosa, pero la barra de abajo muestra adónde lleva de verdad: otra web."},
+     bloq:{t:["prisa"],req:1,x:"Amenaza con bloquear la cuenta para que actúes rápido."},
+     verif:{t:["datos"],req:0,x:"Te pide la contraseña. Un banco nunca la pide por correo."},
+     est:{t:["cuenta"],req:0,x:"«Estimado cliente»: no sabe ni tu nombre."}},
+ lec:"Antes de pulsar un enlace, pasa el ratón por encima (o mantén pulsado en el móvil) y lee la dirección real. Ante la duda, llama al banco."},
+{id:"rastrillo",r:2,ico:"🕹️",t:"La venta de la consola",v:"mal",rep:["🙋","Dani","Estoy vendiendo mi consola vieja en Rastrillo para comprar regalos. ¡Ya tengo comprador! ¿Le hago caso?"],
+ html:function(){return phone("","#0f766e","🧢","Jorge_compras",C("val","⭐ 0 valoraciones · se unió ayer"),'<div class="aviso">Rastrillo · Consola usada · 150 €</div><div class="bub">Hola!! Me la quedo por 150 € 😊 Estoy fuera de España, te pago con «Envío Protegido».<span class="meta">18:02</span></div><div class="bub">'+C("tarj","Rellena tus datos de tarjeta aquí para RECIBIR el dinero:")+'\n👉 '+C("lnk","rastrillo-pagoseguro.net/cobro")+'<span class="meta">18:03</span></div><div class="bub">'+C("wa","Mejor seguimos por WhatsApp, este es mi número: +44 7700 900 412")+'<span class="meta">18:03</span></div>')},
+ cl:{tarj:{t:["datos"],req:1,x:"Para RECIBIR dinero nunca hacen falta los datos de tu tarjeta. Con ellos te lo quitan."},
+     lnk:{t:["web"],req:1,x:"No es la web de la app: es una copia con un nombre parecido."},
+     val:{t:["cuenta"],req:1,x:"Perfil sin valoraciones y creado ayer."},
+     wa:{t:["cuenta","web"],req:0,x:"Quiere sacarte de la app: fuera de ella la plataforma ya no te protege."}},
+ lec:"Cuando vendas algo, cobra siempre dentro de la app y nunca des los datos de tu tarjeta para recibir dinero."},
+{id:"libreria",r:3,ico:"📚",t:"La librería desconocida",v:"bien",rep:["👩‍🦰","Irene","Nunca he oído hablar de esta tienda. ¿Le compro aquí el cómic a mi hermano?"],
+ html:function(){return browser("libreriaelfaro.es/comics/invierno",'<div style="font-family:var(--head);font-size:20px;margin-bottom:8px">📖 Librería El Faro</div><div class="prod">'+comic()+'<div><b>Cómic «Invierno» · Tapa dura</b>'+"<div>"+C("precio",'<span class="precio" style="color:var(--ink)">14,95 €</span>')+"</div>"+'<div style="font-size:14px;margin:6px 0">'+C("pago","Pago con tarjeta, PayPal o recogida en tienda")+'</div><div style="font-size:14px">'+C("dev","Devoluciones gratis en 14 días")+'</div></div></div><div class="rev">'+C("revs","★★★★☆ «Buen trato, lo envolvieron para regalo» · Pilar · 03/11<br>★★★☆☆ «Tardó 5 días en llegar» · Rubén · 28/11")+'</div><div class="foot">'+C("emp","Librería El Faro S.L. · CIF B12345678 · C/ Mayor 12, Alcalá · Tel. 91 888 12 34")+' · Aviso legal · Privacidad</div>',null)},
+ cl:{emp:{t:["ok"],req:1,x:"Nombre de empresa, CIF, dirección y teléfono: puedes comprobar que existe."},
+     pago:{t:["ok"],req:1,x:"Acepta tarjeta y PayPal, que te protegen si hay problemas."},
+     precio:{t:["ok"],req:0,x:"Un precio normal, sin descuentos imposibles."},
+     revs:{t:["ok"],req:0,x:"Opiniones variadas y de fechas distintas: parecen reales."},
+     dev:{t:["ok"],req:0,x:"Explica cómo devolver el producto."}},
+ lec:"Que no conozcas una tienda no la hace falsa. Busca datos de la empresa, formas de pago seguras y opiniones en otras webs."},
+{id:"kira",r:3,ico:"🎥",t:"El streamer que regala",v:"mal",rep:["👦","Álex","¡Kira Plays devuelve el doble por Navidad! Ya he mandado 20 €. Bueno… mi hermano. ¿Llegarán los 40?"],
+ html:function(){return colmena('<div class="post"><div class="pc"><div class="av" style="background:#a78bfa">🎮</div><div>'+C("cta","<b>Kira Plays 🎮</b><span>@kiraplays.regalos · 12 seguidores</span>")+'</div></div><div class="ptxt">🎄 ¡Por Navidad '+C("doble","devuelvo el DOBLE de lo que me mandéis!")+'\n'+C("envia","Envía cualquier cantidad de cripto a mi cartera (escanea el QR)")+' y en 1 hora te devuelvo el doble. '+C("cien","Solo los primeros 100.")+'</div>'+qr()+'<div class="acc">♥ 88 · 💬 41</div><div class="com">'+C("ofi","<b>@kiraplays ✔</b> <span style=\"color:var(--dim)\">(1,2 M seguidores)</span> ⚠️ Esa cuenta NO soy yo. Yo nunca regalo dinero. Reportadla.")+'</div></div>')},
+ cl:{cta:{t:["cuenta"],req:1,x:"La cuenta se llama «.regalos» y tiene 12 seguidores: se hace pasar por la streamer."},
+     doble:{t:["chollo"],req:1,x:"Nadie te devuelve el doble. Es el timo más viejo del mundo, ahora con criptomonedas."},
+     envia:{t:["pago"],req:1,x:"Te piden enviar cripto: ese dinero no se puede recuperar."},
+     cien:{t:["prisa"],req:0,x:"«Solo los primeros 100»: prisa."},
+     ofi:{t:["cuenta","ok"],req:0,x:"La cuenta verdadera avisa de que es falsa. Lee siempre los comentarios."}},
+ lec:"Los famosos no regalan dinero por redes. Comprueba siempre que la cuenta es la oficial."},
+{id:"tia",r:3,ico:"📱",t:"La tía con móvil nuevo",v:"mal",rep:["👧","Nerea","Es mi tía Rosa, que se le ha roto el móvil. ¿Le hago el Bizum? Me lo devuelve mañana."],
+ html:function(){return phone("wa","#128c7e","👤",C("num","+34 722 15 88 03"),"No está en tus contactos",'<div class="aviso">Este número no está en tus contactos</div><div class="bub">Hola cariño, soy la tía Rosa 😘 se me ha caído el móvil al váter y este es mi número nuevo. Guárdalo.<span class="meta">17:40</span></div><div class="bub">¿Me puedes hacer un favor? Tengo que pagar una cosa '+C("urg","urgente")+' y mi banco no me deja. '+C("bizum","Hazme un Bizum de 300 € y te lo devuelvo mañana")+'<span class="meta">17:41</span></div><div class="bub me">¿Te llamo?<span class="meta">17:43</span></div><div class="bub">'+C("nohabla","Ahora no puedo hablar, estoy en el médico.")+' Porfa es muy urgente 🙏<span class="meta">17:43</span></div>')},
+ cl:{num:{t:["cuenta"],req:1,x:"Un número nuevo que dice ser de alguien de tu familia: no puedes saber quién es."},
+     bizum:{t:["pago"],req:1,x:"Te pide dinero por Bizum: una vez enviado, no vuelve."},
+     nohabla:{t:["cuenta","prisa"],req:1,x:"No quiere hablar por teléfono porque al oír la voz lo descubrirías."},
+     urg:{t:["prisa"],req:0,x:"«Urgente»: prisa para que no compruebes nada."}},
+ lec:"Si un familiar te pide dinero desde un número nuevo, llámale a su número de siempre o pregúntale algo que solo sepa él o ella."},
+{id:"app",r:3,ico:"🎅",t:"La app de villancicos",v:"mal",rep:["👵","Carmen","Mi nieta me ha dicho que me baje esta app para poner villancicos en la cena. ¿Le doy a «Aceptar todo»?"],
+ html:function(){return phone("","#2563eb","🛒","Tienda de apps","Villancicos Navidad 🎅",'<div class="pc"><div class="av" style="width:64px;height:64px;flex-basis:64px;font-size:34px;background:#fecaca">🎅</div><div><b>Villancicos Navidad 🎅</b><span>FunXmas Apps · Gratis · ★ 2,1</span></div></div><p style="font-size:15px">¡Los mejores villancicos para tu cena de Nochebuena!</p><b style="font-size:15px">Esta app quiere acceder a:</b><div class="perm">'+C("cont","👥 Tus contactos")+'</div><div class="perm">'+C("sms","✉️ Leer y enviar SMS")+'</div><div class="perm">'+C("ubi","📍 Ubicación exacta")+'</div><div class="perm">🔊 Altavoz</div><div class="perm">'+C("mic","🎤 Micrófono siempre activo")+'</div><button class="btn ok" style="width:100%;margin-top:8px">Aceptar todo</button><div class="rev">'+C("rev","★☆☆☆☆ «Ha mandado SMS de pago a todos mis contactos 😡» · Toni")+'</div>')},
+ cl:{sms:{t:["permisos"],req:1,x:"Una app de música no necesita enviar SMS: así te cobran mensajes de pago."},
+     cont:{t:["permisos"],req:1,x:"Tampoco necesita tus contactos."},
+     ubi:{t:["permisos"],req:0,x:"Ni saber dónde estás."},
+     mic:{t:["permisos"],req:0,x:"¿Micrófono siempre activo para poner villancicos? No."},
+     rev:{t:["permisos","cuenta"],req:0,x:"Las opiniones avisan de lo que hace. Léelas antes de instalar."}},
+ lec:"Antes de instalar, mira qué permisos pide. Si no tienen nada que ver con lo que hace la app, no la instales."},
+{id:"codigo",r:3,ico:"🔢",t:"El código del banco",v:"bien",rep:["👩‍🦱","Lucía","Estaba comprando la sudadera de Tiendazo con la tarjeta de mi madre (con su permiso 😅) y me llega esto. ¿Es estafa?"],
+ html:function(){return phone("sms","#475569","💬","BancoPino","SMS",'<div class="bub">BancoPino: '+C("compra","Código 482913 para confirmar tu compra en TIENDAZO por 24,90 EUR.")+' '+C("nadie","No compartas este código con NADIE, ni con empleados del banco.")+'<span class="meta">18:44</span></div>')},
+ cl:{compra:{t:["ok"],req:1,x:"La tienda y el importe coinciden con lo que Lucía está comprando justo ahora."},
+     nadie:{t:["ok"],req:1,x:"No hay enlace y te avisa de que no compartas el código."}},
+ lec:"Este SMS es de fiar porque coincide con lo que estás haciendo. Pero si te llega sin estar comprando, o alguien te llama pidiéndote el código: ¡estafa!"}
+];
+var BYID={};IT.forEach(function(it){BYID[it.id]=it});
+var RONDAS=[null,"Ronda 1 · Calentamiento","Ronda 2 · Hora punta","Ronda 3 · Medianoche"];
+var KEYW=["enlace","link","bizum","contrasena","codigo","tarjeta","urgente","prisa","llama","llamar","numero","web","direccion","precio","chollo","datos","reenvi","bulo","sorteo","premio","permiso","app","oficial","fuente","paquete","banco","pagar","pago"];
+
+/* ================= ESTADO ================= */
+var ST=null,VIEW=null,SCAN=false;
+function blank(n){return {tool:TOOL,version:VER,student:n,seed:norm(n),created:Date.now(),it:{},unlock:{},fin:{txt:"",ok:false,checks:0},scan:{ok:0,vacio:0,grande:0},log:[]}}
+function S(id){if(!ST.it[id])ST.it[id]={v:null,vMal:0,f:{},pistas:0,done:false};return ST.it[id]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+function logA(){ST.log.push([Date.now()].concat([].slice.call(arguments)));if(ST.log.length>600)ST.log.shift()}
+function reqKeys(it){return Object.keys(it.cl).filter(function(k){return it.cl[k].req})}
+function itPts(it){return itBase(it)+itExtra(it)}
+function itBase(it){var s=ST.it[it.id];if(!s)return 0;var p=s.v===it.v&&!s.vMal?2:0;
+  Object.keys(s.f).forEach(function(k){var f=s.f[k],c=it.cl[k];if(f.ok&&c.req)p+=f.mal===0?2:f.mal===1?1:0});return Math.max(0,p-s.pistas)}
+function itExtra(it){var s=ST.it[it.id];if(!s)return 0;return Object.keys(s.f).filter(function(k){var f=s.f[k];return f.ok&&!it.cl[k].req&&f.mal===0}).length}
+function itMax(it){return 2+2*reqKeys(it).length}
+function itDone(it){var s=ST.it[it.id];return !!(s&&s.done)}
+function MAXT(){return IT.reduce(function(a,it){return a+itMax(it)},0)+10}
+function total(){return IT.reduce(function(a,it){return a+itPts(it)},0)+(ST.fin.ok?10:0)}
+function nota(){return Math.min(10,Math.round(total()/MAXT()*100)/10)}
+function rondaDone(r){return IT.filter(function(it){return it.r===r}).every(itDone)}
+function rondaOpen(r){return r===1||rondaDone(r-1)||!!ST.unlock[r]}
+function finOpen(){return rondaDone(3)||!!ST.unlock[4]}
+
+/* ================= PINTAR ================= */
+function drawMap(){var h="";for(var r=1;r<=3;r++){var op=rondaOpen(r);h+='<div class="ronda'+(op?"":" lock")+'"><div class="rt"><span>'+RONDAS[r]+'</span><span>'+(op?"":"🔒")+'</span></div><div class="tiles">';
+  IT.forEach(function(it){if(it.r!==r)return;h+='<button class="tile'+(VIEW===it.id?" sel":"")+(itDone(it)?" done":"")+'" data-v="'+it.id+'" title="'+esc(it.t)+'"'+(op?"":" disabled")+">"+it.ico+"</button>"});h+="</div></div>"}
+  var fo=finOpen();h+='<div class="ronda'+(fo?"":" lock")+'"><div class="rt"><span>Final</span><span>'+(fo?"":"🔒")+'</span></div><div class="tiles"><button class="tile'+(VIEW==="fin"?" sel":"")+(ST.fin.ok?" done":"")+'" data-v="fin" title="Mensaje a la familia"'+(fo?"":" disabled")+'>💌</button></div></div>';
+  $("mapa").innerHTML=h;$("ptot").textContent=total();$("pnota").textContent=String(nota()).replace(".",",")}
+var SHT=null,RCOL=["#fde68a","#bfdbfe","#fecaca","#bbf7d0","#ddd6fe","#fed7aa"];
+function relleno(){var h="";for(var i=0;i<4;i++){var c=RCOL[Math.floor(Math.random()*RCOL.length)],c2=RCOL[Math.floor(Math.random()*RCOL.length)];
+  h+='<div class="relleno"><div class="rc"><div class="ra" style="background:'+c+'"></div><div style="flex:1"><div class="rb" style="width:'+(30+Math.random()*30)+'%;background:#d6d3d1"></div><div class="rb" style="width:'+(15+Math.random()*20)+'%"></div></div></div><div class="rb" style="width:'+(70+Math.random()*30)+'%"></div><div class="rb" style="width:'+(50+Math.random()*40)+'%"></div>'+(Math.random()<.6?'<div class="ri" style="background:'+c2+'"></div>':'<div class="rb" style="width:'+(40+Math.random()*40)+'%"></div>')+"</div>"}return h}
+function scrollea(){var win=$("scrollwin"),st=$("strip"),v=$("visor");if(!win||!st||!v)return;var H=v.offsetHeight,top=v.offsetTop-st.offsetTop;win.style.height=(H+10)+"px";
+  var fin=function(){if(!win.parentNode)return;win.parentNode.replaceChild(v,win)};
+  if(!st.animate){fin();return}
+  var a=st.animate([{transform:"translateY(0)",filter:"blur(0)"},{filter:"blur(3px)",offset:.45},{transform:"translateY(-"+top+"px)",filter:"blur(0)"}],{duration:850,easing:"cubic-bezier(.45,0,.15,1)",fill:"forwards"});a.onfinish=fin}
+function cierraSheet(){clearTimeout(SHT);$("sheet").classList.remove("up")}
+function render(){drawMap();cierraSheet();if(VIEW==="fin")return renderFin();var it=BYID[VIEW],s=S(it.id),fresco=!s.v;$("fab").classList.toggle("hidden",fresco);
+  var rq=reqKeys(it),nf=rq.filter(function(k){return s.f[k]&&s.f[k].ok}).length;
+  var h='<div class="dos"><div>'+(fresco?'<div class="cinta">📨 Nuevo reporte recibido</div>':"")+(fresco?'<div id="scrollwin"><div id="strip">'+relleno()+'<div id="visor">'+it.html()+'</div></div></div>':'<div id="visor">'+it.html()+'</div>')+'</div><div>';
+  h+='<div class="card"><div class="sub">Reporte · '+RONDAS[it.r].split(" · ")[0]+'</div><h2>'+it.ico+" "+esc(it.t)+'</h2><div class="marta"><div class="mav" style="background:#fde68a">'+it.rep[0]+'</div><div><div class="mnom">'+esc(it.rep[1])+' · usuario de Colmena</div><div class="mbur" id="repb">'+(fresco?'<span class="escribe"><i></i><i></i><i></i></span>':esc(it.rep[2]))+"</div></div></div></div>";
+  h+='<div class="card'+(fresco?" aparece d2":"")+'"><h3>1️⃣ Primer vistazo</h3>';
+  if(fresco)h+='<p style="margin:0">Lee el reporte con calma. ¿Tiene pinta de estafa? Decide abajo 👇 <b>(no se puede cambiar)</b></p>';
+  else h+='<div class="res '+(s.vMal?"bad":"good")+'">Marcaste «'+(s.vPick||(s.vMal?(it.v==="mal"?"bien":"mal"):it.v)).replace("mal","estafa").replace("bien","está bien")+'». '+(it.v==="mal"?"Era una estafa o un bulo.":"Era de fiar.")+(s.vMal?" 0 pts":" +2 pts")+"</div>";
+  h+="</div>";
+  if(s.v){h+='<div class="card"><h3>2️⃣ ¿Qué te hace pensarlo? 🔍</h3><p style="margin:0;font-size:15px">'+(it.v==="mal"?"Escanea las <b>señales de alarma</b>":"Escanea las <b>señales de que es de fiar</b>")+': pulsa el escáner y dibuja un recuadro encima. El texto que escanees se ilumina.</p><div class="contador">';
+    rq.forEach(function(k){h+='<i class="'+(s.f[k]&&s.f[k].ok?"si":"")+'">'+(s.f[k]&&s.f[k].ok?"✓":"?")+"</i>"});
+    h+='<span style="align-self:center;font-weight:800">'+nf+"/"+rq.length+"</span></div>";
+    Object.keys(s.f).sort(function(a,b){return s.f[a].at-s.f[b].at}).forEach(function(k){var f=s.f[k],c=it.cl[k];if(!f.ok)return;var tt=T[f.tipo];h+='<div class="hall'+(f.tipo==="ok"?" okh":"")+(c.req?"":" extra")+'"><b>'+tt[0]+" "+tt[1]+"</b>"+(c.req?"":" <small>(señal extra +1)</small>")+"<br>"+esc(c.x)+"</div>"});
+    if(!s.done)h+='<button class="btn w sm" id="bPista" style="margin-top:6px">💡 Pista (−1 pt)</button>';
+    if(s.done){h+='<div class="leccion"><b>📚 Para recordar</b><br>'+esc(it.lec)+'</div><div class="res good">Reporte cerrado: '+itBase(it)+"/"+itMax(it)+" pts"+(itExtra(it)?" + "+itExtra(it)+" extra":"")+(Object.keys(it.cl).length>rq.length?" · Aún puedes buscar señales extra (+1 cada una)":"")+'</div><button class="btn big" id="bNext" style="margin-top:10px">Siguiente reporte ▶</button>'}
+    h+="</div>"}
+  h+="</div></div>";$("cuerpo").innerHTML=h;
+  if(fresco)scrollea();
+  if(fresco){var vid=it.id;setTimeout(function(){if(VIEW!==vid)return;var b=$("repb");if(b)b.innerHTML='<span class="aparece">'+esc(it.rep[2])+"</span>"},900);SHT=setTimeout(function(){if(VIEW===vid&&!S(vid).v)abreSheet(it)},1700)}
+  s.f&&Object.keys(s.f).forEach(function(k){if(!s.f[k].ok)return;var e=$("visor").querySelector('[data-c="'+k+'"]');if(e)e.classList.add("found",s.f[k].tipo==="ok"?"okc":"found")});
+  var l=$("lnk");if(l){var sh=function(e){if(e&&e.preventDefault)e.preventDefault();var sb=S("banco");if(!sb.visto){sb.visto=1;logA("ve_enlace");save()}$("status").innerHTML=C("lnk","http://bancopino-verificacion.com/login.php");var ff=sb.f.lnk;if(ff&&ff.ok)$("status").firstChild.classList.add("found")};l.onmouseenter=sh;l.onclick=sh;if(S("banco").visto)sh()}}
+function renderFin(){$("fab").classList.add("hidden");var f=ST.fin;
+  var h='<div class="card" style="max-width:760px;margin:0 auto"><div class="sub">Final del turno</div><h2>💌 Mensaje para el grupo de la familia</h2><div class="marta"><div class="mav">🐝</div><div><div class="mnom">Marta · Moderación de Colmena</div><div class="mbur">Último encargo antes de irte a cenar. Esta noche vas a ver a tu familia, y seguro que a alguien le llega una de estas estafas.<br><br>Escribe un mensaje para el grupo de WhatsApp de tu familia con <b>al menos 3 consejos</b> para no caer en estafas estas Navidades. Mínimo 30 palabras, con tus palabras (y con emojis si quieres 🎄).</div></div></div>';
+  h+='<textarea id="finTxt" placeholder="¡Hola familia! 🎄 Estas Navidades…">'+esc(f.txt)+'</textarea><div class="msg" id="finMsg"></div><button class="btn big" id="bFin">📨 Enviar al grupo</button>';
+  if(f.ok)h+='<div class="res good">✅ Mensaje enviado (+10 pts). ¡Turno terminado!</div><button class="btn w" id="bCierre" style="margin-top:8px">🎁 Ver mi resultado</button>';
+  h+="</div>";$("cuerpo").innerHTML=h;
+  $("bFin").onclick=function(){var t=$("finTxt").value;f.txt=t;f.checks++;var n=norm(t),pal=n.split(/\s+/).filter(function(w){return w.replace(/[^a-z0-9ñ]/g,"").length>1}).length,kw=KEYW.filter(function(k){return n.indexOf(k)>=0}).length;
+    if(pal<30){$("finMsg").className="msg bad";$("finMsg").textContent="Llevas "+pal+" palabras. Hacen falta al menos 30.";save();return}
+    if(kw<3){$("finMsg").className="msg bad";$("finMsg").textContent="Tus consejos tienen que hablar de lo que has visto hoy (enlaces, Bizum, códigos, webs, prisa, premios…).";save();return}
+    var first=!f.ok;f.ok=true;logA("final",pal,kw);save();drawMap();renderFin();if(first)cierre()};
+  if($("bCierre"))$("bCierre").onclick=cierre}
+function abreSheet(it){var sh=$("sheet");sh.innerHTML='<h3>🛡️ Primer vistazo: ¿qué hacemos con esto?</h3><div style="font-size:15px;color:var(--dim);font-weight:700">Elige bien: no se puede deshacer.</div><div class="ver2"><button class="vbtn mal" data-ver="mal">🚩 Marcar como estafa<small>Lo bloqueamos y avisamos</small></button><button class="vbtn bien" data-ver="bien">✅ Está bien<small>No hay ningún problema</small></button></div>';sh.classList.add("up");
+  sh.onclick=function(e){var b=e.target.closest("[data-ver]");if(!b)return;var s=S(it.id);if(s.v)return;var v=b.getAttribute("data-ver"),ok=v===it.v;
+    s.v=it.v;s.vPick=v;s.vMal=ok?0:1;logA(ok?"veredicto":"veredicto_mal",it.id,v);save();drawMap();
+    var txt=it.v==="mal"?(ok?"✅ ¡En efecto, era una estafa! +2":"❌ Pues no: aunque parezca normal, era una estafa. 0 pts"):(ok?"✅ ¡En efecto, es de fiar! +2":"❌ Pues no: esta vez era de fiar. 0 pts");
+    sh.innerHTML='<div class="fin '+(ok?"good":"bad")+'">'+txt+'</div><p style="margin:6px 0 10px;font-weight:700">'+(it.v==="mal"?"Ahora dinos exactamente qué te hace pensar que es una estafa: busca las señales de alarma con el escáner.":"Ahora dinos qué te hace ver que es de fiar: busca las señales con el escáner.")+'</p><button class="btn big" id="bAna" style="width:100%">🔍 ¡A analizar!</button>';
+    $("bAna").onclick=function(){sh.onclick=null;render();$("fab").classList.add("nuevo");setTimeout(function(){$("fab").classList.remove("nuevo")},700);scanOn()}}}
+function cierre(){var n=nota();modal('<div class="regalo">🎁</div><div class="nota">'+String(n).replace(".",",")+' / 10</div><p style="text-align:center;font-weight:800;margin:4px 0 10px">'+total()+" puntos · el 10 está en "+MAXT()+" (las señales extra suman)"+'</p><div class="marta"><div class="mav">🐝</div><div><div class="mnom">Marta · Moderación de Colmena</div><div class="mbur">¡Turno terminado! Has salvado unas cuantas Navidades hoy. 🎄<br><br>Descarga tu <b>.json</b> y entrégaselo al profe. ¡Felices fiestas!</div></div></div><div style="text-align:right;margin-top:10px"><button class="btn" data-x>Cerrar</button></div>')}
+function modal(h){$("modal").innerHTML='<div class="modal"><div class="caja">'+h+"</div></div>";var b=$("modal").querySelector("[data-x]");if(b)b.onclick=cerrarModal}
+function cerrarModal(){$("modal").innerHTML=""}
+
+/* ================= ACCIONES ================= */
+$("cuerpo").addEventListener("click",function(e){
+  if(e.target.id==="bPista"){var it2=BYID[VIEW],s2=S(it2.id),k=reqKeys(it2).filter(function(k){return !(s2.f[k]&&s2.f[k].ok)})[0];if(!k)return;
+    var el=$("visor").querySelector('[data-c="'+k+'"]');if(!el){toast("💡 Pasa el ratón por encima del botón azul y mira la barra de abajo.");return}
+    s2.pistas++;logA("pista",it2.id,k);save();drawMap();el.classList.remove("pista");void el.offsetWidth;el.classList.add("pista");el.scrollIntoView({block:"center",behavior:"smooth"});toast("💡 Mira lo que parpadea en rojo. Ahora escanéalo.");return}
+  if(e.target.id==="bNext"){var all=IT.filter(function(it){return rondaOpen(it.r)});var nx=all.filter(function(it){return !itDone(it)})[0];
+    if(nx){VIEW=nx.id;render();window.scrollTo(0,0)}else if(finOpen()){VIEW="fin";render()}else toast("Has terminado esta ronda.")}});
+$("mapa").onclick=function(e){var b=e.target.closest("[data-v]");if(!b||b.disabled)return;VIEW=b.getAttribute("data-v");render()};
+
+/* ================= ESCÁNER ================= */
+var p0=null,LET=[],MAX_CH=150,ocupado=false;
+function scanOn(){if(VIEW==="fin")return;var s=S(VIEW);if(!s.v)return;SCAN=true;limpiaSel();$("scan-ov").classList.remove("hidden");$("fab").classList.add("hidden")}
+function scanOff(){SCAN=false;p0=null;limpiaSel();$("scan-ov").classList.add("hidden");var s=VIEW!=="fin"&&ST.it[VIEW];$("fab").classList.toggle("hidden",!(s&&s.v))}
+function limpiaSel(){$("sel").className="hidden";$("sel-txt").innerHTML="";LET=[]}
+$("fab").onclick=scanOn;$("scan-cancel").onclick=function(e){e.stopPropagation();scanOff()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(SCAN)scanOff();else cerrarModal()}});
+/* letras visibles del reporte (como el escáner de Colmena) */
+function mideLetras(){var out=[],H=innerHeight,cont=$("visor");if(!cont)return out;
+  var w=document.createTreeWalker(cont,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!n.textContent.trim()||!p||p.closest("svg"))return NodeFilter.FILTER_REJECT;var q=p.getBoundingClientRect();if(q.bottom<0||q.top>H||!q.width)return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}}),rg=document.createRange(),n;
+  while((n=w.nextNode())){var t=n.textContent,p=n.parentElement;for(var i=0;i<t.length;i++){if(/\s/.test(t[i]))continue;rg.setStart(n,i);rg.setEnd(n,i+1);var q=rg.getBoundingClientRect();if(!q.width||q.bottom<0||q.top>H)continue;out.push({p:p,l:q.left,t:q.top,w:q.width,h:q.height,cx:q.left+q.width/2,cy:q.top+q.height/2})}}
+  return out}
+function dentro(r){return LET.filter(function(c){return c.cx>=r.x&&c.cx<=r.x+r.w&&c.cy>=r.y&&c.cy<=r.y+r.h})}
+var ov=$("scan-ov");
+ov.addEventListener("pointerdown",function(e){if(e.target.id==="scan-cancel"||ocupado)return;e.preventDefault();p0={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY};LET=mideLetras();ov.setPointerCapture(e.pointerId);dibuja()});
+ov.addEventListener("pointermove",function(e){if(!p0)return;p0.cx=e.clientX;p0.cy=e.clientY;if(!p0.raf)p0.raf=requestAnimationFrame(function(){if(p0){p0.raf=0;dibuja()}})});
+ov.addEventListener("pointerup",function(e){if(!p0)return;if(p0.raf)cancelAnimationFrame(p0.raf);p0.cx=e.clientX;p0.cy=e.clientY;var r=rect();p0=null;
+  if(r.w<8||r.h<8){limpiaSel();toast("Mantén pulsado y arrastra por encima de la señal.");return}
+  var d=dentro(r);if(d.length>MAX_CH){limpiaSel();ST.scan.grande++;save();toast("🔍 Recuadro demasiado grande ("+d.length+" letras). Encuadra solo la señal.");return}
+  ocupado=true;$("sel").classList.add("analiza");[].forEach.call(document.querySelectorAll("#sel-txt .hl"),function(h){h.classList.add("analiza")});
+  setTimeout(function(){ocupado=false;analiza(r,d)},550)});
+function rect(){return {x:Math.min(p0.x,p0.cx),y:Math.min(p0.y,p0.cy),w:Math.abs(p0.cx-p0.x),h:Math.abs(p0.cy-p0.y)}}
+function dibuja(){var r=rect(),el=$("sel"),ls=dentro(r),lim=ls.length>MAX_CH,tr=[];
+  el.className=lim?"lim":"";el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px";
+  ls.forEach(function(c){var u=tr[tr.length-1];if(u&&Math.abs(u.t-c.t)<3&&c.l-(u.l+u.w)<9){u.w=c.l+c.w-u.l;u.h=Math.max(u.h,c.h)}else tr.push({l:c.l,t:c.t,w:c.w,h:c.h})});
+  $("sel-txt").innerHTML=tr.map(function(q){return '<div class="hl'+(lim?" lim":"")+'" style="left:'+(q.l-1)+"px;top:"+q.t+"px;width:"+(q.w+2)+"px;height:"+q.h+'px"></div>'}).join("");
+  el.querySelector(".dim").textContent=lim?ls.length+" LETRAS · DEMASIADAS":ls.length?ls.length+" letras":Math.round(r.w)+"×"+Math.round(r.h)}
+function analiza(r,d){var it=BYID[VIEW],s=S(it.id),mejor=null,n=d.length;
+  if(n){[].forEach.call($("visor").querySelectorAll("[data-c]"),function(el){var tot=LET.filter(function(c){return el.contains(c.p)}).length;if(!tot)return;var o=d.filter(function(c){return el.contains(c.p)}).length;if(!o)return;
+      var cS=o/n,cT=o/tot;if(!mejor||cS+cT>mejor.cS+mejor.cT)mejor={el:el,k:el.getAttribute("data-c"),o:o,tot:tot,cS:cS,cT:cT}});
+    var ok=mejor&&((mejor.cS>=.5&&mejor.o>=Math.min(mejor.tot,3))||(mejor.cT>=.6&&mejor.cS>=.3));
+    if(ok){if(s.f[mejor.k]&&s.f[mejor.k].ok){limpiaSel();toast("Esa señal ya la tenías. Busca otra.");return}ST.scan.ok++;save();var el=mejor.el,k=mejor.k;scanOff();pregunta(it,k,el);return}
+    limpiaSel();if(mejor&&mejor.cT>=.5){toast("🔍 Casi: has cogido demasiado texto de alrededor. Afina un poco.");return}}
+  else limpiaSel();
+  ST.scan.vacio++;save();toast("🔍 Ahí no hay nada importante. Prueba en otro sitio.")}
+function pregunta(it,k,el){var s=S(it.id);if(!s.f[k])s.f[k]={ok:false,mal:0,tipo:null,at:0,no:[]};var f=s.f[k],c=it.cl[k];
+  var h='<h3>🔍 ¡Has encontrado algo!</h3><div class="citado">'+el.innerHTML+'</div><p style="margin:6px 0 0;font-weight:700">¿Qué tipo de señal es?</p><div class="tipos">';
+  TORD.forEach(function(t){h+='<button class="tipo'+(f.no.indexOf(t)>=0?" no":"")+'" data-t="'+t+'"'+(f.no.indexOf(t)>=0?" disabled":"")+'><span style="font-size:20px">'+T[t][0]+"</span>"+T[t][1]+"</button>"});
+  h+='</div><div class="msg bad" id="tMsg"></div><div style="text-align:right;margin-top:8px"><button class="btn w sm" data-x>Cancelar</button></div>';modal(h);
+  $("modal").querySelector(".tipos").onclick=function(e){var b=e.target.closest("[data-t]");if(!b||b.disabled)return;var t=b.getAttribute("data-t");
+    if(c.t.indexOf(t)<0){f.mal++;f.no.push(t);logA("tipo_mal",it.id,k,t);b.classList.add("no");b.disabled=true;save();
+      if(f.mal>=3){f.ok=true;f.tipo=c.t[0];f.at=Date.now();save();cerrarModal();toast("Era: "+T[c.t[0]][1]+" (0 pts)");tras(it);return}
+      $("tMsg").textContent="❌ No es eso. Prueba otra vez.";return}
+    f.ok=true;f.tipo=t;f.at=Date.now();logA("senal",it.id,k,t,f.mal);save();cerrarModal();toast(f.mal?"✅ Correcto (al segundo intento)":"✅ ¡Señal encontrada!");tras(it)}}
+function tras(it){var s=S(it.id);if(!s.done&&reqKeys(it).every(function(k){return s.f[k]&&s.f[k].ok})){s.done=true;logA("cerrado",it.id,itPts(it));save();
+    var r=it.r;render();if(rondaDone(r)&&r<3&&!ST["av"+r]){ST["av"+r]=1;save();modal('<div class="marta"><div class="mav">🐝</div><div><div class="mnom">Marta · Moderación de Colmena</div><div class="mbur">¡'+RONDAS[r].split(" · ")[0]+' terminada! 👏 Se acerca la cena y llegan más reportes… y más difíciles. Ya tienes abierta la <b>'+RONDAS[r+1]+'</b>.</div></div></div><div style="text-align:right"><button class="btn" data-x>¡Vamos!</button></div>')}
+    else if(r===3&&rondaDone(3)&&!ST.av3){ST.av3=1;save();modal('<div class="marta"><div class="mav">🐝</div><div><div class="mnom">Marta · Moderación de Colmena</div><div class="mbur">¡Cola de reportes vacía! 🎉 Solo te queda una cosa antes de irte a cenar: el <b>mensaje para tu familia</b> 💌.</div></div></div><div style="text-align:right"><button class="btn" data-x>Vale</button></div>')}
+    return}
+  render();if(!s.done)setTimeout(function(){if(VIEW===it.id&&!$("modal").innerHTML)scanOn()},500)}
+
+/* ================= EXPORTAR / INICIO ================= */
+function exportObj(){var o=JSON.parse(JSON.stringify(ST));o.exported=Date.now();o.versionHerramienta=VERNAME;
+  o.resumen={nota:nota(),puntos:total(),max:MAXT(),reportes:IT.map(function(it){var s=ST.it[it.id]||{f:{}};return {id:it.id,titulo:it.t,ronda:it.r,cerrado:itDone(it),puntos:itBase(it),extra:itExtra(it),max:itMax(it),veredictoMal:!!s.vMal,pistas:s.pistas||0,senales:Object.keys(s.f||{}).filter(function(k){return s.f[k].ok}).length,erroresTipo:Object.keys(s.f||{}).reduce(function(a,k){return a+s.f[k].mal},0)}}),mensajeFinal:ST.fin.txt,escaner:ST.scan};return o}
+var DL=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
+$("bJson").onclick=function(){if(!ST)return;if(VIEW==="fin"&&$("finTxt"))ST.fin.txt=$("finTxt").value;save();var o=exportObj(),fn="Turno_Nochebuena_"+norm(ST.student).replace(/ /g,"_")+".json";
+  if(DL){DL.save({filename:fn,data:JSON.stringify(o,null,1)}).catch(function(){});toast("💾 Descargado");return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast("💾 Descargado: "+fn)};
+function begin(){$("who").textContent="👤 "+ST.student;$("start").classList.add("hidden");var nx=IT.filter(function(it){return rondaOpen(it.r)&&!itDone(it)})[0];VIEW=nx?nx.id:(finOpen()?"fin":IT[0].id);save();render()}
+function restore(o){if(!o||o.tool!==TOOL||o.version!==VER||!o.student||!o.it)throw new Error("Ese archivo no es de esta actividad o es de otra versión.");ST=o;["resumen","exported","versionHerramienta"].forEach(function(k){delete ST[k]});begin()}
+$("nm").addEventListener("input",function(){var v=this.value.trim();$("bStart").disabled=v.length<5||v.indexOf(" ")<0});
+$("nm").addEventListener("keydown",function(e){if(e.key==="Enter"&&!$("bStart").disabled)$("bStart").click()});
+$("bStart").onclick=function(){var n=$("nm").value.trim(),old=load();ST=old&&old.seed===norm(n)?old:blank(n);begin()};
+function pickFile(cb){var f=$("file");f.onchange=function(){var fl=f.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{cb(JSON.parse(r.result))}catch(e){$("startMsg").textContent=e.message||"No se pudo leer.";toast(e.message||"No se pudo leer.")}};r.readAsText(fl);f.value=""};f.click()}
+$("bLoad0").onclick=function(){pickFile(restore)};
+$("bLoad").onclick=function(){pickFile(function(o){if(confirm("Esto sustituye lo que tienes ahora. ¿Seguro?"))restore(o)})};
+$("bProfe").onclick=function(){if(!ST){toast("Primero entra con un nombre.");return}$("profe").classList.toggle("hidden");$("pCode").value="";$("pMsg").textContent="";$("pCode").focus()};
+$("pGo").onclick=function(){if(hash("pe-profe|"+norm($("pCode").value))!==PROFE){$("pMsg").textContent="❌ Código incorrecto.";logA("profe_mal");save();return}var n=+$("pLv").value;ST.unlock[n]=Date.now();logA("profe_abre",n);save();$("profe").classList.add("hidden");
+  if(n===4)VIEW="fin";else VIEW=IT.filter(function(it){return it.r===n})[0].id;render();toast("🔑 Abierto por el profe")};
+$("pCode").addEventListener("keydown",function(e){if(e.key==="Enter")$("pGo").click()});
+$("bClear").onclick=function(){if(confirm("Se borra TODO tu progreso de este navegador. ¿Seguro?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+/* nieve */
+var SNOW=true;function nieve(){var n=$("nieve"),h="";if(SNOW)for(var i=0;i<28;i++)h+='<i style="left:'+(Math.random()*100)+"%;font-size:"+(10+Math.random()*14)+"px;animation-duration:"+(9+Math.random()*12)+"s;animation-delay:"+(-Math.random()*20)+"s;opacity:"+(.5+Math.random()*.5)+'">❄</i>';n.innerHTML=h}
+try{SNOW=localStorage.getItem(KEY+"_snow")!=="0"}catch(e){}nieve();
+$("bSnow").onclick=function(){SNOW=!SNOW;try{localStorage.setItem(KEY+"_snow",SNOW?"1":"0")}catch(e){}nieve()};
+(function(){var old=load();if(old&&old.student){$("nm").value=old.student;$("bStart").disabled=false;$("bStart").textContent="▶ Seguir como "+old.student}})();
+window.__t={get ST(){return ST},IT:IT,BYID:BYID,total:total,MAXT:MAXT,nota:nota,exportObj:exportObj,pregunta:pregunta,analiza:analiza,go:function(v){VIEW=v;render()}};
+})();</script></body></html>
