@@ -443,7 +443,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'DarkBlue';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'DarkCyan';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -883,7 +883,8 @@ function molinoCSS(){
   @keyframes molGira{to{transform:rotate(360deg)}}
   #molino .esp{flex:1}
   #molino .mini{background:#1a1712;color:#f5e9cf;border:2px solid #c8a24a;border-radius:8px;padding:4px 8px;cursor:pointer;font:inherit;font-size:13px}
-  #molino .molCinta{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:14px 0 10px}
+  #molino .molCinta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+  #molino .molCinta .tj{flex:1 1 104px}
   #molino .tj{position:relative;background:#f5e9cf;color:#2a2419;border:2.5px solid #000;border-radius:10px;padding:8px 8px 9px;min-height:74px;font-size:12px;line-height:1.3;opacity:.38;transition:opacity .2s,transform .2s;overflow:hidden}
   #molino .tj b{display:block;font-size:13px;margin-bottom:2px}
   #molino .tj .dato{font-family:var(--mono, ui-monospace, monospace);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -906,6 +907,15 @@ function molinoCSS(){
   #molino.gira .vapor{animation:molVapor 1.2s ease-out infinite}
   #molino.gira .vapor.v2{animation-delay:.6s;left:46px}
   @keyframes molVapor{0%{opacity:.7;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-34px) scale(2.2)}}
+  #molino .molExito{position:relative;text-align:center;margin-top:12px;background:#f5e9cf;color:#2a2419;border:3px solid #000;border-radius:14px;padding:14px 14px 12px;overflow:hidden;animation:molEntra .35s cubic-bezier(.2,1.5,.5,1)}
+  #molino .molExito .sl{font-size:44px;line-height:1;animation:molSello .5s cubic-bezier(.2,1.8,.5,1)}
+  @keyframes molSello{from{transform:scale(0) rotate(-40deg)}}
+  #molino .molExito h4{margin:4px 0 2px;font-size:28px;color:#15803d;letter-spacing:.02em}
+  #molino .molExito .fr{font-size:15px}#molino .molExito .dt{font:13px var(--mono, ui-monospace, monospace);opacity:.75;margin-top:4px}
+  #molino .molExito .ab{margin-top:8px;font-weight:800;background:#fde68a;border:2px solid #000;border-radius:8px;padding:6px}
+  #molino .molRc{margin-top:8px;font-size:13px;color:#2a2419}#molino .molRc b{display:block;margin-bottom:2px}
+  #molino .molExito i.cf{position:absolute;top:-10px;width:8px;height:12px;animation:molCae 1.6s ease-in forwards}
+  @keyframes molCae{to{transform:translateY(340px) rotate(540deg);opacity:0}}
   @media (prefers-reduced-motion:reduce){#molino *{animation:none!important;transition:none!important}}`;
   document.head.appendChild(s);
 }
@@ -962,11 +972,23 @@ function molinoMostrar(o){
     }
     $m('molCara').textContent = cara; $m('molTxt').textContent = rellena(frase);
     $m('molSalta').style.display = 'none';
-    $m('molPie').innerHTML = ok === n ? '<button class="bm" id="molCerrar">¡Sigue! ➜</button>' : '<button class="bm" id="molCerrar">🔧 Ver qué ha fallado</button>';
-    const cerrar = () => { m.classList.remove('on'); document.removeEventListener('keydown', tecla, true); fin({ ok, n }); };
-    const tecla = e => { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); cerrar(); } };
+    const ex = ok === n && o.exito ? o.exito(ok, n) : null;
+    if (ex){
+      const caja = document.createElement('div'); caja.className = 'molExito';
+      caja.innerHTML = `<div class="sl">${ex.sello}</div><h4>${esc(ex.titulo)}</h4><div class="fr">${esc(ex.frase)}</div><div class="dt">${esc(ex.datos)}</div>${ex.abre ? `<div class="ab">${esc(ex.abre)}</div>` : ''}${ex.rc || ''}`;
+      const cols = ['#16a34a', '#f59e0b', '#3b82f6', '#ec4899', '#facc15', '#ef4444'];
+      for (let k = 0; k < 26; k++){ const c = document.createElement('i'); c.className = 'cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = cols[k % cols.length]; c.style.animationDelay = (Math.random() * .6) + 's'; caja.appendChild(c); }
+      $m('molPie').before(caja);
+      $m('molPie').innerHTML = `<button class="bm gris" id="molQuedar">Quedarme en este reto</button><button class="bm" id="molCerrar">${esc(ex.sig)}</button>`;
+    } else $m('molPie').innerHTML = ok === n ? '<button class="bm" id="molCerrar">¡Sigue! ➜</button>' : '<button class="bm" id="molCerrar">🔧 Ver qué ha fallado</button>';
+    const cerrar = accion => { m.classList.remove('on'); document.removeEventListener('keydown', tecla, true); fin({ ok, n, accion }); };
+    const tecla = e => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); cerrar(ex ? 'sig' : 'cerrar'); }
+      else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); cerrar('quedar'); }
+    };
     document.addEventListener('keydown', tecla, true);
-    $m('molCerrar').onclick = cerrar; $m('molCerrar').focus();
+    $m('molCerrar').onclick = () => cerrar(ex ? 'sig' : 'cerrar'); $m('molCerrar').focus();
+    if (ex){ $m('molQuedar').onclick = () => cerrar('quedar'); setTimeout(() => { const c = m.querySelector('.caja'); c.scrollTop = c.scrollHeight; }, 50); }
   });
 }
 
@@ -1906,7 +1928,7 @@ async function evaluar(){
   let vista = null;
   try {
     const pRes = evaluarEjercicio(motor, ej, codigo, ej.pruebas);
-    vista = molinoMostrar({ titulo:ej.titulo, pruebas:ej.pruebas, visibles:ej.visibles, res:pRes, palabra:PALABRA_PRUEBA });
+    vista = molinoMostrar({ titulo:ej.titulo, pruebas:ej.pruebas, visibles:ej.visibles, res:pRes, palabra:PALABRA_PRUEBA, exito:(ok, n) => exitoParaMolino(ok, n, abiertasAntes) });
     const res = await pRes;
     p.intentos++;
     const sup = res.filter(x => x.ok).length, tot = ej.pruebas.length;
@@ -1944,8 +1966,8 @@ async function evaluar(){
     ultimoError = sup === tot ? '' : textoPlano(html);
     html += `\n<span class="dim">Intentos en este ejercicio: ${p.intentos} · Mejor resultado: ${p.mejor.superadas}/${p.mejor.total}</span>`;
     consola(html); marcarResultado(sup === tot);
-    await vista; trasProbar();
-    if (sup === tot) celebrar(sup, tot, abiertasAntes); else pintaHecho();
+    const v = await vista; trasProbar(); pintaHecho();
+    if (sup === tot && v && v.accion === 'sig'){ bloquear(false); irSiguiente(); return; }
   } catch(e){ if (vista) await vista; consola(`<span class="e">No se ha podido cargar Python: ${esc(e.message)}. ¿Hay conexión a internet?</span>`); }
   bloquear(false);
 }
@@ -2079,6 +2101,21 @@ function irSiguiente(){ $('exito').classList.remove('on'); const s = siguienteRe
 function pintaHecho(){
   const ok = completo(ejActual().id); $('hecho').classList.toggle('on', ok);
   const s = siguienteReto(); $('btnSigHecho').textContent = s ? `Siguiente: ${s.titulo} ➜` : '🚪 Volver a las puertas ➜';
+}
+/* el «¡Conseguido!» va dentro de la misma ventana del Molino */
+function exitoParaMolino(sup, tot, abiertasAntes){
+  const s = siguienteReto(), ej = ejActual();
+  const nuevas = BLOQUES.filter(b => !abiertasAntes.includes(b.id) && puertaAbierta(estado, b.id));
+  let rc = '';
+  if (B.id === 'taller' && RECREATIVA_PIEZAS[ej.id]){
+    const h = piezasHechas(), todas = h.length === B.ejercicios.length;
+    rc = `<div class="molRc"><b>${todas ? '🕹️ ¡La recreativa arranca! Taller completo.' : '🔩 Nueva pieza: ' + RECREATIVA_PIEZAS[ej.id].nombre + ' · ' + h.length + '/' + B.ejercicios.length}</b>${recreativaSVG(h, ej.id, 120)}</div>`;
+    pintaRecreativa(ej.id);
+  }
+  return { sello:ej.reto ? '🏆' : '✅', titulo:ej.reto ? '¡Reto superado!' : '¡Conseguido!', frase:FRASE_EXITO,
+    datos:`${sup}/${tot} pruebas · nota del bloque: ${notaDe(estado, B.id).toLocaleString('es-ES')}`,
+    abre:nuevas.length ? `🔓 ¡Has abierto ${nuevas.map(b => b.personaje).join(' y ')}! ${nuevas.length > 1 ? 'Los' : 'Lo'} encontrarás en las puertas.` : '',
+    rc, sig:s ? `Siguiente: ${s.titulo} ➜` : (nuevas.length ? '🚪 Ir a las puertas ➜' : '🏁 ¡Bloque completo! Volver a las puertas ➜') };
 }
 function celebrar(sup, tot, abiertasAntes){
   const s = siguienteReto();
