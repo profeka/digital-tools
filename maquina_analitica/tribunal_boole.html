@@ -647,7 +647,7 @@ async function construirEntregaTotal(e){
   const alumno = bonitaClave(e.nombre), bloques = {};
   for (const b of BLOQUES){
     const ejercicios = {};
-    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0, ...(x.pred ? { pred:x.pred } : {}) }; });
+    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0, ...(x.pred ? { pred:x.pred } : {}), ...(x.arreglar ? { arreglar:true } : {}) }; });
     if (!Object.keys(ejercicios).length) continue;
     bloques[b.id] = { personaje:b.personaje, nota:notaBloque(b, ejercicios), ejercicios };
     if ((REQUISITOS[b.id] || []).length) bloques[b.id].abierta = e.codigos[b.id] || null;
@@ -742,7 +742,7 @@ function fusionarBloque(e, ent){
   for (const id in ent.ejercicios){
     const x = ent.ejercicios[id], p = pb[id] || (pb[id] = { codigo:null, mejor:null, intentos:0 });
     if (!p.mejor || x.superadas > p.mejor.superadas) p.mejor = { codigo:x.codigo, superadas:x.superadas, total:x.total, fecha:x.fecha };
-    if (p.codigo == null) p.codigo = x.codigo;
+    if (p.codigo == null){ p.codigo = x.codigo; if (x.arreglar) p.arreglar = true; }
     p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
     p.pegado = { veces:Math.max((p.pegado||{}).veces||0, (x.pegado||{}).veces||0), chars:Math.max((p.pegado||{}).chars||0, (x.pegado||{}).chars||0) };
     p.ayudasIA = Math.max(p.ayudasIA || 0, x.ayudasIA || 0);

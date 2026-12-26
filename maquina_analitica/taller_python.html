@@ -650,7 +650,7 @@ async function construirEntregaTotal(e){
   const alumno = bonitaClave(e.nombre), bloques = {};
   for (const b of BLOQUES){
     const ejercicios = {};
-    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0, ...(x.pred ? { pred:x.pred } : {}) }; });
+    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0, ...(x.pred ? { pred:x.pred } : {}), ...(x.arreglar ? { arreglar:true } : {}) }; });
     if (!Object.keys(ejercicios).length) continue;
     bloques[b.id] = { personaje:b.personaje, nota:notaBloque(b, ejercicios), ejercicios };
     if ((REQUISITOS[b.id] || []).length) bloques[b.id].abierta = e.codigos[b.id] || null;
@@ -745,7 +745,7 @@ function fusionarBloque(e, ent){
   for (const id in ent.ejercicios){
     const x = ent.ejercicios[id], p = pb[id] || (pb[id] = { codigo:null, mejor:null, intentos:0 });
     if (!p.mejor || x.superadas > p.mejor.superadas) p.mejor = { codigo:x.codigo, superadas:x.superadas, total:x.total, fecha:x.fecha };
-    if (p.codigo == null) p.codigo = x.codigo;
+    if (p.codigo == null){ p.codigo = x.codigo; if (x.arreglar) p.arreglar = true; }
     p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
     p.pegado = { veces:Math.max((p.pegado||{}).veces||0, (x.pegado||{}).veces||0), chars:Math.max((p.pegado||{}).chars||0, (x.pegado||{}).chars||0) };
     p.ayudasIA = Math.max(p.ayudasIA || 0, x.ayudasIA || 0);
@@ -1573,7 +1573,7 @@ function diagnosticar(ej, codigo, res){
     todasVacias: res.length > 0 && res.every(x => x.r && !x.r.err && !(x.r.out || '').trim() && x.r.valor == null),
     hayNone: res.some(x => x.r && x.r.valor === 'None')
   };
-  const propios = (TUTOR[ej.id] && TUTOR[ej.id].diag) || [];
+  const propios = (esDeArreglar(ej) ? ARREGLAR[ej.id].diag : TUTOR[ej.id] && TUTOR[ej.id].diag) || [];
   const bien = propios.find(d => d.tipo === 'bien' && cumpleDiag(d, ctx));
   // con un error de sintaxis o de ejecución, mandan los mensajes generales de ese error
   const primeroGeneral = (ctx.err || ctx.todasVacias) && !(TUTOR[ej.id] && TUTOR[ej.id].propiosPrimero);
@@ -1799,6 +1799,31 @@ function avisaPrediccion(caja){ caja.scrollIntoView({ behavior:'smooth', block:'
 /* Falta contestarla solo en los ejercicios que aún no están completos */
 function faltaPrediccion(ej){ const p = prog(B.id, ej.id).pred; return !!PREDICE[ej.id] && !completo(ej.id) && !(p && p.ok); }
 
+/* ---------- Retos de arreglar código ----------
+   Mismo id, mismas pruebas y mismo peso que el reto al que sustituyen: así las partidas y el corrector no notan el cambio.
+   Lo ve quien aún no había escrito nada en ese reto; quien ya lo tenía empezado o superado sigue con el de antes. */
+const ARREGLAR = {
+  record: {
+    titulo:'🔧 ARREGLA · ¿Nuevo récord?',
+    encargo:'El marcador de récords está roto: tiene <b>dos fallos</b>. Encuéntralos y arréglalos.',
+    enunciado:'El récord del juego es 500. El programa pide los puntos del jugador y tiene que mostrar dos líneas: si ha <b>superado</b> el récord y si lo ha <b>igualado</b>. Con 650:<br><code>Nuevo récord: True</code><br><code>Empate: False</code><br><br>No hace falta escribirlo de nuevo: cambia solo lo que está mal. Uno de los fallos da error. El otro no avisa.',
+    gratis:'Pulsa ▶ Probar yo y lee qué línea falla. Cuando ya no dé error, prueba con unos puntos por debajo del récord, con otros por encima y con el récord justo.',
+    pista:'¿Qué guarda <code>input()</code>, un número o un texto? Y cuando los puntos son iguales al récord, ¿pueden ser verdad las dos líneas a la vez?',
+    plantilla:'# El marcador de récords está roto: tiene dos fallos\nrecord = 500\npuntos = input("Puntos: ")\nprint("Nuevo récord:", puntos >= record)\nprint("Empate:", puntos == record)\n',
+    diag:[
+      { tipo:'bien', usa:['int\\(\\s*input'], txt:'Vas bien: los puntos ya son un número.' },
+      { tipo:'mal', error:'ninguno', usa:['>=\\s*record'], txt:'Ya no da error, pero queda un fallo. Prueba con 500 justos: ¿eso es superar el récord o igualarlo?' },
+      { tipo:'mal', falta:['=='], txt:'La segunda línea tiene que decir si ha <b>igualado</b> el récord. ¿Con qué signos se pregunta si dos cosas son iguales?' }
+    ]
+  }
+};
+function esDeArreglar(ej){
+  if (!ARREGLAR[ej.id]) return false;
+  const p = prog(B.id, ej.id);
+  return !!p.arreglar || (!p.mejor && (p.codigo == null || p.codigo.trim() === ej.plantilla.trim()));
+}
+const enPantalla = ej => esDeArreglar(ej) ? Object.assign({}, ej, ARREGLAR[ej.id]) : ej;
+
 /* ---------------- pintar ---------------- */
 function pintaFicha(){
   $('ficha').innerHTML = `<span class="big">${B.emoji}</span><b class="nom">${esc(B.personaje)}</b><br><span style="font-size:13px;font-weight:700">${esc(B.tema)}</span><p>${B.intro || ''}</p>`;
@@ -1820,7 +1845,7 @@ function pintaLista(){
     const m = prog(B.id, ej.id).mejor, completo = m && m.superadas === m.total;
     const li = document.createElement('li');
     li.className = 'ej' + (ej.id === ejActual().id ? ' cur' : '') + (ej.reto || ej.combinado ? ' reto' : '') + (completo ? ' done' : '');
-    li.innerHTML = `<span>${esc(ej.titulo)}</span><span class="est">${m ? (completo ? '✓ ' : '') + m.superadas + '/' + m.total : '—'}</span>`;
+    li.innerHTML = `<span>${esc(enPantalla(ej).titulo)}</span><span class="est">${m ? (completo ? '✓ ' : '') + m.superadas + '/' + m.total : '—'}</span>`;
     li.onclick = () => irEj(ej.id);
     $('ejs').appendChild(li);
   });
@@ -1882,11 +1907,12 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (
 try { const m = localStorage.getItem('ma_menu'); if (!window.matchMedia('(max-width:760px)').matches && (m === '1' || (m === null && window.innerWidth >= 1200))) menu(true); } catch (e) {}
 try { if (localStorage.getItem('ma_libreta') === '1' && !window.matchMedia('(max-width:760px)').matches) libreta(true); } catch (e) {}
 function pintaEjercicio(){
-  const ej = ejActual(); estado.ejActual[B.id] = ej.id;
+  const ej = enPantalla(ejActual()); estado.ejActual[B.id] = ej.id;
+  if (esDeArreglar(ejActual())){ const p = prog(B.id, ej.id); if (!p.arreglar){ p.arreglar = true; p.codigo = null; } }
   $('tituloEj').textContent = ej.titulo;
   setTimeout(pintaHecho, 0);
   const tipo = ej.pruebas[0].llamada ? ' · las pruebas llaman a tus funciones' : '';
-  const T = TUTOR[ej.id] || {};
+  const T = esDeArreglar(ejActual()) ? ARREGLAR[ej.id] : TUTOR[ej.id] || {};
   const vis = ej.pruebas.slice(0, ej.visibles);
   // si el reto no pide datos, la tabla no lleva la columna de entrada
   const conDatos = vis.some(p => p.llamada || (p.entradas || []).length);
@@ -2142,7 +2168,7 @@ async function pedirPistaIA(){
   guardaCodigo();
   const ej = ejActual(), p = prog(B.id, ej.id);
   const txt = AVISO_IA + '\n\n' +
-    `Estoy aprendiendo Python y me he atascado en este ejercicio:\n\n«${ej.titulo}»\n${textoPlano(ej.enunciado)}\n\n` +
+    `Estoy aprendiendo Python y me he atascado en este ejercicio:\n\n«${enPantalla(ej).titulo}»\n${textoPlano(enPantalla(ej).enunciado)}\n\n` +
     `Este es MI código ahora mismo:\n\`\`\`python\n${$('code').value}\n\`\`\`\n\n` +
     (ultimoError ? `Lo que me sale al probarlo:\n${ultimoError}\n\n` : '') +
     `No me des la solución: hazme una pregunta o dame una sola pista para que lo arregle yo.`;
@@ -2278,7 +2304,7 @@ $('btnEval').onclick = evaluar;
 $('btnIA').onclick = pedirPistaIA;
 $('btnEntrega').onclick = abrirEntrega;
 $('btnCerrar').onclick = () => $('dlgEntrega').close();
-$('btnPlantilla').onclick = () => { if (confirm('¿Borrar tu código y volver a la plantilla? (tu mejor intento sigue guardado)')){ ed.value = ejActual().plantilla; ed.dispatchEvent(new Event('input')); } };
+$('btnPlantilla').onclick = () => { if (confirm('¿Borrar tu código y volver a la plantilla? (tu mejor intento sigue guardado)')){ ed.value = enPantalla(ejActual()).plantilla; ed.dispatchEvent(new Event('input')); } };
 $('btnBajarPy').onclick = () => { guardaCodigo(); descargar(ed.value, `${ejActual().id}.py`, 'text/x-python'); };
 $('filePy').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
