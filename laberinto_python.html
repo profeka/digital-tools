@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="version" content="chartreuse">
+<meta name="version" content="chocolate">
 <meta name="theme-color" content="#fde047">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,18 +61,6 @@
   .estrena { margin-top:10px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:7px 10px; background:var(--sel); font-size:14px; line-height:1.5; }
   .estrena .et { font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-right:4px; }
   .estrena button { font:inherit; font-family:var(--font-mono); font-size:13px; font-weight:700; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--panel); color:inherit; padding:1px 7px; margin:2px 3px 2px 0; cursor:pointer; }
-  /* ---------- «¿qué va a salir?»: leer un programa y predecir la pantalla antes de usar el Molino ---------- */
-  .predice { margin-top:12px; border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:10px 12px; background:var(--panel-2); font-size:14.5px; line-height:1.45; scroll-margin-top:12px; }
-  .predice .et { display:block; font-family:var(--font-title); font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:.85; margin-bottom:2px; }
-  .predice pre { margin:8px 0; padding:8px 10px; border:1.5px solid var(--ink); border-radius:var(--radius); background:var(--ed-bg); color:var(--ed-ink); font-family:var(--font-mono); font-size:13.5px; line-height:1.5; overflow-x:auto; contain:inline-size; }
-  .predice .ops { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; }
-  .predice .ops button { font:inherit; font-family:var(--font-mono); font-size:13.5px; font-weight:700; line-height:1.4; text-align:left; white-space:pre-wrap; border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--panel); color:var(--ink); padding:7px 12px; min-width:88px; min-height:40px; cursor:pointer; }
-  .predice .ops button:hover:not(:disabled) { background:var(--sel); }
-  .predice .ops button:disabled { cursor:default; opacity:.55; } .predice .ops button.bien { opacity:1; border-color:var(--ok); box-shadow:inset 0 0 0 2px var(--ok); }
-  .predice .ops button.no { text-decoration:line-through; }
-  .predice .dice { margin:8px 0 0; } .predice .dice:empty { display:none; }
-  .predice.aviso { animation:prediceAviso .5s ease 2; } @keyframes prediceAviso { 50% { transform:translateX(6px); box-shadow:0 0 0 4px var(--sel); } }
-  @media (prefers-reduced-motion:reduce) { .predice.aviso { animation:none; outline:4px solid var(--sel); } }
   /* ---------- recordatorio de guardar partida (también en el Laberinto y la portada) ---------- */
   #recordatorio { position:fixed; right:16px; bottom:16px; z-index:35; width:min(380px, calc(100vw - 32px)); display:none; background:var(--panel); color:var(--ink); border:var(--bw-big) solid var(--ink); border-left:10px solid var(--btn-go); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; animation:exitoPop .3s ease; }
   #recordatorio.on { display:block; }
@@ -313,7 +301,6 @@
     <div class="hecho" id="hecho"><span id="hechoTxt">✅ Nivel superado</span><button class="btn go" id="btnSigHecho" type="button">Siguiente nivel ➜</button></div>
     <div class="enun brief" id="brief"></div>
     <div id="estrena"></div>
-    <div class="predice" id="predice"></div>
     <div id="boardWrap"><div id="board"></div></div>
     <div class="row" id="pillsNivel">
       <span class="pill" id="pillKey">🔑 Llaves: 0</span>
@@ -477,7 +464,7 @@ function iniciarRecordatorios(mostrar){
 /* ===================== Interfaz común con la Máquina Analítica =====================
    Selector de niveles a la izquierda, cuaderno de órdenes a la derecha, pestañas en el móvil
    y punto de versión. El juego (más abajo) llama a pintaLibreta, estrenaHTML, esMovil e irTab. */
-const LAB_VERSION = 'Chartreuse', LAB_VERSION_NUM = 15;
+const LAB_VERSION = 'Chocolate', LAB_VERSION_NUM = 16;
 const esMovil = () => window.matchMedia('(max-width:760px)').matches;
 
 const CUADERNO_GRUPOS = ['Moverse', 'Cómo se escribe un programa', 'Repetir', 'Tus funciones', 'Sensores', 'Decidir', 'Variables y números'];
@@ -1422,32 +1409,6 @@ function pintaNiveles(){
   $('ejPrev').disabled = n <= 1; $('ejNext').disabled = n >= Math.min(T, maxN);
 }
 function nivelesListados(){ return NIVELES; }
-/* «¿Qué va a salir?»: una pregunta por nivel, con un programa distinto al que se pide */
-const PREDICE = {"1":{"c":"girar_derecha()\navanzar(2)\ngirar_derecha()","q":"El robot empieza mirando hacia arriba. ¿Hacia dónde mira al terminar?","o":["Hacia arriba","Hacia la derecha","Hacia abajo"],"b":2,"x":"Cada giro parte de donde ya estaba mirando: de arriba pasa a la derecha, y de la derecha, abajo."},"2":{"c":"interactuar()","q":"El robot tiene la llave justo delante. ¿Qué hace esta orden?","o":["Avanza hasta la llave y la coge","Coge la llave sin moverse del sitio","Nada: antes tiene que estar en la puerta"],"b":1,"x":"<code>interactuar()<\/code> actúa sobre la casilla de delante, pero el robot no se mueve."},"3":{"c":"for i in range(3):\n    avanzar(2)\ngirar_derecha()","q":"No hay paredes cerca. ¿Qué hace el robot?","o":["Avanza 6 casillas y gira 3 veces","Avanza 2 casillas y gira 3 veces","Avanza 6 casillas y gira una vez"],"b":2,"x":"Solo se repite lo que lleva sangría. El giro está fuera del bucle, así que se hace una vez, al final."},"4":{"c":"def paseo():\n    avanzar(3)\n\navanzar()","q":"No hay paredes cerca. ¿Cuántas casillas avanza el robot?","o":["1","4","3"],"b":0,"x":"<code>def<\/code> solo explica cómo es la función. Como nadie escribe <code>paseo()<\/code>, esas órdenes no se cumplen."},"5":{"c":"while not hay_pared():\n    avanzar()\ngirar_derecha()","q":"Delante hay 4 casillas libres y después una pared. ¿Qué hace el robot?","o":["Avanza y gira 4 veces","Avanza 1 casilla y gira una vez","Avanza 4 casillas y gira una vez"],"b":2,"x":"Repite <code>avanzar()<\/code> mientras no haya pared delante. El giro está fuera del bucle: llega cuando el bucle se acaba."},"6":{"c":"pasos = 4\navanzar(pasos)\npasos = pasos - 2\navanzar(pasos)","q":"No hay paredes cerca. ¿Cuántas casillas avanza en total?","o":["4","6","8"],"b":1,"x":"La misma orden hace cosas distintas: la primera vez la variable vale 4 y la segunda vale 2."},"7":{"c":"def tramo(n):\n    avanzar(n)\n    girar_derecha()\n\ntramo(2)\ntramo(4)","q":"No hay paredes cerca. ¿Qué hace el robot?","o":["Avanza 6 y gira una vez","Avanza 2, gira, avanza 2 y gira","Avanza 2, gira, avanza 4 y gira"],"b":2,"x":"Cada llamada hace todas las órdenes de la función, y <code>n<\/code> vale lo que va entre paréntesis en esa llamada."},"8":{"c":"for i in range(3):\n    for j in range(2):\n        avanzar()\n    girar_derecha()","q":"No hay paredes cerca. ¿Cuántas veces avanza y cuántas gira?","o":["Avanza 6 y gira 3","Avanza 6 y gira 6","Avanza 5 y gira 1"],"b":0,"x":"El bucle de dentro da sus 2 vueltas por cada una de las 3 de fuera. El giro va en el de fuera, así que se hace 3 veces."},"9":{"c":"while hay_pared():\n    girar_derecha()\navanzar()","q":"El robot tiene pared delante y a su derecha. Detrás está libre. ¿Qué hace?","o":["Gira 2 veces y avanza","Gira 1 vez y choca","Gira 1 vez y avanza"],"b":0,"x":"Después de cada giro vuelve a preguntar. Sigue girando mientras tenga pared delante, y avanza cuando ya no la hay."},"10":{"c":"if hay_pared() and hay_puerta():\n    interactuar()\ngirar_derecha()","q":"Delante hay una pared normal, sin puerta. ¿Qué hace el robot?","o":["No hace nada","Interactúa y gira","Solo gira"],"b":2,"x":"Con <code>and<\/code> se tienen que cumplir las dos cosas, y puerta no hay. El giro está fuera del <code>if<\/code>, así que se hace siempre."}};
-/* ---------- «¿Qué va a salir?» ----------
-   q = { c:código, d:lo que teclea el jugador, q:pregunta propia, o:opciones, b:índice de la buena, x:explicación }
-   Se guarda { ok, primera:acertó a la primera, intentos }. No cuenta para la nota. */
-function pintaPrediccion(caja, q, leer, guardar, obligatoria){
-  const fallos = new Set();
-  const pinta = msg => {
-    const p = leer(), ok = !!(p && p.ok);
-    const datos = (q.d || []).map(x => `<b>${esc(x)}</b>`).join(' y después ');
-    caja.innerHTML = `<span class="et">🔮 ¿Qué va a salir?</span>` +
-      (q.q ? 'Lee este programa sin ejecutarlo. ' + esc(q.q) : 'Lee este programa sin ejecutarlo. ' + (datos ? `Si el jugador escribe ${datos}, ¿qué muestran los <code>print</code>?` : '¿Qué saldrá en la pantalla?')) +
-      `<pre>${esc(q.c)}</pre><div class="ops">` + q.o.map((o, i) => `<button type="button" data-i="${i}" class="${ok && i === q.b ? 'bien' : fallos.has(i) ? 'no' : ''}"${ok || fallos.has(i) ? ' disabled' : ''}>${esc(o)}</button>`).join('') + `</div>` +
-      `<p class="dice" role="status">${ok ? `<b>✓ ${p.primera ? '¡A la primera!' : 'Eso es.'}</b> ${q.x}` : msg || (obligatoria() ? obligatoria() : '')}</p>`;
-    caja.querySelectorAll('.ops button').forEach(b => b.onclick = () => {
-      const i = Number(b.dataset.i), a = leer() || { ok:false, primera:false, intentos:0 };
-      a.intentos++; a.ok = i === q.b; if (a.ok && a.intentos === 1) a.primera = true;
-      if (!a.ok) fallos.add(i);
-      guardar(a); pinta('<b>✗ Eso no es lo que sale.</b> Sigue el programa línea a línea, apuntando cuánto vale cada cosa, y vuelve a elegir.');
-    });
-  };
-  pinta('');
-}
-function avisaPrediccion(caja){ caja.scrollIntoView({ behavior:'smooth', block:'center' }); caja.classList.remove('aviso'); void caja.offsetWidth; caja.classList.add('aviso'); }
-/* Solo hace falta en los niveles sin superar, y nunca en el examen */
-function faltaPrediccion(n){ const d = datosNivel(n); return !document.body.classList.contains('examen') && !d.ok && !(d.pred && d.pred.ok); }
 function irANivel(n){
   guardaCodigoActual();
   estado.nivel = n; guardarLS();
@@ -1460,7 +1421,6 @@ function irANivel(n){
   $('code').value = d.codigo || nv.plantilla;
   $('pillBudget').textContent = 'Objetivo: ≤ ' + nivelActual.presupuesto + ' líneas';
   pintaApi(n); pintaHecho();
-  pintaPrediccion($('predice'), PREDICE[n], () => datosNivel(n).pred, a => { datosNivel(n).pred = a; guardarLS(); }, () => faltaPrediccion(n) ? 'Acierta esta pregunta para poder ejecutar tu programa.' : '');
   pintaNiveles();
   reiniciarVista();
   actualizaGutter(); actualizaLineas();
@@ -1529,11 +1489,6 @@ function ejecutarPrograma(modo){
   detener();
   if (!estado.usuario){ consola('<span class="e">' + (estado.semillaHeredada ? 'Has cargado un carnet antiguo: escribe arriba tu nombre en clave (el de tu tarjeta) para seguir con tus mapas.' : 'Escribe arriba tu nombre en clave (el de tu tarjeta): de él sale tu mapa.') + '</span>'); $('codigo').focus(); return; }
   const src = $('code').value; guardaCodigoActual();
-  if (faltaPrediccion(estado.nivel)){
-    consola('<span class="i">🔮 Antes de ejecutar, contesta «¿Qué va a salir?»: está junto a la explicación del nivel.</span>');
-    if (esMovil()) irTab('niv');
-    avisaPrediccion($('predice')); return;
-  }
   const d = datosNivel(estado.nivel); d.intentos++; guardarLS();
   let prog;
   try { prog = parsear(src); }
@@ -1846,7 +1801,7 @@ function prepararExamenLaberinto(){
   document.body.classList.add('examen');
   const css = document.createElement('style');
   css.textContent = `body.examen #codigo, body.examen #claveOk, body.examen #semilla, body.examen #btnCarnet, body.examen header a.btn, body.examen #btnQuien,
-    body.examen .navEj, body.examen .plazo, body.examen #recordatorio, body.examen #estrena, body.examen #predice { display:none !important; }
+    body.examen .navEj, body.examen .plazo, body.examen #recordatorio, body.examen #estrena { display:none !important; }
     #exCambio { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:8px 0; font-size:13px; }`;
   document.head.appendChild(css);
   document.querySelector('header h1').textContent = '📝 Examen del Laberinto';
