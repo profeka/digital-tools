@@ -45,7 +45,7 @@
 </style>
 </head>
 <body>
-<header><h1>📝 Examen del Taller</h1><span class="sub">La Máquina Analítica · Python <span class="vdot" style="background:darkgreen" title="Versión 26 · DarkGrey"></span></span><span style="flex:1"></span><span id="pyEstado">Python: preparando…</span></header>
+<header><h1>📝 Examen del Taller</h1><span class="sub">La Máquina Analítica · Python <span class="vdot" style="background:darkkhaki" title="Versión 28 · DarkKhaki"></span></span><span style="flex:1"></span><span id="pyEstado">Python: preparando…</span></header>
 <main id="main"><div class="espera panel">Esperando a que empiece el examen…</div></main>
 
 <script type="text/x-python" id="harness">import sys, io, builtins, traceback, json
@@ -109,7 +109,7 @@ const BLOQUES = [{"id":"taller","personaje":"El Taller","emoji":"🛠️","tema"
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 const SAL = 'mulineta-ccom-2027';
 const TIPO_ENTREGA = 'maquina-analitica';
-const VERSION = 'DarkGrey';   /* versiones con nombres de colores CSS, en orden alfabético */
+const VERSION = 'DarkKhaki';   /* versiones con nombres de colores CSS, en orden alfabético */
 const COLORES_CSS = 'aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen'.split(' ');
 const VERSION_NUM = COLORES_CSS.indexOf(VERSION.toLowerCase()) + 1;
 /* Punto de color de la versión: el color es el de la versión; al pasar el ratón, número y nombre */
@@ -262,9 +262,12 @@ async function sha256(txt){
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
 }
 function huellaDe(entrega){ return sha256(SAL + '|' + entrega.alumno + '|' + entrega.bloque + '|' + JSON.stringify(entrega.ejercicios)); }
+/* El reto final de cada mundo (no el Taller) solo cuenta si pasa todas las pruebas: con pruebas sueltas
+   bastaba un programa que siempre dijera lo mismo, o la plantilla sin tocar, para llevarse media nota. */
+const todoONada = (bloque, ej) => !!ej.reto && bloque.id !== 'taller';
 function notaBloque(bloque, ejerciciosGuardados){
   let pts = 0, max = 0;
-  for (const ej of bloque.ejercicios){ const g = ejerciciosGuardados[ej.id]; max += ej.peso; if (g && g.total) pts += ej.peso * g.superadas / g.total; }
+  for (const ej of bloque.ejercicios){ const g = ejerciciosGuardados[ej.id]; max += ej.peso; if (g && g.total && !(todoONada(bloque, ej) && g.superadas < g.total)) pts += ej.peso * g.superadas / g.total; }
   return max ? Math.round(pts / max * 100) / 10 : 0;
 }
 function normName(n){ return String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); }
@@ -298,7 +301,7 @@ async function construirEntregaTotal(e){
   const alumno = bonitaClave(e.nombre), bloques = {};
   for (const b of BLOQUES){
     const ejercicios = {};
-    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0 }; });
+    b.ejercicios.forEach(ej => { const x = (e.progreso[b.id] || {})[ej.id]; if (x && x.mejor) ejercicios[ej.id] = { codigo:x.mejor.codigo, superadas:x.mejor.superadas, total:x.mejor.total, intentos:x.intentos || 0, fecha:x.mejor.fecha, pegado:x.pegado || { veces:0, chars:0 }, ayudasIA:x.ayudasIA || 0, ...(x.pred ? { pred:x.pred } : {}) }; });
     if (!Object.keys(ejercicios).length) continue;
     bloques[b.id] = { personaje:b.personaje, nota:notaBloque(b, ejercicios), ejercicios };
     if ((REQUISITOS[b.id] || []).length) bloques[b.id].abierta = e.codigos[b.id] || null;
@@ -313,9 +316,11 @@ async function construirEntregaTotal(e){
 function laberintoParaEntrega(){
   let j = null; try { j = JSON.parse(localStorage.getItem('laberinto_python_v1')); } catch(_){}
   const niv = j && j.carnet && j.carnet.niveles; if (!niv || !Object.keys(niv).length) return null;
-  const limpio = {}; for (const n in niv){ const d = niv[n] || {}; limpio[n] = { ok:!!d.ok, estrellas:d.estrellas || 0, intentos:d.intentos || 0, lineas:d.lineas ?? null, codigo:d.codigoOk || d.codigo || '' }; }
+  const limpio = {}; for (const n in niv){ const d = niv[n] || {}; limpio[n] = { ok:!!d.ok, estrellas:d.estrellas || 0, intentos:d.intentos || 0, lineas:d.lineas ?? null, codigo:d.codigoOk || d.codigo || '', ...(d.pred ? { pred:d.pred } : {}) }; }
   return { semilla:j.semillaHeredada || null, niveles:limpio };
 }
+/* «¿Qué va a salir?»: al mezclar partidas se conserva la respuesta que ya se acertó */
+function mejorPred(a, b){ return a && (a.ok || !b || !b.ok) ? a : (b || a); }
 /* Mezcla el Laberinto de una entrega en el progreso del Laberinto de este navegador (se queda con lo mejor) */
 function fusionarLaberinto(j){
   if (!j || !j.laberinto || !j.laberinto.niveles) return false;
@@ -327,6 +332,7 @@ function fusionarLaberinto(j){
     const x = j.laberinto.niveles[n], d = L.carnet.niveles[n] || (L.carnet.niveles[n] = { ok:false, estrellas:0, intentos:0, codigo:'', lineas:null });
     if ((x.estrellas || 0) > (d.estrellas || 0)){ d.estrellas = x.estrellas; d.lineas = x.lineas; d.codigoOk = x.codigo; }
     d.ok = d.ok || x.ok; d.intentos = Math.max(d.intentos || 0, x.intentos || 0); if (!d.codigo) d.codigo = x.codigo;
+    if (x.pred) d.pred = mejorPred(d.pred, x.pred);
   }
   try { localStorage.setItem('laberinto_python_v1', JSON.stringify(L)); } catch(_){}
   return true;
@@ -394,6 +400,7 @@ function fusionarBloque(e, ent){
     p.intentos = Math.max(p.intentos || 0, x.intentos || 0);
     p.pegado = { veces:Math.max((p.pegado||{}).veces||0, (x.pegado||{}).veces||0), chars:Math.max((p.pegado||{}).chars||0, (x.pegado||{}).chars||0) };
     p.ayudasIA = Math.max(p.ayudasIA || 0, x.ayudasIA || 0);
+    if (x.pred) p.pred = mejorPred(p.pred, x.pred);
   }
 }
 function nombreArchivoEntrega(alumno){
